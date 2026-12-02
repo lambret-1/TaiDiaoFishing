@@ -2,12 +2,13 @@ import AVFoundation
 import Foundation
 
 /// 三层混音引擎（会二决议）：
-/// - 环境层：运行时合成粉噪 6s 无缝循环 → 低通 480Hz → 稳态 ≈ −24dBFS（水岸底噪）
+/// - 环境层：运行时合成粉噪 → 缓冲内两级低通 → 6s 无缝循环，稳态 ≈ −24dBFS（水岸底噪）
 /// - 事件层：合成水花（attack 30ms / decay 120ms / 峰值 −12dBFS）与惊鱼轻掠
 /// - 主混音：`.ambient` 会话，真静音（音量归零），中断恢复 200ms 淡入防爆音
 /// 全部运行时合成，资源增量 0 字节（阿发红线：≤1.5MB）。
 /// 阿声红线：真口出现瞬间零声音——本引擎不为真口播放任何事件音，
 /// 提示由浮漂次级下压动画 + 轻震动承担。
+/// 注：AVAudioUnitLowPass 为 macOS-only，故低通直接烘焙进合成缓冲（iOS 无该节点）。
 final class AudioEngine: NSObject {
 
     static let shared = AudioEngine()
@@ -28,16 +29,14 @@ final class AudioEngine: NSObject {
 
     private let engine = AVAudioEngine()
     private let ambientPlayer = AVAudioPlayerNode()
-    private let ambientFilter = AVAudioUnitLowPass()
     private let eventPlayer = AVAudioPlayerNode()
-    private let format = AVAudioFormat(standardFormatWithSampleRate: Spec.sampleRate, channels: 1)!
 
-    // MARK: 缓冲
+    // MARK: 缓冲（init 期合成，非可选）
 
-    private var ambientBuffer: AVAudioPCMBuffer!
-    private var splashSmall: AVAudioPCMBuffer!
-    private var splashBig: AVAudioPCMBuffer!
-    private var scareBuffer: AVAudioPCMBuffer!
+    private let ambientBuffer: AVAudioPCMBuffer
+    private let splashSmall: AVAudioPCMBuffer
+    private let splashBig: AVAudioPCMBuffer
+    private let scareBuffer: AVAudioPCMBuffer
     private var ambientLoopScheduled = false
 
     // MARK: 状态
@@ -48,8 +47,11 @@ final class AudioEngine: NSObject {
     // MARK: - 初始化
 
     private override init() {
+        ambientBuffer = AudioEngine.synthAmbient(seconds: Spec.ambientLoopSeconds)
+        splashSmall = AudioEngine.synthSplash(seconds: 0.45, thump: false)
+        splashBig = AudioEngine.synthSplash(seconds: 0.6, thump: true)
+        scareBuffer = AudioEngine.synthScare(seconds: 0.35)
         super.init()
-        buildBuffers()
         connectGraph()
         observeMuteKey()
         observeInterruptions()
@@ -171,8 +173,7 @@ final class AudioEngine: NSObject {
         let start = mixer.outputVolume
         let steps = 10
         let stepTime = max(duration / Double(steps), 0.01)
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard self != nil else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
             for i in 1...steps {
                 Thread.sleep(forTimeInterval: stepTime)
                 let value = start + (target - start) * Float(i) / Float(steps)
@@ -185,31 +186,24 @@ final class AudioEngine: NSObject {
         }
     }
 
-    // MARK: - 图与合成
+    // MARK: - 图连接
 
     private func connectGraph() {
         engine.attach(ambientPlayer)
-        engine.attach(ambientFilter)
         engine.attach(eventPlayer)
-
-        engine.connect(ambientPlayer, to: ambientFilter, format: format)
-        engine.connect(ambientFilter, to: engine.mainMixerNode, format: format)
+        let format = AudioEngine.format
+        engine.connect(ambientPlayer, to: engine.mainMixerNode, format: format)
         engine.connect(eventPlayer, to: engine.mainMixerNode, format: format)
-
-        ambientFilter.frequency = 480
         ambientPlayer.volume = Spec.ambientGain
         eventPlayer.volume = 1
         engine.mainMixerNode.outputVolume = 0
     }
 
-    private func buildBuffers() {
-        ambientBuffer = makeAmbient(seconds: Spec.ambientLoopSeconds)
-        splashSmall = makeSplash(seconds: 0.45, thump: false)
-        splashBig = makeSplash(seconds: 0.6, thump: true)
-        scareBuffer = makeScare(seconds: 0.35)
-    }
+    // MARK: - 运行时合成（静态：init 第一阶段可用）
 
-    private func makeBuffer(frames: Int) -> AVAudioPCMBuffer {
+    private static let format = AVAudioFormat(standardFormatWithSampleRate: Spec.sampleRate, channels: 1)!
+
+    private static func makeBuffer(frames: Int) -> AVAudioPCMBuffer {
         let buffer = AVAudioPCMBuffer(
             pcmFormat: format,
             frameCapacity: AVAudioFrameCount(frames)
@@ -218,12 +212,14 @@ final class AudioEngine: NSObject {
         return buffer
     }
 
-    /// 粉噪（Paul Kellet 滤波）× 6s 整周期呼吸包络 → 循环无缝
-    private func makeAmbient(seconds: Double) -> AVAudioPCMBuffer {
+    /// 粉噪（Paul Kellet）→ 两级一阶低通（≈480Hz 转折）× 6s 整周期呼吸包络 → 循环无缝
+    private static func synthAmbient(seconds: Double) -> AVAudioPCMBuffer {
         let frames = Int(seconds * Spec.sampleRate)
         let buffer = makeBuffer(frames: frames)
         let data = buffer.floatChannelData![0]
         var b0 = 0.0, b1 = 0.0, b2 = 0.0, b3 = 0.0, b4 = 0.0, b5 = 0.0
+        var lp1 = 0.0, lp2 = 0.0
+        let alpha = 0.12
         for i in 0..<frames {
             let white = Double.random(in: -1...1)
             b0 = 0.99886 * b0 + white * 0.0555179
@@ -233,15 +229,18 @@ final class AudioEngine: NSObject {
             b4 = 0.55000 * b4 + white * 0.5329522
             b5 = -0.7616 * b5 - white * 0.0168980
             let pink = (b0 + b1 + b2 + b3 + b4 + b5 + white * 0.5362) * 0.11
+            lp1 += alpha * (pink - lp1)
+            lp2 += alpha * (lp1 - lp2)
+            let shaped = lp2 * 2.5
             let t = Double(i) / Spec.sampleRate
             let lfo = 0.65 + 0.35 * sin(2 * Double.pi * t / seconds)
-            data[i] = Float(pink * lfo)
+            data[i] = Float(shaped * lfo)
         }
         return buffer
     }
 
     /// 水花：噪声 × (attack 30ms 线性 / decay 120ms 指数)，峰值 −12dBFS；大鱼加低频体腔
-    private func makeSplash(seconds: Double, thump: Bool) -> AVAudioPCMBuffer {
+    private static func synthSplash(seconds: Double, thump: Bool) -> AVAudioPCMBuffer {
         let frames = Int(seconds * Spec.sampleRate)
         let buffer = makeBuffer(frames: frames)
         let data = buffer.floatChannelData![0]
@@ -263,7 +262,7 @@ final class AudioEngine: NSObject {
     }
 
     /// 惊鱼轻掠：平滑噪声 × 正弦起伏包络，峰值 0.12（低于环境 +6dB）
-    private func makeScare(seconds: Double) -> AVAudioPCMBuffer {
+    private static func synthScare(seconds: Double) -> AVAudioPCMBuffer {
         let frames = Int(seconds * Spec.sampleRate)
         let buffer = makeBuffer(frames: frames)
         let data = buffer.floatChannelData![0]
