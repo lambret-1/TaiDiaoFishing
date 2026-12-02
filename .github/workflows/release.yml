@@ -114,7 +114,7 @@ jobs:
           echo "Resolved VERSION=$VERSION build=${{ github.run_number }}"
 
       - name: Restore DerivedData
-        if: inputs.clear_cache != true
+        if: github.event.inputs.clear_cache != 'true'
         uses: actions/cache@v4
         with:
           path: derived-data
@@ -189,7 +189,7 @@ jobs:
           [ "$BUILD" = "$CURRENT_PROJECT_VERSION" ] || { echo "::error::build mismatch"; exit 1; }
 
       - name: Run unit tests
-        if: inputs.skip_tests != true
+        if: github.event.inputs.skip_tests != 'true'
         run: |
           set -o pipefail
           UDID="${SIM_UDID:-}"
@@ -240,7 +240,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload IPA as artifact (dry run)
-        if: inputs.publish == false
+        if: github.event.inputs.publish == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: App-unsigned-ipa
@@ -248,7 +248,7 @@ jobs:
           if-no-files-found: error
 
       - name: Create release with IPA
-        if: inputs.publish != false
+        if: github.event.inputs.publish != 'false'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.preflight.outputs.version }}
