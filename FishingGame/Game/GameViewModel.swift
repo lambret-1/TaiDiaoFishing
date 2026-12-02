@@ -23,6 +23,9 @@ final class GameViewModel: ObservableObject {
         case splash(bigFish: Bool)
         case scareFlash
         case baitBite   // 饵被吸食（真口开始，RigNode 喂形变量）
+        case fishFlee   // 受惊逃窜（会六 4.2：二段冲刺离窝，不产生新判定相位）
+        case fishEntered // 目标鱼进窝（行为层进场）
+        case fishLeft    // 目标鱼离窝（行为层隐藏）
     }
 
     // MARK: HUD 状态
@@ -43,6 +46,10 @@ final class GameViewModel: ObservableObject {
     private(set) var displayTilt: Double = 0
     /// 饵被吸食形变（0–1）：真口窗口内随时间增长
     private(set) var baitBiteAmount: Double = 0
+    /// 窝内鱼体格真值（会六 4.2：摆尾频率按体长分级）
+    private(set) var fishIsBig: Bool = false
+    /// 本局饵料形态（会五 4.6 P1：搓饵 / 红虫 / 玉米）
+    private(set) var baitForm: VisualSpec.BaitForm = .knead
 
     let difficulty: Difficulty
 
@@ -52,6 +59,9 @@ final class GameViewModel: ObservableObject {
     private var sceneEvents: [SceneEvent] = []
     private var hideToken = UUID()
     private var biteEventFired = false
+    /// 斜率上限缓存：漂相相位开始时取定一次，相位变化时重取（议题六①，消除每帧随机抖动）
+    private var cachedSlopeCap: Double?
+    private var slopeCapPhase: FloatPhase = .still
 
     init(difficulty: Difficulty) {
         self.difficulty = difficulty
@@ -70,6 +80,9 @@ final class GameViewModel: ObservableObject {
         displayTilt = 0
         baitBiteAmount = 0
         biteEventFired = false
+        cachedSlopeCap = nil
+        slopeCapPhase = .still
+        baitForm = VisualSpec.BaitForm.all.randomElement() ?? .knead
         isFishing = true
         AudioEngine.shared.activate()
         toast = "已抛竿 · 静观漂相：真口果断，假口稳住"
@@ -87,9 +100,14 @@ final class GameViewModel: ObservableObject {
         consume(events)
         if phase != engine.phase { phase = engine.phase }
         if fishVisible != engine.fishVisible { fishVisible = engine.fishVisible }
+        if fishIsBig != engine.currentFishIsBig { fishIsBig = engine.currentFishIsBig }
 
-        // 表示层动效滤镜（会六：惯性/水阻/倾角，帧率无关）
-        filter.step(dt: dt, targetOffset: engine.offsetEyes, targetDrift: engine.driftX)
+        // 表示层动效滤镜（会六：惯性/水阻/倾角，帧率无关；四段斜率上限，相位开始时取定一次）
+        if engine.phase != slopeCapPhase {
+            slopeCapPhase = engine.phase
+            cachedSlopeCap = Self.slopeCap(for: engine.phase)
+        }
+        filter.step(dt: dt, targetOffset: engine.offsetEyes, targetDrift: engine.driftX, slopeCapEyes: cachedSlopeCap)
         var jitter = 0.0
         if engine.phase == .panic {
             jitter = 0.3 * sin(elapsed * 26)
@@ -134,6 +152,7 @@ final class GameViewModel: ObservableObject {
             Haptics.scare()
             AudioEngine.shared.playScare()
             sceneEvents.append(.scareFlash)
+            sceneEvents.append(.fishFlee)   // 会六 4.2：惊鱼二段冲刺离窝
             resultCard = ResultCard(text: "惊鱼 · 假口莫提，窝里安静几秒", kind: .scared)
             toast = "惊鱼了 · 稳住"
         case .emptyHook:
@@ -152,11 +171,32 @@ final class GameViewModel: ObservableObject {
 
     // MARK: - 私有
 
+    /// 会六 4.1.2 视觉速度斜率上限（目/s）：试探 2–3.5 / 下顿 8–12 / 送漂 4–6 / 黑漂 10–14。
+    /// 只约束表示层跟随速度；引擎 offsetEyes 真值与窗口时长不受影响。
+    private static func slopeCap(for phase: FloatPhase) -> Double? {
+        switch phase {
+        case .lightTouch, .nod, .panic:
+            return Double.random(in: VisualSpec.Motion.slopeProbe)
+        case .dip:
+            return Double.random(in: VisualSpec.Motion.slopeDip)
+        case .rise:
+            return Double.random(in: VisualSpec.Motion.slopeRise)
+        case .blackSlip:
+            return Double.random(in: VisualSpec.Motion.slopeBlack)
+        case .drift:
+            return Double.random(in: VisualSpec.Motion.slopeBlack)
+        case .still:
+            return nil
+        }
+    }
+
     private func consume(_ events: [EngineEvent]) {
         for event in events {
             switch event {
-            case .fishEntered, .fishLeft:
-                break
+            case .fishEntered:
+                sceneEvents.append(.fishEntered)
+            case .fishLeft:
+                sceneEvents.append(.fishLeft)
             case .phaseStarted(let p):
                 if p.isTrueBite {
                     // 会七决议：真口提示 = 下压动画（滤镜自动）+ 轻震动 + 涟漪；零声音
@@ -169,6 +209,7 @@ final class GameViewModel: ObservableObject {
             case .missedWindow:
                 streak = 0
                 Haptics.miss()
+                sceneEvents.append(.fishFlee)   // 会六 4.2：吐饵后受惊离窝（游戏化口径）
                 resultCard = ResultCard(text: "吐饵 · 真口窗口没抓住，提竿晚一步", kind: .late)
                 scheduleResultHide()
                 toast = "吐饵了"

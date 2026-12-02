@@ -139,6 +139,8 @@ final class BiteEngine {
     /// 露目数（按逻辑目标取整）
     private(set) var eyeCount: Int = 2
     private(set) var fishVisible: Bool = false
+    /// 当前窝内鱼的体格真值（只读；表示层据此分档摆尾频率，会六 4.2）
+    private(set) var currentFishIsBig: Bool = false
 
     // MARK: 内部状态
 
@@ -293,6 +295,7 @@ final class BiteEngine {
 
     private func enterWindow() {
         isBigFish = Double.random(in: 0...1) < params.bigFishChance
+        currentFishIsBig = isBigFish
         let window = isBigFish
             ? Double.random(in: params.bigWindow)
             : Double.random(in: params.smallWindow)

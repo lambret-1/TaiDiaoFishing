@@ -29,6 +29,7 @@ struct GameView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showQuitConfirm = false
     @State private var showOnboarding = OnboardingGate.shouldShow
+    @State private var showGuide = false
 
     init(difficulty: Difficulty) {
         _viewModel = StateObject(wrappedValue: GameViewModel(difficulty: difficulty))
@@ -42,6 +43,7 @@ struct GameView: View {
                 ZStack {
                     FishingSceneView(viewModel: viewModel)
                     hudOverlay
+                    guideButton
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 liftBar
@@ -58,6 +60,9 @@ struct GameView: View {
             if showOnboarding {
                 OnboardingOverlay(isPresented: $showOnboarding, difficultyName: viewModel.difficulty.displayName)
             }
+        }
+        .fullScreenCover(isPresented: $showGuide) {
+            FloatGuideView()
         }
         .confirmationDialog(
             "收竿回营？",
@@ -103,7 +108,6 @@ struct GameView: View {
     private var hudOverlay: some View {
         VStack(spacing: DS.Spacing.md) {
             HStack {
-                hudChip(text: "露 \(viewModel.eyeCount) 目", icon: "eye")
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6) {
                     hudChip(text: "尾数 \(viewModel.caughtCount)", icon: "fish")
@@ -125,6 +129,21 @@ struct GameView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.resultCard)
         .animation(.easeInOut(duration: 0.15), value: viewModel.phase)
         .allowsHitTesting(false)
+    }
+
+    /// 可点目格按钮：打开漂相说明独立页（其余 HUD 保持静态、不吸收点击）
+    private var guideButton: some View {
+        HStack {
+            Button {
+                showGuide = true
+            } label: {
+                hudChip(text: "露 \(viewModel.eyeCount) 目", icon: "eye")
+            }
+            .buttonStyle(PressableButtonStyle())
+            Spacer()
+        }
+        .padding(DS.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func hudChip(text: String, icon: String) -> some View {

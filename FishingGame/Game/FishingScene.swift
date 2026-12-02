@@ -2,9 +2,8 @@ import SpriteKit
 import UIKit
 
 /// SpriteKit 场景：水天、浮漂、线组、鱼影、水面水下介质特效。
-/// v1.2.0（T-P0-01/02/03）：画面参数走 VisualSpec 单一真值；
-/// 三层正弦波纹 + 菲涅尔近似 + 太阳反射带；水下雾化/光柱/颗粒；
-/// 枣核纳米漂 + 线组配件 + 倾角滤镜；真口窗口 250–450ms 真值不动。
+/// v1.3.0：单一垂直渐变水体（运行时生成纹理）+ 正弦水线；钩链路；背景鱼群；
+/// 交互热区仅水域/提竿按钮；真口窗口嘴部吸附钩锚点。真口窗口 250–450ms 真值不动。
 final class FishingScene: SKScene {
 
     private let viewModel: GameViewModel
@@ -14,18 +13,20 @@ final class FishingScene: SKScene {
     private let world = SKNode()
     private var skyNode: SKShapeNode!
     private var skyHorizon: SKShapeNode!
-    private var waterTopNode: SKShapeNode!
-    private var waterDeepNode: SKShapeNode!
-    private var waterOverlay: SKShapeNode!
+    private var waterBody: SKShapeNode!
+    private var waterlineStroke: SKShapeNode!
+    private var reflectionBand: SKShapeNode!
     private var surfaceWaves: [SKShapeNode] = []
     private var sunGlint: SKShapeNode!
-    private var shaderBand: SKShapeNode!
     private var lightShafts: [SKShapeNode] = []
     private var suspendedParticles: [SKShapeNode] = []
     private var floatNode: FloatNode!
     private var rigNode: RigNode!
-    private var fishShadow: SKShapeNode!
-    private var fishTail: SKShapeNode!
+    private var fishBody: FishBodyNode!
+    private var fishBehavior = FishBehavior()
+    private var bgFish: [(body: FishBodyNode, behavior: FishBehavior)] = []
+    private var shoreline = ShorelineNode()
+    private var causticBands: [SKShapeNode] = []
     private let fxLayer = SKNode()
 
     // MARK: 水花粒子
@@ -52,6 +53,8 @@ final class FishingScene: SKScene {
     private var eyeUnit: CGFloat = 13
     private var waterY: CGFloat = 0
     private var surfaceNodesBuilt = false
+    private var waterGradient: UIImage?
+    private var baitPoint: CGPoint = .zero
 
     init(viewModel: GameViewModel) {
         self.viewModel = viewModel
@@ -83,6 +86,7 @@ final class FishingScene: SKScene {
             dt = min(max(raw, 1.0 / 240.0), 1.0 / 15.0)
         }
         lastTime = currentTime
+        lastFrameDt = dt
 
         if size != lastLayoutSize {
             layout()
@@ -98,7 +102,12 @@ final class FishingScene: SKScene {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         super.touchesBegan(touches, with: event)
-        viewModel.lift()
+        // 议题五①：仅水域触点提竿；天空/岸区点击不提竿
+        guard let touch = touches.first else { return }
+        let point = touch.location(in: self)
+        if point.y <= waterY {
+            viewModel.lift()
+        }
     }
 
     // MARK: - 世界搭建
@@ -106,12 +115,30 @@ final class FishingScene: SKScene {
     private func buildWorld() {
         addChild(world)
         let anchors = VisualSpec.Light.anchors
+        let surface = VisualSpec.Surface.self
 
         skyNode = makeRect(fill: VisualColor.ui(anchors["skyZenith"]!))
         skyHorizon = makeRect(fill: VisualColor.ui(anchors["skyHorizon"]!))
-        waterTopNode = makeRect(fill: VisualColor.ui(anchors["waterShallow"]!))
-        waterDeepNode = makeRect(fill: VisualColor.ui(anchors["waterDeep"]!))
-        waterOverlay = makeRect(fill: VisualColor.ui(anchors["submerged"]!), alpha: 0.45)
+
+        // 单一垂直渐变水体（运行时生成纹理，零进包素材）
+        waterBody = SKShapeNode()
+        waterBody.fillColor = .white
+        waterBody.strokeColor = .clear
+        waterBody.zPosition = 1
+
+        // 水天反射窄带（screen 混合，低 alpha）
+        reflectionBand = SKShapeNode()
+        reflectionBand.fillColor = UIColor(white: 1, alpha: surface.reflectionBandAlpha)
+        reflectionBand.strokeColor = .clear
+        reflectionBand.blendMode = .screen
+        reflectionBand.zPosition = 2
+
+        // 水线描边（与首层波纹同波形）
+        waterlineStroke = SKShapeNode()
+        waterlineStroke.strokeColor = UIColor(white: 1, alpha: surface.waterlineStrokeAlpha)
+        waterlineStroke.lineWidth = surface.waterlineStrokeWidthPt
+        waterlineStroke.fillColor = .clear
+        waterlineStroke.zPosition = 3
 
         sunGlint = SKShapeNode()
         sunGlint.fillColor = UIColor(white: 1, alpha: 1)
@@ -119,28 +146,42 @@ final class FishingScene: SKScene {
         sunGlint.zPosition = 2
         sunGlint.blendMode = .screen
 
-        shaderBand = SKShapeNode(rectOf: CGSize(width: 1, height: 1))
-        shaderBand.fillColor = UIColor(white: 1, alpha: 0.10)
-        shaderBand.strokeColor = .clear
-        shaderBand.zPosition = 3
+        fishBody = FishBodyNode(scale: 1, species: .crucian)
+        fishBody.alpha = 0
+        fishBody.zPosition = 4
 
-        fishShadow = makeFishShape(scale: 1, species: .crucian)
-        fishShadow.alpha = 0
-        fishShadow.zPosition = 4
-
-        fishTail = makeTailShape(scale: 1, species: .crucian)
-        fishTail.alpha = 0
-        fishTail.zPosition = 4
+        // 背景鱼群：不同体长/体色倾向/深度，独立慢速巡游
+        let bgSpecs = VisualSpec.FishSchool.entries
+        for (index, spec) in bgSpecs.enumerated() {
+            let species: VisualSpec.FishSpecies = spec.scale > 1 ? .carp : .crucian
+            let body = FishBodyNode(scale: spec.scale, species: species)
+            body.alpha = 0
+            body.zPosition = 4
+            bgFish.append((body, FishBehavior()))
+            world.addChild(body)
+        }
 
         world.addChild(skyNode)
         world.addChild(skyHorizon)
-        world.addChild(waterTopNode)
-        world.addChild(waterDeepNode)
+        world.addChild(waterBody)
+        world.addChild(reflectionBand)
+        world.addChild(waterlineStroke)
         world.addChild(sunGlint)
-        world.addChild(shaderBand)
-        world.addChild(waterOverlay)
-        world.addChild(fishShadow)
-        world.addChild(fishTail)
+        world.addChild(fishBody)
+
+        // 焦散：水下两条低 alpha 正弦亮带
+        for index in 0..<VisualSpec.Surface.causticBandCount {
+            let band = SKShapeNode()
+            band.strokeColor = UIColor(white: 1, alpha: VisualSpec.Surface.causticAlpha)
+            band.lineWidth = 1.2
+            band.fillColor = .clear
+            band.zPosition = 3
+            causticBands.append(band)
+            world.addChild(band)
+        }
+
+        // 岸线与场景配套
+        world.addChild(shoreline)
 
         floatNode = FloatNode(eyeUnit: eyeUnit)
         world.addChild(floatNode)
@@ -218,15 +259,22 @@ final class FishingScene: SKScene {
         waterY = h * 0.30
         eyeUnit = max(VisualSpec.Readability.minEyeUnit, min(16, w * 0.035))
 
-        skyNode.path = CGPath(rect: CGRect(x: 0, y: waterY, width: w, height: h - waterY), transform: nil)
+        // 天空向下多铺 4pt，避免波谷处露出水底色
+        skyNode.path = CGPath(rect: CGRect(x: 0, y: waterY - 4, width: w, height: h - waterY + 4), transform: nil)
         skyHorizon.path = CGPath(rect: CGRect(x: 0, y: waterY + (h - waterY) * 0.6, width: w, height: (h - waterY) * 0.4), transform: nil)
-        waterTopNode.path = CGPath(rect: CGRect(x: 0, y: waterY * 0.45, width: w, height: waterY * 0.55), transform: nil)
-        waterDeepNode.path = CGPath(rect: CGRect(x: 0, y: 0, width: w, height: waterY * 0.45), transform: nil)
-        waterOverlay.path = CGPath(rect: CGRect(x: 0, y: 0, width: w, height: waterY), transform: nil)
-        waterOverlay.zPosition = 6
 
-        // 水线窄带（SKShader 限带：普通形状近似）
-        shaderBand.path = CGPath(rect: CGRect(x: 0, y: waterY - VisualSpec.Surface.shaderBandHeight, width: w, height: VisualSpec.Surface.shaderBandHeight), transform: nil)
+        // 渐变水体纹理（运行时生成一次，零进包素材）
+        if waterGradient == nil {
+            waterGradient = makeWaterGradient()
+        }
+        waterBody.fillTexture = SKTexture(image: waterGradient!)
+        waterBody.path = waterBodyPath(width: w, t: 0)
+
+        // 水天反射窄带
+        reflectionBand.path = CGPath(
+            rect: CGRect(x: 0, y: waterY - VisualSpec.Surface.reflectionBandHeightPt, width: w, height: VisualSpec.Surface.reflectionBandHeightPt),
+            transform: nil
+        )
 
         // 太阳反射带：竖向亮带（screen 混合，zPosition 低于浮漂 → 不压目格）
         let bandWidth = w * VisualSpec.Surface.sunGlintWidthRatio
@@ -249,6 +297,14 @@ final class FishingScene: SKScene {
             floatNode = FloatNode(eyeUnit: eyeUnit)
             world.addChild(floatNode)
         }
+
+        // 岸线静态部分重建
+        shoreline.build(width: w, waterY: waterY, floatBaseX: w / 2)
+
+        // 焦散亮带布局（水下 y ∈ [12, waterY−10]）
+        for (index, band) in causticBands.enumerated() {
+            band.userData = ["y": waterY * (0.45 + 0.18 * CGFloat(index))]
+        }
     }
 
     // MARK: - 渲染
@@ -266,7 +322,15 @@ final class FishingScene: SKScene {
             ? CGFloat((1.6 * sin(t * 1.1) + 0.5 * sin(t * 2.7 + 1.3)) * envelope)
             : 0
 
-        floatNode.position = CGPoint(x: baseX, y: waterY + offset * eyeUnit + bob)
+        // 饵位局部量（与 rigNode.update 实参一致）
+        let baitY = max(36, waterY * 0.25)
+        let baitX = baseX + drift * 0.6
+        baitPoint = CGPoint(x: baitX, y: baitY)
+
+        // 真口窗口饵吸食形变驱动的轻微预沉（表示层，不动引擎真值）
+        let preSink = CGFloat(viewModel.baitBiteAmount) * eyeUnit * 0.12
+
+        floatNode.position = CGPoint(x: baseX, y: waterY + offset * eyeUnit + bob - preSink)
         floatNode.zRotation = tilt + (viewModel.phase == .drift ? drift * 0.004 : 0)
         floatNode.applyParallax(offsetEyes: offset)
 
@@ -276,39 +340,76 @@ final class FishingScene: SKScene {
         // 线组跟随
         rigNode.update(
             floatAt: CGPoint(x: baseX, y: waterY + offset * eyeUnit),
-            baitY: max(36, waterY * 0.25),
-            baitX: baseX + drift * 0.6,
+            baitY: baitY,
+            baitX: baitX,
             biteAmount: viewModel.baitBiteAmount
         )
 
-        // 鱼影：靠近饵，摆尾 dt 积分
-        let targetAlpha: CGFloat = viewModel.fishVisible
-            ? max(VisualSpec.Readability.fishMinAlpha, 0.38)
-            : 0
-        fishShadow.alpha += (targetAlpha - fishShadow.alpha) * 0.12
-        fishTail.alpha = fishShadow.alpha * VisualSpec.FishSpecies.crucian.finAlpha
-        let beatHz = VisualSpec.Motion.tailBeatMinHz
-            + (VisualSpec.Motion.tailBeatMaxHz - VisualSpec.Motion.tailBeatMinHz)
-            * (viewModel.phase == .still ? 0.3 : 0.9)
-        let beat = sin(t * beatHz * 2 * .pi)
-        let fishX = baseX + 26 * CGFloat(sin(t * 1.2))
-        let fishY = max(40, waterY - 70 - offset * eyeUnit * 0.6)
-        fishShadow.position = CGPoint(x: fishX, y: fishY)
-        fishShadow.zRotation = CGFloat(sin(t * 3.0)) * 0.08
-        fishTail.position = CGPoint(x: fishX - 24, y: fishY)
-        fishTail.zRotation = CGFloat(beat) * 0.35
+        let fishBounds = CGRect(
+            x: 40, y: max(40, waterY * 0.42),
+            width: w - 80, height: waterY - max(40, waterY * 0.42) - 16
+        )
 
-        // 水下雾化染色：鱼影向 submerged 色偏移（会四决议 tintStrength）
-        let fishColor = VisualColor.ui(VisualSpec.Light.anchors["submerged"]!)
-        fishShadow.fillColor = fishColor.withAlphaComponent(0.92)
-        fishShadow.strokeColor = fishColor.withAlphaComponent(0.4)
+        // 目标鱼：行为层 dt 积分；真口窗口嘴部缓动吸附钩锚点
+        fishBehavior.configure(bounds: fishBounds, homeX: baseX)
+        fishBehavior.biteTarget = viewModel.phase.isTrueBite ? rigNode.hookMouthAnchor : nil
+        fishBehavior.step(dt: lastFrameDt, bait: baitPoint, floatX: baseX)
+        fishBody.position = fishBehavior.position
+        fishBody.alpha = fishBehavior.alpha
+        fishBody.zRotation = CGFloat(fishBehavior.heading) + CGFloat(sin(fishBehavior.tailPhase)) * 0.06
+
+        // 摆尾频率按体长分级：小鱼 2.5–3.5 / 中 1.8–2.5 / 大 1.2–1.8 Hz
+        let activity = viewModel.phase == .still ? 0.3 : 0.9
+        let beatHz: Double
+        if !viewModel.fishVisible {
+            beatHz = VisualSpec.Motion.beatHzMid.lowerBound
+        } else if viewModel.fishIsBig {
+            let r = VisualSpec.Motion.beatHzBig
+            beatHz = r.lowerBound + (r.upperBound - r.lowerBound) * activity
+        } else {
+            let r = VisualSpec.Motion.beatHzSmall
+            beatHz = r.lowerBound + (r.upperBound - r.lowerBound) * activity
+        }
+        fishBody.beatTail(dt: lastFrameDt, hz: beatHz)
+
+        // 目标鱼水下雾化（每 10pt 衰减 0.045 不动）
+        let fishDepth = max(0, waterY - fishBody.position.y)
+        fishBody.applyFog(depth: fishDepth)
+
+        // 背景鱼群：独立巡航，远景更糊、整体 alpha 更低
+        let bgSpecs = VisualSpec.FishSchool.entries
+        for (index, entry) in bgFish.enumerated() {
+            let spec = bgSpecs[index]
+            if entry.behavior.state == .hidden {
+                let center = CGPoint(x: w * (index == 0 ? 0.25 : 0.75), y: waterY * spec.depthFrac)
+                entry.behavior.launch(
+                    bounds: fishBounds,
+                    center: center,
+                    speedFactor: spec.speedFactor,
+                    heading: spec.heading
+                )
+            }
+            entry.behavior.configure(bounds: fishBounds, homeX: baseX)
+            entry.behavior.step(dt: lastFrameDt, bait: baitPoint, floatX: baseX)
+            entry.body.position = entry.behavior.position
+            entry.body.zRotation = CGFloat(entry.behavior.heading) + CGFloat(sin(entry.behavior.tailPhase)) * 0.06
+            let bgDepth = max(0, waterY - entry.body.position.y)
+            entry.body.applyFog(depth: bgDepth)
+            entry.body.alpha = entry.behavior.alpha * spec.alphaScale
+            entry.body.beatTail(dt: lastFrameDt, hz: VisualSpec.Motion.beatHzMid.lowerBound)
+        }
 
         updateSurface(t)
         updateShafts(t)
-        updateSunGlint(t)
+        updateSunGlint(t, floatX: baseX)
+        updateCaustics(t)
+        shoreline.step(dt: lastFrameDt, floatX: baseX)
     }
 
-    /// 三层正弦波纹（会四决议参数）
+    /// 上一帧 dt（供行为层 / 粒子层 dt 积分；由 update() 写入）
+    private var lastFrameDt: Double = 1.0 / 60.0
+
+    /// 三层正弦波纹 + 水线描边（菲涅尔增益）
     private func updateSurface(_ t: TimeInterval) {
         let w = size.width
         if !surfaceNodesBuilt {
@@ -322,6 +423,7 @@ final class FishingScene: SKScene {
             }
             surfaceNodesBuilt = true
         }
+        let boost = fresnelBoost()
         for (index, wave) in VisualSpec.Surface.waves.enumerated() {
             surfaceWaves[index].path = sinePath(
                 width: w,
@@ -330,7 +432,14 @@ final class FishingScene: SKScene {
                 period: wave.period,
                 t: t * (index == 1 ? 0.7 : 1.0) + Double(index) * 2
             )
+            let alpha = min(1, wave.alpha * boost)
+            surfaceWaves[index].strokeColor = UIColor(white: 1, alpha: alpha)
         }
+
+        // 水体上边界 + 水线描边：与首层波纹同波形
+        waterBody.path = waterBodyPath(width: w, t: t)
+        waterlineStroke.path = waveTopPath(width: w, t: t)
+        waterlineStroke.alpha = min(1, VisualSpec.Surface.waterlineStrokeAlpha * boost)
     }
 
     /// 菲涅尔近似：视角越平反射越强（cos^3 衰减映射到波纹亮度）
@@ -340,11 +449,36 @@ final class FishingScene: SKScene {
         return f0 + (1 - f0) * pow(1 - cosTheta, 3) * 8
     }
 
-    /// 太阳反射带：慢速宽度呼吸 + 亮度微闪
-    private func updateSunGlint(_ t: TimeInterval) {
-        let base = VisualSpec.Surface.sunGlintPeakAlpha
+    /// 太阳反射带：跟随漂位右侧 +18pt（宽 26pt、长 40pt、微晃 ±3pt / 3.2s）
+    private func updateSunGlint(_ t: TimeInterval, floatX: CGFloat) {
+        let spec = VisualSpec.Surface.self
+        let sway = spec.sunGlintSwayPt * CGFloat(sin(t * 2 * .pi / spec.sunGlintSwayPeriod))
+        let x = floatX + spec.sunGlintFollowOffsetPt + sway
+        sunGlint.path = CGPath(rect: CGRect(
+            x: x - spec.sunGlintWidthPt / 2,
+            y: waterY - spec.sunGlintLengthPt,
+            width: spec.sunGlintWidthPt,
+            height: spec.sunGlintLengthPt
+        ), transform: nil)
+        let base = spec.sunGlintPeakAlpha
         let flicker = 0.75 + 0.25 * sin(t * 2.3)
         sunGlint.alpha = base * flicker * fresnelBoost().clamped(0.5...1.4)
+    }
+
+    /// 焦散亮带：水下两条正弦亮带
+    private func updateCaustics(_ t: TimeInterval) {
+        let spec = VisualSpec.Surface.self
+        for (index, band) in causticBands.enumerated() {
+            guard let userData = band.userData, let y = userData["y"] as? CGFloat else { continue }
+            band.path = sinePath(
+                width: size.width,
+                amplitude: spec.causticAmpPt,
+                wavelength: spec.causticWavelengthPt,
+                period: spec.causticPeriod,
+                t: t + Double(index) * 0.9,
+                centerY: y
+            )
+        }
     }
 
     /// 光柱慢摆（7s 周期）
@@ -357,13 +491,15 @@ final class FishingScene: SKScene {
         }
     }
 
-    private func sinePath(width: CGFloat, amplitude: CGFloat, wavelength: CGFloat, period: Double, t: Double) -> CGPath {
+    /// 首层波纹上边界（正弦波形，天空从波形上缘透出）
+    private func waveTopPath(width: CGFloat, t: Double) -> CGPath {
+        let wave = VisualSpec.Surface.waves[0]
+        let phase = CGFloat(2 * .pi * t / wave.period)
         let path = CGMutablePath()
         let steps = 36
-        let phase = CGFloat(2 * Double.pi * t / period)
         for i in 0...steps {
             let x = width * CGFloat(i) / CGFloat(steps)
-            let y = waterY + amplitude * sin(x / wavelength * 2 * CGFloat.pi + phase)
+            let y = waterY + wave.amp * sin(x / wave.wavelength * 2 * .pi + phase)
             if i == 0 {
                 path.move(to: CGPoint(x: x, y: y))
             } else {
@@ -371,6 +507,68 @@ final class FishingScene: SKScene {
             }
         }
         return path
+    }
+
+    /// 水体填充路径：底部矩形 + 顶部正弦波边界
+    private func waterBodyPath(width: CGFloat, t: Double) -> CGPath {
+        let wave = VisualSpec.Surface.waves[0]
+        let phase = CGFloat(2 * .pi * t / wave.period)
+        let path = CGMutablePath()
+        let steps = 36
+        path.move(to: CGPoint(x: 0, y: 0))
+        path.addLine(to: CGPoint(x: 0, y: waterY))
+        for i in 0...steps {
+            let x = width * CGFloat(i) / CGFloat(steps)
+            let y = waterY + wave.amp * sin(x / wave.wavelength * 2 * .pi + phase)
+            path.addLine(to: CGPoint(x: x, y: y))
+        }
+        path.addLine(to: CGPoint(x: width, y: 0))
+        path.close()
+        return path
+    }
+
+    private func sinePath(width: CGFloat, amplitude: CGFloat, wavelength: CGFloat, period: Double, t: Double, centerY: CGFloat? = nil) -> CGPath {
+        let center = centerY ?? waterY
+        let path = CGMutablePath()
+        let steps = 36
+        let phase = CGFloat(2 * Double.pi * t / period)
+        for i in 0...steps {
+            let x = width * CGFloat(i) / CGFloat(steps)
+            let y = center + amplitude * sin(x / wavelength * 2 * CGFloat.pi + phase)
+            if i == 0 {
+                path.move(to: CGPoint(x: x, y: y))
+            } else {
+                path.addLine(to: CGPoint(x: x, y: y))
+            }
+        }
+        return path
+    }
+
+    /// 运行时生成垂直渐变水体纹理（waterShallow 顶部 → waterDeep 底部，底部叠 submerged）
+    private func makeWaterGradient() -> UIImage {
+        let size = CGSize(width: 2, height: 256)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            let shallow = VisualColor.ui(VisualSpec.Light.anchors["waterShallow"]!)
+            let deep = VisualColor.ui(VisualSpec.Light.anchors["waterDeep"]!)
+            let submerged = VisualColor.ui(VisualSpec.Light.anchors["submerged"]!)
+            let colors = [shallow.cgColor, deep.cgColor] as CFArray
+            if let grad = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: colors,
+                locations: [0, 1]
+            ) {
+                c.drawLinearGradient(
+                    grad,
+                    start: CGPoint(x: 0, y: 0),
+                    end: CGPoint(x: 0, y: size.height),
+                    options: []
+                )
+            }
+            c.setFillColor(submerged.withAlphaComponent(0.35).cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.3))
+        }
     }
 
     // MARK: - 粒子推进
@@ -425,6 +623,12 @@ final class FishingScene: SKScene {
                 playSplash(big: big)
             case .scareFlash:
                 playScare()
+            case .fishFlee:
+                fishBehavior.flee()
+            case .fishEntered:
+                fishBehavior.enter(near: baitPoint)
+            case .fishLeft:
+                fishBehavior.hide()
             }
         }
     }
@@ -496,7 +700,7 @@ final class FishingScene: SKScene {
         )
     }
 
-    // MARK: - 鱼形（会五：鲫鱼/鲤鱼解剖比例，鳞片用明暗纹理）
+    // MARK: - 鱼形（鲫鱼/鲤鱼解剖比例，鳞片用明暗纹理）
 
     private func makeFishShape(scale: CGFloat, species: VisualSpec.FishSpecies) -> SKShapeNode {
         let body = UIBezierPath(
@@ -509,20 +713,6 @@ final class FishingScene: SKScene {
         )
         let node = SKShapeNode(path: body.cgPath)
         node.fillColor = UIColor(red: 0.07, green: 0.22, blue: 0.32, alpha: 0.92)
-        node.strokeColor = .clear
-        return node
-    }
-
-    private func makeTailShape(scale: CGFloat, species: VisualSpec.FishSpecies) -> SKShapeNode {
-        let tail = UIBezierPath()
-        let tailLen = 10 * scale * species.tailRatio * 3.3
-        tail.move(to: CGPoint(x: 0, y: 0))
-        tail.addLine(to: CGPoint(x: -tailLen, y: -5 * scale))
-        tail.addLine(to: CGPoint(x: -tailLen * 0.7, y: 0))
-        tail.addLine(to: CGPoint(x: -tailLen, y: 5 * scale))
-        tail.close()
-        let node = SKShapeNode(path: tail.cgPath)
-        node.fillColor = UIColor(white: 1, alpha: species.finAlpha * 0.5)
         node.strokeColor = .clear
         return node
     }

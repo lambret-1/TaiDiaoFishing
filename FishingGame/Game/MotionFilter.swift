@@ -23,20 +23,29 @@ final class MotionFilter {
     ///   - dt: 帧间隔（任意帧率一致收敛）
     ///   - targetOffset: 引擎漂尾阶跃真值（目）
     ///   - targetDrift: 引擎横移阶跃真值（pt）
-    func step(dt: Double, targetOffset: Double, targetDrift: Double) {
+    ///   - slopeCapEyes: 视觉速度斜率上限（目/s，会六 4.1.2；nil = 不限）
+    func step(dt: Double, targetOffset: Double, targetDrift: Double, slopeCapEyes: Double? = nil) {
         let k = VisualSpec.Motion.waterDragK
         let capped = min(dt, 1.0 / 30.0)
 
+        // 视觉速度斜率限制（会六决议：试探 2–3.5 / 下顿 8–12 / 送漂 4–6 / 黑漂 10–14 目/s）
+        // 只约束表示层对阶跃目标的跟随速度，不改引擎 offsetEyes 真值
+        var shapedTarget = targetOffset
+        if let cap = slopeCapEyes, cap > 0 {
+            let maxDelta = cap * capped
+            shapedTarget = lastTarget + max(-maxDelta, min(maxDelta, targetOffset - lastTarget))
+        }
+
         // 惯性估计：目标阶跃差 → 初速度（模拟配重系统的蓄能释放）
-        let stepDelta = targetOffset - lastTarget
-        lastTarget = targetOffset
+        let stepDelta = shapedTarget - lastTarget
+        lastTarget = shapedTarget
         if abs(stepDelta) > 0.001 {
             offsetVelocity += stepDelta * 6.0   // 阶跃能量注入
         }
 
         // 水阻滤波：半隐式积分，弹簧回复 + 指数阻尼
         let springK = 90.0
-        offsetVelocity += (springK * (targetOffset - offset) - k * offsetVelocity) * capped
+        offsetVelocity += (springK * (shapedTarget - offset) - k * offsetVelocity) * capped
         offset += offsetVelocity * capped
 
         // 过冲保护（会七可读性兜底）
