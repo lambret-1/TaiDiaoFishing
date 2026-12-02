@@ -276,10 +276,7 @@ final class FishingScene: SKScene {
             transform: nil
         )
 
-        // 太阳反射带：竖向亮带（screen 混合，zPosition 低于浮漂 → 不压目格）
-        let bandWidth = w * VisualSpec.Surface.sunGlintWidthRatio
-        sunGlint.path = CGPath(rect: CGRect(x: w * 0.68 - bandWidth / 2, y: 0, width: bandWidth, height: waterY), transform: nil)
-        sunGlint.alpha = VisualSpec.Surface.sunGlintPeakAlpha * 0.6
+        // 太阳反射带每帧由 updateSunGlint 跟随漂位（screen 混合，zPosition 低于浮漂）
 
         // 光柱布局
         for (index, shaft) in lightShafts.enumerated() {
@@ -356,7 +353,7 @@ final class FishingScene: SKScene {
         fishBehavior.step(dt: lastFrameDt, bait: baitPoint, floatX: baseX)
         fishBody.position = fishBehavior.position
         fishBody.alpha = fishBehavior.alpha
-        fishBody.zRotation = CGFloat(fishBehavior.heading) + CGFloat(sin(fishBehavior.tailPhase)) * 0.06
+        fishBody.zRotation = CGFloat(fishBehavior.heading) + CGFloat(sin(t * 1.7)) * 0.05
 
         // 摆尾频率按体长分级：小鱼 2.5–3.5 / 中 1.8–2.5 / 大 1.2–1.8 Hz
         let activity = viewModel.phase == .still ? 0.3 : 0.9
@@ -392,7 +389,7 @@ final class FishingScene: SKScene {
             entry.behavior.configure(bounds: fishBounds, homeX: baseX)
             entry.behavior.step(dt: lastFrameDt, bait: baitPoint, floatX: baseX)
             entry.body.position = entry.behavior.position
-            entry.body.zRotation = CGFloat(entry.behavior.heading) + CGFloat(sin(entry.behavior.tailPhase)) * 0.06
+            entry.body.zRotation = CGFloat(entry.behavior.heading) + CGFloat(sin(t * 1.3 + Double(index))) * 0.05
             let bgDepth = max(0, waterY - entry.body.position.y)
             entry.body.applyFog(depth: bgDepth)
             entry.body.alpha = entry.behavior.alpha * spec.alphaScale
@@ -523,7 +520,6 @@ final class FishingScene: SKScene {
             path.addLine(to: CGPoint(x: x, y: y))
         }
         path.addLine(to: CGPoint(x: width, y: 0))
-        path.close()
         return path
     }
 
