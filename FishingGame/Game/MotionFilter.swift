@@ -23,7 +23,7 @@ final class MotionFilter {
     ///   - dt: 帧间隔（任意帧率一致收敛）
     ///   - targetOffset: 引擎漂尾阶跃真值（目）
     ///   - targetDrift: 引擎横移阶跃真值（pt）
-    mutating func step(dt: Double, targetOffset: Double, targetDrift: Double) {
+    func step(dt: Double, targetOffset: Double, targetDrift: Double) {
         let k = VisualSpec.Motion.waterDragK
         let capped = min(dt, 1.0 / 30.0)
 

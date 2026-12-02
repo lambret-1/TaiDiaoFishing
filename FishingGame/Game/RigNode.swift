@@ -59,7 +59,7 @@ final class RigNode: SKNode {
         subLine.lineWidth = rig.subLinePt
 
         // 饵：搓饵随咬钩逐渐变小（被吸食）
-        let eaten = CGFloat(biteDeform)
+        let eaten = CGFloat(baitDeform)
         bait.position = baitPos
         bait.setScale(max(0.4, 1 - eaten * 0.6))
         bait.alpha = max(0.5, 1 - eaten * 0.4)

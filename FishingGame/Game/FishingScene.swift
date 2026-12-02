@@ -298,9 +298,10 @@ final class FishingScene: SKScene {
         fishTail.position = CGPoint(x: fishX - 24, y: fishY)
         fishTail.zRotation = CGFloat(beat) * 0.35
 
-        // 水下雾化：按离水面深度加压色层（由鱼影 alpha 体现，overlay 已全局）
-        fishShadow.color = VisualColor.ui(VisualSpec.Light.anchors["submerged"]!)
-        fishShadow.colorBlendFactor = VisualSpec.Underwater.tintStrength
+        // 水下雾化染色：鱼影向 submerged 色偏移（会四决议 tintStrength）
+        let fishColor = VisualColor.ui(VisualSpec.Light.anchors["submerged"]!)
+        fishShadow.fillColor = fishColor.withAlphaComponent(0.92)
+        fishShadow.strokeColor = fishColor.withAlphaComponent(0.4)
 
         updateSurface(t)
         updateShafts(t)
@@ -529,6 +530,6 @@ final class FishingScene: SKScene {
 
 private extension CGFloat {
     func clamped(_ range: ClosedRange<CGFloat>) -> CGFloat {
-        max(range.lowerBound, min(range.upperBound, self))
+        Swift.max(range.lowerBound, Swift.min(range.upperBound, self))
     }
 }
