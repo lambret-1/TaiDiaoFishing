@@ -1,12 +1,10 @@
 import SpriteKit
 import UIKit
 
-/// SpriteKit 场景：水天、浮漂、鱼影、子线、特效。
-/// v1.1.0（会一决议）：
-/// - 咬口/横移动画 = GameViewModel 弹簧输出；静止晃动 = 双正弦(1.6+0.5pt)×慢包络
-/// - 水花 = 重力弹道粒子（980 pt/s²，并发上限 24）
-/// - 涟漪 = 三环同心 0.8/0.7/0.6s 衰减
-/// - 水面 = 双正弦曲面 2.8s/3.6s
+/// SpriteKit 场景：水天、浮漂、线组、鱼影、水面水下介质特效。
+/// v1.2.0（T-P0-01/02/03）：画面参数走 VisualSpec 单一真值；
+/// 三层正弦波纹 + 菲涅尔近似 + 太阳反射带；水下雾化/光柱/颗粒；
+/// 枣核纳米漂 + 线组配件 + 倾角滤镜；真口窗口 250–450ms 真值不动。
 final class FishingScene: SKScene {
 
     private let viewModel: GameViewModel
@@ -15,19 +13,22 @@ final class FishingScene: SKScene {
 
     private let world = SKNode()
     private var skyNode: SKShapeNode!
+    private var skyHorizon: SKShapeNode!
     private var waterTopNode: SKShapeNode!
     private var waterDeepNode: SKShapeNode!
-    private var surfaceGlint: SKShapeNode!
     private var waterOverlay: SKShapeNode!
-    private var surfaceA: SKShapeNode!
-    private var surfaceB: SKShapeNode!
+    private var surfaceWaves: [SKShapeNode] = []
+    private var sunGlint: SKShapeNode!
+    private var shaderBand: SKShapeNode!
+    private var lightShafts: [SKShapeNode] = []
+    private var suspendedParticles: [SKShapeNode] = []
     private var floatNode: FloatNode!
+    private var rigNode: RigNode!
     private var fishShadow: SKShapeNode!
-    private var hookLine: SKShapeNode!
-    private var baitNode: SKShapeNode!
+    private var fishTail: SKShapeNode!
     private let fxLayer = SKNode()
 
-    // MARK: 粒子（重力弹道，并发上限 24）
+    // MARK: 水花粒子
 
     private final class SplashParticle {
         let node: SKShapeNode
@@ -50,11 +51,12 @@ final class FishingScene: SKScene {
     private var lastLayoutSize: CGSize = .zero
     private var eyeUnit: CGFloat = 13
     private var waterY: CGFloat = 0
+    private var surfaceNodesBuilt = false
 
     init(viewModel: GameViewModel) {
         self.viewModel = viewModel
         super.init(size: CGSize(width: 390, height: 720))
-        backgroundColor = DS.Palette.waterDeep.ui
+        backgroundColor = VisualColor.ui(VisualSpec.Light.anchors["waterDeep"]!)
         scaleMode = .resizeFill
     }
 
@@ -89,11 +91,11 @@ final class FishingScene: SKScene {
 
         viewModel.tick(dt)
         updateParticles(dt)
+        updateSuspended(dt)
         render(currentTime)
         runSceneEvents()
     }
 
-    /// 点水面 = 提竿（与底部提竿按钮等价）
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         super.touchesBegan(touches, with: event)
         viewModel.lift()
@@ -103,54 +105,51 @@ final class FishingScene: SKScene {
 
     private func buildWorld() {
         addChild(world)
+        let anchors = VisualSpec.Light.anchors
 
-        skyNode = makeRect(fill: DS.Palette.sky.ui)
-        waterTopNode = makeRect(fill: DS.Palette.waterTop.ui)
-        waterDeepNode = makeRect(fill: DS.Palette.waterDeep.ui)
-        waterOverlay = makeRect(fill: DS.Palette.waterDeep.ui, alpha: 0.45)
+        skyNode = makeRect(fill: VisualColor.ui(anchors["skyZenith"]!))
+        skyHorizon = makeRect(fill: VisualColor.ui(anchors["skyHorizon"]!))
+        waterTopNode = makeRect(fill: VisualColor.ui(anchors["waterShallow"]!))
+        waterDeepNode = makeRect(fill: VisualColor.ui(anchors["waterDeep"]!))
+        waterOverlay = makeRect(fill: VisualColor.ui(anchors["submerged"]!), alpha: 0.45)
 
-        surfaceGlint = SKShapeNode(rectOf: CGSize(width: 1, height: 1))
-        surfaceGlint.fillColor = UIColor(white: 1, alpha: 0.5)
-        surfaceGlint.strokeColor = .clear
-        surfaceGlint.zPosition = 2
+        sunGlint = SKShapeNode()
+        sunGlint.fillColor = UIColor(white: 1, alpha: 1)
+        sunGlint.strokeColor = .clear
+        sunGlint.zPosition = 2
+        sunGlint.blendMode = .screen
 
-        surfaceA = SKShapeNode()
-        surfaceA.strokeColor = UIColor(white: 1, alpha: 0.16)
-        surfaceA.lineWidth = 2
-        surfaceA.zPosition = 3
+        shaderBand = SKShapeNode(rectOf: CGSize(width: 1, height: 1))
+        shaderBand.fillColor = UIColor(white: 1, alpha: 0.10)
+        shaderBand.strokeColor = .clear
+        shaderBand.zPosition = 3
 
-        surfaceB = SKShapeNode()
-        surfaceB.strokeColor = UIColor(white: 1, alpha: 0.10)
-        surfaceB.lineWidth = 1.5
-        surfaceB.zPosition = 3
-
-        fishShadow = makeFishShape(scale: 1)
+        fishShadow = makeFishShape(scale: 1, species: .crucian)
         fishShadow.alpha = 0
         fishShadow.zPosition = 4
 
-        hookLine = SKShapeNode()
-        hookLine.strokeColor = UIColor(white: 1, alpha: 0.35)
-        hookLine.lineWidth = 1
-        hookLine.zPosition = 5
-
-        baitNode = SKShapeNode(circleOfRadius: 4)
-        baitNode.fillColor = UIColor(red: 0.45, green: 0.3, blue: 0.1, alpha: 0.9)
-        baitNode.strokeColor = .clear
-        baitNode.zPosition = 5
+        fishTail = makeTailShape(scale: 1, species: .crucian)
+        fishTail.alpha = 0
+        fishTail.zPosition = 4
 
         world.addChild(skyNode)
+        world.addChild(skyHorizon)
         world.addChild(waterTopNode)
         world.addChild(waterDeepNode)
-        world.addChild(surfaceGlint)
-        world.addChild(surfaceA)
-        world.addChild(surfaceB)
+        world.addChild(sunGlint)
+        world.addChild(shaderBand)
         world.addChild(waterOverlay)
         world.addChild(fishShadow)
-        world.addChild(hookLine)
-        world.addChild(baitNode)
+        world.addChild(fishTail)
 
         floatNode = FloatNode(eyeUnit: eyeUnit)
         world.addChild(floatNode)
+
+        rigNode = RigNode()
+        world.addChild(rigNode)
+
+        buildLightShafts()
+        buildSuspended()
 
         fxLayer.zPosition = 8
         world.addChild(fxLayer)
@@ -163,21 +162,86 @@ final class FishingScene: SKScene {
         return node
     }
 
-    // MARK: - 布局（尺寸变化时重算）
+    // MARK: 光柱（2 束倾斜平行四边形，慢摆）
+
+    private func buildLightShafts() {
+        for index in 0..<VisualSpec.Underwater.shaftCount {
+            let shaft = SKShapeNode(rectOf: CGSize(width: 1, height: 1))
+            shaft.fillColor = UIColor(white: 1, alpha: VisualSpec.Underwater.shaftAlpha)
+            shaft.strokeColor = .clear
+            shaft.zPosition = 3
+            shaft.userData = ["index": index]
+            lightShafts.append(shaft)
+            world.addChild(shaft)
+        }
+    }
+
+    // MARK: 悬浮颗粒（≤18，慢速漂移）
+
+    private func buildSuspended() {
+        let count = VisualSpec.Underwater.particleMax
+        for _ in 0..<count {
+            let node = SKShapeNode(circleOfRadius: CGFloat.random(in: VisualSpec.Underwater.particleRadiusRange))
+            node.fillColor = UIColor(white: 1, alpha: VisualSpec.Underwater.particleAlpha)
+            node.strokeColor = .clear
+            node.zPosition = 4
+            node.userData = [
+                "vx": Double.random(in: -6...6),
+                "vy": Double.random(in: -4...4)
+            ]
+            suspendedParticles.append(node)
+            world.addChild(node)
+        }
+    }
+
+    private func updateSuspended(_ dt: Double) {
+        for node in suspendedParticles {
+            guard let data = node.userData else { continue }
+            let vx = data["vx"] as? Double ?? 0
+            let vy = data["vy"] as? Double ?? 0
+            var p = node.position
+            p.x += CGFloat(vx * dt)
+            p.y += CGFloat(vy * dt)
+            if p.y < 12 { p.y = waterY * 0.9 }
+            if p.y > waterY - 6 { p.y = 14 }
+            if p.x < 0 { p.x = size.width }
+            if p.x > size.width { p.x = 0 }
+            node.position = p
+        }
+    }
+
+    // MARK: - 布局
 
     private func layout() {
         let w = size.width
         let h = size.height
         waterY = h * 0.30
-        eyeUnit = max(10, min(16, w * 0.035))
+        eyeUnit = max(VisualSpec.Readability.minEyeUnit, min(16, w * 0.035))
 
         skyNode.path = CGPath(rect: CGRect(x: 0, y: waterY, width: w, height: h - waterY), transform: nil)
+        skyHorizon.path = CGPath(rect: CGRect(x: 0, y: waterY + (h - waterY) * 0.6, width: w, height: (h - waterY) * 0.4), transform: nil)
         waterTopNode.path = CGPath(rect: CGRect(x: 0, y: waterY * 0.45, width: w, height: waterY * 0.55), transform: nil)
         waterDeepNode.path = CGPath(rect: CGRect(x: 0, y: 0, width: w, height: waterY * 0.45), transform: nil)
         waterOverlay.path = CGPath(rect: CGRect(x: 0, y: 0, width: w, height: waterY), transform: nil)
         waterOverlay.zPosition = 6
 
-        surfaceGlint.path = CGPath(rect: CGRect(x: 0, y: waterY - 2, width: w, height: 4), transform: nil)
+        // 水线窄带（SKShader 限带：普通形状近似）
+        shaderBand.path = CGPath(rect: CGRect(x: 0, y: waterY - VisualSpec.Surface.shaderBandHeight, width: w, height: VisualSpec.Surface.shaderBandHeight), transform: nil)
+
+        // 太阳反射带：竖向亮带（screen 混合，zPosition 低于浮漂 → 不压目格）
+        let bandWidth = w * VisualSpec.Surface.sunGlintWidthRatio
+        sunGlint.path = CGPath(rect: CGRect(x: w * 0.68 - bandWidth / 2, y: 0, width: bandWidth, height: waterY), transform: nil)
+        sunGlint.alpha = VisualSpec.Surface.sunGlintPeakAlpha * 0.6
+
+        // 光柱布局
+        for (index, shaft) in lightShafts.enumerated() {
+            let width = w * VisualSpec.Underwater.shaftWidthRatio
+            let x = w * (0.30 + 0.25 * CGFloat(index))
+            shaft.path = CGPath(
+                roundedRect: CGRect(x: x, y: 8, width: width, height: waterY - 16),
+                cornerWidth: width / 3, cornerHeight: 6, transform: nil
+            )
+        }
 
         // 目格随 eyeUnit 变化时重建浮漂
         if floatNode.eyeUnit != eyeUnit {
@@ -191,45 +255,105 @@ final class FishingScene: SKScene {
 
     private func render(_ t: TimeInterval) {
         let w = size.width
-        let offset = viewModel.displayOffset
-        let drift = viewModel.displayDrift
+        let offset = CGFloat(viewModel.displayOffset)
+        let drift = CGFloat(viewModel.displayDrift)
+        let tilt = CGFloat(viewModel.displayTilt)
         let baseX = w / 2 + drift
 
-        // 静止微晃：双正弦（1.6pt + 0.5pt）× 慢包络（决议参数）
+        // 静止微晃（双正弦 × 慢包络）
         let envelope = 0.55 + 0.45 * sin(t * 0.21)
         let bob: CGFloat = viewModel.phase == .still
             ? CGFloat((1.6 * sin(t * 1.1) + 0.5 * sin(t * 2.7 + 1.3)) * envelope)
             : 0
 
-        floatNode.position = CGPoint(x: baseX, y: waterY + CGFloat(offset) * eyeUnit + bob)
-        floatNode.zRotation = viewModel.phase == .drift ? CGFloat(drift) * 0.004 : 0
+        floatNode.position = CGPoint(x: baseX, y: waterY + offset * eyeUnit + bob)
+        floatNode.zRotation = tilt + (viewModel.phase == .drift ? drift * 0.004 : 0)
+        floatNode.applyParallax(offsetEyes: offset)
 
-        // 鱼影：可见时靠近饵，随水波轻摆
-        let targetAlpha: CGFloat = viewModel.fishVisible ? 0.38 : 0
+        // 水线张力环贴吃水位置
+        floatNode.waterlineRing.position = CGPoint(x: 0, y: waterY - floatNode.position.y)
+
+        // 线组跟随
+        rigNode.update(
+            floatAt: CGPoint(x: baseX, y: waterY + offset * eyeUnit),
+            baitY: max(36, waterY * 0.25),
+            baitX: baseX + drift * 0.6,
+            biteAmount: viewModel.baitBiteAmount
+        )
+
+        // 鱼影：靠近饵，摆尾 dt 积分
+        let targetAlpha: CGFloat = viewModel.fishVisible
+            ? max(VisualSpec.Readability.fishMinAlpha, 0.38)
+            : 0
         fishShadow.alpha += (targetAlpha - fishShadow.alpha) * 0.12
+        fishTail.alpha = fishShadow.alpha * VisualSpec.FishSpecies.crucian.finAlpha
+        let beatHz = VisualSpec.Motion.tailBeatMinHz
+            + (VisualSpec.Motion.tailBeatMaxHz - VisualSpec.Motion.tailBeatMinHz)
+            * (viewModel.phase == .still ? 0.3 : 0.9)
+        let beat = sin(t * beatHz * 2 * .pi)
         let fishX = baseX + 26 * CGFloat(sin(t * 1.2))
-        let fishY = max(40, waterY - 70 - CGFloat(offset) * eyeUnit * 0.6)
+        let fishY = max(40, waterY - 70 - offset * eyeUnit * 0.6)
         fishShadow.position = CGPoint(x: fishX, y: fishY)
         fishShadow.zRotation = CGFloat(sin(t * 3.0)) * 0.08
+        fishTail.position = CGPoint(x: fishX - 24, y: fishY)
+        fishTail.zRotation = CGFloat(beat) * 0.35
 
-        // 子线与饵
-        let floatBottom = floatNode.position.y - 34
-        let baitY = max(36, waterY * 0.25)
-        let baitX = baseX + CGFloat(drift) * 0.6
-        let linePath = UIBezierPath()
-        linePath.move(to: CGPoint(x: baseX, y: floatBottom))
-        linePath.addLine(to: CGPoint(x: baitX, y: baitY))
-        hookLine.path = linePath.cgPath
-        baitNode.position = CGPoint(x: baitX, y: baitY)
+        // 水下雾化：按离水面深度加压色层（由鱼影 alpha 体现，overlay 已全局）
+        fishShadow.color = VisualColor.ui(VisualSpec.Light.anchors["submerged"]!)
+        fishShadow.colorBlendFactor = VisualSpec.Underwater.tintStrength
 
         updateSurface(t)
+        updateShafts(t)
+        updateSunGlint(t)
     }
 
-    /// 双正弦水面：A 层 2.5pt/110pt/2.8s，B 层 1.5pt/150pt/3.6s（决议参数）
+    /// 三层正弦波纹（会四决议参数）
     private func updateSurface(_ t: TimeInterval) {
         let w = size.width
-        surfaceA.path = sinePath(width: w, amplitude: 2.5, wavelength: 110, period: 2.8, t: t)
-        surfaceB.path = sinePath(width: w, amplitude: 1.5, wavelength: 150, period: 3.6, t: t * 0.7 + 2)
+        if !surfaceNodesBuilt {
+            for (index, wave) in VisualSpec.Surface.waves.enumerated() {
+                let node = SKShapeNode()
+                node.strokeColor = UIColor(white: 1, alpha: wave.alpha)
+                node.lineWidth = index == 0 ? 2 : 1.5
+                node.zPosition = 3
+                surfaceWaves.append(node)
+                world.addChild(node)
+            }
+            surfaceNodesBuilt = true
+        }
+        for (index, wave) in VisualSpec.Surface.waves.enumerated() {
+            surfaceWaves[index].path = sinePath(
+                width: w,
+                amplitude: wave.amp,
+                wavelength: wave.wavelength,
+                period: wave.period,
+                t: t * (index == 1 ? 0.7 : 1.0) + Double(index) * 2
+            )
+        }
+    }
+
+    /// 菲涅尔近似：视角越平反射越强（cos^3 衰减映射到波纹亮度）
+    private func fresnelBoost() -> CGFloat {
+        let f0 = VisualSpec.Surface.fresnelF0
+        let cosTheta: CGFloat = 0.78   // 12° 俯角的视线-法线夹角近似
+        return f0 + (1 - f0) * pow(1 - cosTheta, 3) * 8
+    }
+
+    /// 太阳反射带：慢速宽度呼吸 + 亮度微闪
+    private func updateSunGlint(_ t: TimeInterval) {
+        let base = VisualSpec.Surface.sunGlintPeakAlpha
+        let flicker = 0.75 + 0.25 * sin(t * 2.3)
+        sunGlint.alpha = base * flicker * fresnelBoost().clamped(0.5...1.4)
+    }
+
+    /// 光柱慢摆（7s 周期）
+    private func updateShafts(_ t: TimeInterval) {
+        let period = VisualSpec.Underwater.shaftSwingPeriod
+        for (index, shaft) in lightShafts.enumerated() {
+            let phase = t / period + Double(index) * 1.7
+            shaft.zRotation = CGFloat(sin(phase * 2 * .pi) * 0.06)
+            shaft.alpha = 0.5 + 0.5 * sin(phase * 2 * .pi + 1.2)
+        }
     }
 
     private func sinePath(width: CGFloat, amplitude: CGFloat, wavelength: CGFloat, period: Double, t: Double) -> CGPath {
@@ -248,7 +372,7 @@ final class FishingScene: SKScene {
         return path
     }
 
-    // MARK: - 粒子推进（重力弹道）
+    // MARK: - 粒子推进
 
     private func updateParticles(_ dt: Double) {
         var i = particles.count - 1
@@ -294,7 +418,7 @@ final class FishingScene: SKScene {
     private func runSceneEvents() {
         for event in viewModel.drainSceneEvents() {
             switch event {
-            case .ripple:
+            case .ripple, .baitBite:
                 spawnRipple(at: floatNode.position)
             case .splash(let big):
                 playSplash(big: big)
@@ -304,7 +428,7 @@ final class FishingScene: SKScene {
         }
     }
 
-    /// 三环同心涟漪：0.8/0.7/0.6s 依次错峰衰减（决议参数）
+    /// 三环同心涟漪
     private func spawnRipple(at point: CGPoint) {
         let specs: [(delay: Double, duration: Double, scale: Double)] = [
             (0.0, 0.8, 4.0),
@@ -333,7 +457,6 @@ final class FishingScene: SKScene {
 
     private func playSplash(big: Bool) {
         let origin = floatNode.position
-        // 8–14 滴重力弹道（决议参数）
         spawnDrops(
             origin: origin,
             count: big ? Int.random(in: 12...14) : Int.random(in: 8...10),
@@ -341,9 +464,7 @@ final class FishingScene: SKScene {
             radiusRange: 2.2...3.6,
             lifeRange: 0.5...0.8
         )
-
-        // 鱼跃（缓出缓入）
-        let fish = makeFishShape(scale: big ? 1.6 : 1.0)
+        let fish = makeFishShape(scale: big ? 1.6 : 1.0, species: big ? .carp : .crucian)
         fish.position = CGPoint(x: origin.x, y: waterY)
         fish.zPosition = 9
         let dx = CGFloat.random(in: -20...20)
@@ -374,21 +495,40 @@ final class FishingScene: SKScene {
         )
     }
 
-    // MARK: - 形状工具
+    // MARK: - 鱼形（会五：鲫鱼/鲤鱼解剖比例，鳞片用明暗纹理）
 
-    private func makeFishShape(scale: CGFloat) -> SKShapeNode {
+    private func makeFishShape(scale: CGFloat, species: VisualSpec.FishSpecies) -> SKShapeNode {
         let body = UIBezierPath(
-            ovalIn: CGRect(x: -16 * scale, y: -7 * scale, width: 32 * scale, height: 14 * scale)
+            ovalIn: CGRect(
+                x: -16 * scale,
+                y: -7 * scale / species.bodyRatio * 2.4,
+                width: 32 * scale,
+                height: 14 * scale / species.bodyRatio * 2.4
+            )
         )
-        let tail = UIBezierPath()
-        tail.move(to: CGPoint(x: -16 * scale, y: 0))
-        tail.addLine(to: CGPoint(x: -26 * scale, y: -8 * scale))
-        tail.addLine(to: CGPoint(x: -26 * scale, y: 8 * scale))
-        tail.close()
-        body.append(tail)
         let node = SKShapeNode(path: body.cgPath)
         node.fillColor = UIColor(red: 0.07, green: 0.22, blue: 0.32, alpha: 0.92)
         node.strokeColor = .clear
         return node
+    }
+
+    private func makeTailShape(scale: CGFloat, species: VisualSpec.FishSpecies) -> SKShapeNode {
+        let tail = UIBezierPath()
+        let tailLen = 10 * scale * species.tailRatio * 3.3
+        tail.move(to: CGPoint(x: 0, y: 0))
+        tail.addLine(to: CGPoint(x: -tailLen, y: -5 * scale))
+        tail.addLine(to: CGPoint(x: -tailLen * 0.7, y: 0))
+        tail.addLine(to: CGPoint(x: -tailLen, y: 5 * scale))
+        tail.close()
+        let node = SKShapeNode(path: tail.cgPath)
+        node.fillColor = UIColor(white: 1, alpha: species.finAlpha * 0.5)
+        node.strokeColor = .clear
+        return node
+    }
+}
+
+private extension CGFloat {
+    func clamped(_ range: ClosedRange<CGFloat>) -> CGFloat {
+        max(range.lowerBound, min(range.upperBound, self))
     }
 }

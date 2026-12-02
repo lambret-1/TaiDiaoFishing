@@ -3,8 +3,7 @@ import SwiftUI
 import Combine
 
 /// 桥接层：BiteEngine（逻辑真值） ↔ SpriteKit 场景 & SwiftUI HUD。
-/// v1.1.0：弹簧动画收敛在此层（会一决议 P0 判定隔离）——弹簧输出**不回写**引擎，
-/// 判定路径 lift() 只读引擎状态机；HUD 露目数跟随弹簧后的视觉真值。
+/// v1.2.0（会六决议）：弹簧升级为 MotionFilter（惯性+水阻+倾角），判定仍不经过此层。
 final class GameViewModel: ObservableObject {
 
     enum ResultKind {
@@ -23,9 +22,10 @@ final class GameViewModel: ObservableObject {
         case ripple
         case splash(bigFish: Bool)
         case scareFlash
+        case baitBite   // 饵被吸食（真口开始，RigNode 喂形变量）
     }
 
-    // MARK: HUD 状态（离散量，变化才触发刷新）
+    // MARK: HUD 状态
 
     @Published private(set) var isFishing = false
     @Published private(set) var phase: FloatPhase = .still
@@ -36,19 +36,22 @@ final class GameViewModel: ObservableObject {
     @Published private(set) var toast: String = ""
     @Published private(set) var resultCard: ResultCard?
 
-    // MARK: 场景连续量（每帧由场景拉取；弹簧平滑后的视觉真值）
+    // MARK: 场景连续量（MotionFilter 平滑后的视觉真值）
 
     private(set) var displayOffset: Double = 0
     private(set) var displayDrift: Double = 0
+    private(set) var displayTilt: Double = 0
+    /// 饵被吸食形变（0–1）：真口窗口内随时间增长
+    private(set) var baitBiteAmount: Double = 0
 
     let difficulty: Difficulty
 
     private let engine: BiteEngine
-    private var offsetSpring = SpringSolver()
-    private var driftSpring = SpringSolver()
+    private var filter = MotionFilter()
     private var elapsed: Double = 0
     private var sceneEvents: [SceneEvent] = []
     private var hideToken = UUID()
+    private var biteEventFired = false
 
     init(difficulty: Difficulty) {
         self.difficulty = difficulty
@@ -60,17 +63,18 @@ final class GameViewModel: ObservableObject {
     func start() {
         guard !isFishing else { return }
         engine.reset()
-        offsetSpring.reset()
-        driftSpring.reset()
+        filter.reset()
         elapsed = 0
         displayOffset = 0
         displayDrift = 0
+        displayTilt = 0
+        baitBiteAmount = 0
+        biteEventFired = false
         isFishing = true
         AudioEngine.shared.activate()
         toast = "已抛竿 · 静观漂相：真口果断，假口稳住"
     }
 
-    /// 收竿：停环境音，复位展示态
     func stop() {
         isFishing = false
         AudioEngine.shared.deactivate()
@@ -84,18 +88,29 @@ final class GameViewModel: ObservableObject {
         if phase != engine.phase { phase = engine.phase }
         if fishVisible != engine.fishVisible { fishVisible = engine.fishVisible }
 
-        // 表示层弹簧：阶跃真值 → 平滑带过冲的视觉曲线（判定不经过此处）
-        offsetSpring.step(dt, target: engine.offsetEyes)
-        driftSpring.step(dt, target: engine.driftX)
+        // 表示层动效滤镜（会六：惯性/水阻/倾角，帧率无关）
+        filter.step(dt: dt, targetOffset: engine.offsetEyes, targetDrift: engine.driftX)
         var jitter = 0.0
         if engine.phase == .panic {
-            // 乱口抖动为纯装饰（表示层），不进入判定
             jitter = 0.3 * sin(elapsed * 26)
         }
-        displayOffset = offsetSpring.value + jitter
-        displayDrift = driftSpring.value
+        displayOffset = filter.offset + jitter
+        displayDrift = filter.drift
+        displayTilt = filter.tilt
 
-        let shownEyes = max(0, min(6, 2 + Int(displayOffset.rounded())))
+        // 饵吸食形变：真口窗口内渐变
+        if engine.phase.isTrueBite {
+            if !biteEventFired {
+                biteEventFired = true
+                sceneEvents.append(.baitBite)
+            }
+            baitBiteAmount = min(1, baitBiteAmount + dt * 2.2)
+        } else {
+            baitBiteAmount = max(0, baitBiteAmount - dt * 3)
+            biteEventFired = false
+        }
+
+        let shownEyes = max(0, min(7, 2 + Int(displayOffset.rounded())))
         if shownEyes != eyeCount { eyeCount = shownEyes }
     }
 
@@ -144,7 +159,7 @@ final class GameViewModel: ObservableObject {
                 break
             case .phaseStarted(let p):
                 if p.isTrueBite {
-                    // 真口提示三件套：下压动画（弹簧）+ 轻震动 + 涟漪；零声音（阿声红线：不得报点）
+                    // 会七决议：真口提示 = 下压动画（滤镜自动）+ 轻震动 + 涟漪；零声音
                     Haptics.biteTick()
                     sceneEvents.append(.ripple)
                     toast = "真口 · \(p.displayName)——果断提竿"

@@ -28,6 +28,7 @@ struct GameView: View {
     @StateObject private var viewModel: GameViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var showQuitConfirm = false
+    @State private var showOnboarding = OnboardingGate.shouldShow
 
     init(difficulty: Difficulty) {
         _viewModel = StateObject(wrappedValue: GameViewModel(difficulty: difficulty))
@@ -53,6 +54,11 @@ struct GameView: View {
             viewModel.stop()
         }
         .gesture(edgeSwipeToQuit)
+        .overlay {
+            if showOnboarding {
+                OnboardingOverlay(isPresented: $showOnboarding, difficultyName: viewModel.difficulty.displayName)
+            }
+        }
         .confirmationDialog(
             "收竿回营？",
             isPresented: $showQuitConfirm,
