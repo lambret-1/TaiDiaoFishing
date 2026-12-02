@@ -3,6 +3,12 @@ name: iOS Unsigned IPA
 on:
   push:
     branches: [ main ]
+    paths:
+      # 仅游戏构建所需文件触发；skills/ docs/ README 等无关推送不构建
+      - "FishingGame/**"
+      - "project.yml"
+      - "VERSION"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 permissions:
