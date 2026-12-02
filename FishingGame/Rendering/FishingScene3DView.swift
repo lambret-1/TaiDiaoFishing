@@ -77,7 +77,7 @@ struct FishingScene3DView: UIViewRepresentable {
             camera.zFar = 50
             cameraNode.camera = camera
             cameraNode.position = SCNVector3(0, 1.2, 1.4)
-            cameraNode.eulerAngles = SCNVector3(-12 * .pi / 180, 0, 0)
+            cameraNode.eulerAngles = SCNVector3(-12 * Float.pi / 180, 0, 0)
             scene.rootNode.addChildNode(cameraNode)
 
             // 光照：主光左上（5600K 近似），环境光补底
@@ -87,7 +87,7 @@ struct FishingScene3DView: UIViewRepresentable {
             sun.color = UIColor(red: 1.0, green: 0.97, blue: 0.92, alpha: 1)
             let sunNode = SCNNode()
             sunNode.light = sun
-            sunNode.eulerAngles = SCNVector3(-72 * .pi / 180, 35 * .pi / 180, 0)
+            sunNode.eulerAngles = SCNVector3(-72 * Float.pi / 180, 35 * Float.pi / 180, 0)
             scene.rootNode.addChildNode(sunNode)
 
             let ambient = SCNLight()
@@ -107,7 +107,7 @@ struct FishingScene3DView: UIViewRepresentable {
             waterMaterial.roughness.contents = 0.05
             water.materials = [waterMaterial]
             let waterNode = SCNNode(geometry: water)
-            waterNode.eulerAngles = SCNVector3(-.pi / 2, 0, 0)
+            waterNode.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
             scene.rootNode.addChildNode(waterNode)
 
             // 浮漂灰盒：35cm 漂身 + 漂尾（真实尺寸，DOC-SCALE §3.1）
