@@ -125,7 +125,8 @@ final class FishBodyNode: SKNode {
                 dest.append(SIMD2<Float>(u, y))
             }
         }
-        return SKWarpGeometryGrid(columns: columns, rows: rows,
+        // SpriteKit 的 Swift 导入把这层 init 的列数标签改成了 __columns（columns 与 ObjC 冲突）
+        return SKWarpGeometryGrid(__columns: columns, rows: rows,
                                   sourcePositions: nil, destPositions: dest)
     }
 

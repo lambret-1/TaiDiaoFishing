@@ -1,0 +1,134 @@
+# 术语与参数索引（DOC-GLOSSARY）
+
+> 修订记录：第 2 版 / 依据审查意见 D-051（初版参数散落在各文档，同一数值出现两种写法）/ 变更摘要：整篇改为由 `PARAMS.json` 生成的唯一口径表。
+>
+> 目的：给出全项目唯一的术语定义与参数索引，任何文档之间的数值冲突以本文为准。
+> 适用范围：全部设计/技术/测试文档与代码常量。
+> 生成方式：`python3 tools/gen_glossary.py`（禁止手改本文件）。
+> 校验：`python3 tools/check_docs.py`。
+
+---
+
+## 1. 术语表
+
+| 术语 | 定义 |
+|---|---|
+| 漂相 | 浮漂在水面的动作形态，真口四种（顿口/顶漂/移漂/黑漂）、假口三种（轻点/连点/乱口） |
+| 真口窗口 | 从真口相位开始到鱼吐饵离场的时长，玩家必须在此窗口内提竿 |
+| 调目 | 空钩半水时浮漂露出的目数，越高越钝 |
+| 钓目 | 挂饵找底后静止露出的目数，越大越钝 |
+| 露目 | 任意时刻实际露出水面的目数，= 钓目 + 位移，连续量 |
+| PPU | Points Per Unit，1 米对应的屏幕点数，全项目唯一换算基准 |
+| 判定内核 | BiteEngine + FloatPhase + TuningSetup，纯逻辑、可单测、不依赖渲染 |
+| 回退开关 | rendererMode，可在 3D 与旧 SpriteKit 表示层之间切换 |
+| 降级 | 能力不足时自动切到低配实现并写日志，不允许静默 |
+| 报点 | 屏幕直接告诉玩家真口/假口，本项目明令禁止 |
+
+## 2. 参数索引（唯一口径）
+
+| 参数 | 值 | 单位 | 允许区间 | 默认 | 来源条款 |
+|---|---|---|---|---|---|
+| `audio.syncFrames` | 2 [[audio.syncFrames]] | 帧 | 1–2 | 2 | DOC-AUDIO §5 |
+| `bite.fake.action.max` | 0.15 [[bite.fake.action.max]] | s | 0.12–0.18 | 0.15 | DOC-GD §4.3 |
+| `bite.fake.action.min` | 0.1 [[bite.fake.action.min]] | s | 0.08–0.15 | 0.1 | DOC-GD §4.3 |
+| `bite.window.casual.small.max` | 0.7 [[bite.window.casual.small.max]] | s | 0.65–0.8 | 0.7 | DOC-GD §4.2 |
+| `bite.window.casual.small.min` | 0.45 [[bite.window.casual.small.min]] | s | 0.4–0.55 | 0.45 | DOC-GD §4.2 |
+| `bite.window.master.small.max` | 0.3 [[bite.window.master.small.max]] | s | 0.28–0.35 | 0.3 | DOC-GD §4.2 |
+| `bite.window.master.small.min` | 0.2 [[bite.window.master.small.min]] | s | 0.18–0.25 | 0.2 | DOC-GD §4.2 |
+| `bite.window.standard.big.max` | 0.7 [[bite.window.standard.big.max]] | s | 0.65–0.8 | 0.7 | DOC-GD §4.2 |
+| `bite.window.standard.big.min` | 0.5 [[bite.window.standard.big.min]] | s | 0.45–0.6 | 0.5 | DOC-GD §4.2 |
+| `bite.window.standard.small.max` | 0.45 [[bite.window.standard.small.max]] | s | 0.4–0.5 | 0.45 | DOC-GD §4.2 |
+| `bite.window.standard.small.min` | 0.25 [[bite.window.standard.small.min]] | s | 0.22–0.3 | 0.25 | DOC-GD §4.2 |
+| `camera.eyeHeight` | 1.2 [[camera.eyeHeight]] | m | 1.2–1.6 | 1.2 | DOC-SCALE §4.2 |
+| `camera.floatDropRatio` | 0.62 [[camera.floatDropRatio]] | 屏高比 | 0.6–0.7 | 0.62 | DOC-SCALE §4.1 |
+| `camera.focal` | 50 [[camera.focal]] | mm(等效) | 35–50 | 50 | DOC-SCALE §4.2 |
+| `camera.pitch` | 12 [[camera.pitch]] | deg | 12–20 | 12 | DOC-SCALE §4.2 |
+| `camera.waterRatio` | 0.62 [[camera.waterRatio]] | 屏高比 | 0.55–0.65 | 0.62 | DOC-SCALE §4.1 |
+| `ci.waitBeforeCheck` | 60 [[ci.waitBeforeCheck]] | s | 60–120 | 60 | DOC-RELEASE §4 |
+| `fish.bones.carp` | 22 [[fish.bones.carp]] | 骨骼 | 18–28 | 22 | DOC-FISH §4 |
+| `fish.bones.crucian` | 18 [[fish.bones.crucian]] | 骨骼 | 14–24 | 18 | DOC-FISH §4 |
+| `fish.texture.size` | 2048 [[fish.texture.size]] | px | 1024–4096 | 2048 | DOC-PIPE §5 |
+| `fish.tris.black` | 30000 [[fish.tris.black]] | 三角面 | 24000–36000 | 30000 | DOC-FISH §3 |
+| `fish.tris.carp` | 20000 [[fish.tris.carp]] | 三角面 | 16000–26000 | 20000 | DOC-FISH §3 |
+| `fish.tris.crucian` | 12000 [[fish.tris.crucian]] | 三角面 | 8000–16000 | 12000 | DOC-FISH §3 |
+| `fish.tris.grass` | 26000 [[fish.tris.grass]] | 三角面 | 20000–32000 | 26000 | DOC-FISH §3 |
+| `input.debounce` | 0.12 [[input.debounce]] | s | 0.1–0.15 | 0.12 | DOC-UI §3.2 |
+| `input.edgeZone` | 60 [[input.edgeZone]] | pt | 48–72 | 60 | DOC-UI §3.1 |
+| `input.latencyMax` | 0.05 [[input.latencyMax]] | s | 0.05–0.05 | 0.05 | DOC-UI §3.3 |
+| `motion.fixedStep` | 0.008333 [[motion.fixedStep]] | s | 0.008–0.0084 | 0.008333 | DOC-ARCH §5.2 |
+| `motion.maxCatchUp` | 0.25 [[motion.maxCatchUp]] | s | 0.2–0.3 | 0.25 | DOC-ARCH §5.2 |
+| `motion.overshoot` | 0.15 [[motion.overshoot]] | 目 | 0.12–0.18 | 0.15 | DOC-RENDER §5 |
+| `motion.parallax` | 0.08 [[motion.parallax]] | 目/目 | 0.05–0.12 | 0.08 | DOC-RENDER §5 |
+| `motion.spring.omega` | 33 [[motion.spring.omega]] | rad/s | 28–40 | 33 | DOC-RENDER §5 |
+| `motion.spring.zeta` | 0.72 [[motion.spring.zeta]] | 无量纲 | 0.65–0.8 | 0.72 | DOC-RENDER §5 |
+| `perf.drawcall.tier1` | 80 [[perf.drawcall.tier1]] | draw call | 60–100 | 80 | DOC-PERF §2 |
+| `perf.drawcall.tier2` | 120 [[perf.drawcall.tier2]] | draw call | 100–140 | 120 | DOC-PERF §2 |
+| `perf.drawcall.tier3` | 160 [[perf.drawcall.tier3]] | draw call | 140–200 | 160 | DOC-PERF §2 |
+| `perf.frame.logic` | 2 [[perf.frame.logic]] | ms | 1–3 | 2 | DOC-PERF §3 |
+| `perf.frame.physics` | 3 [[perf.frame.physics]] | ms | 2–4 | 3 | DOC-PERF §3 |
+| `perf.frame.render` | 9 [[perf.frame.render]] | ms | 8–11 | 9 | DOC-PERF §3 |
+| `perf.frame.total` | 16.67 [[perf.frame.total]] | ms | 16.67–16.67 | 16.67 | DOC-PERF §3 |
+| `perf.tris.tier1` | 150000 [[perf.tris.tier1]] | 三角面/帧 | 120000–200000 | 150000 | DOC-PERF §2 |
+| `perf.tris.tier2` | 250000 [[perf.tris.tier2]] | 三角面/帧 | 200000–300000 | 250000 | DOC-PERF §2 |
+| `perf.tris.tier3` | 400000 [[perf.tris.tier3]] | 三角面/帧 | 350000–500000 | 400000 | DOC-PERF §2 |
+| `perf.vram.tier1` | 300 [[perf.vram.tier1]] | MB | 256–384 | 300 | DOC-PERF §2 |
+| `perf.vram.tier2` | 500 [[perf.vram.tier2]] | MB | 384–600 | 500 | DOC-PERF §2 |
+| `perf.vram.tier3` | 800 [[perf.vram.tier3]] | MB | 600–1024 | 800 | DOC-PERF §2 |
+| `ppu.base` | 600 [[ppu.base]] | pt/m | 520–680 | 600 | DOC-SCALE §2.1 |
+| `render.bloom.threshold` | 0.85 [[render.bloom.threshold]] | 亮度阈值 | 0.75–0.95 | 0.85 | DOC-RENDER §4 |
+| `render.tonemap.exposure` | 1.0 [[render.tonemap.exposure]] | EV | 0.8–1.2 | 1.0 | DOC-RENDER §3 |
+| `save.recoveryRate` | 100 [[save.recoveryRate]] | % | 100–100 | 100 | DOC-TEST §3 |
+| `scale.fish.black.adult` | 0.8 [[scale.fish.black.adult]] | m | 0.6–1.0 | 0.8 | DOC-SCALE §3.2 |
+| `scale.fish.carp.adult` | 0.55 [[scale.fish.carp.adult]] | m | 0.4–0.7 | 0.55 | DOC-SCALE §3.2 |
+| `scale.fish.crucian.adult` | 0.2 [[scale.fish.crucian.adult]] | m | 0.15–0.25 | 0.2 | DOC-SCALE §3.2 |
+| `scale.fish.grass.adult` | 0.72 [[scale.fish.grass.adult]] | m | 0.6–0.85 | 0.72 | DOC-SCALE §3.2 |
+| `scale.fish.minOnScreen` | 60 [[scale.fish.minOnScreen]] | pt | 60–120 | 60 | DOC-SCALE §3.3 |
+| `scale.float.bodyDiameter` | 0.012 [[scale.float.bodyDiameter]] | m | 0.008–0.012 | 0.012 | DOC-SCALE §3.1 |
+| `scale.float.eyeSegments` | 7 [[scale.float.eyeSegments]] | 目 | 7–7 | 7 | DOC-SCALE §3.1 |
+| `scale.float.eyeWidth` | 0.009 [[scale.float.eyeWidth]] | m | 0.006–0.012 | 0.009 | DOC-SCALE §3.1 |
+| `scale.float.length` | 0.35 [[scale.float.length]] | m | 0.3–0.4 | 0.35 | DOC-SCALE §3.1 |
+| `scale.line.main` | 0.15 [[scale.line.main]] | mm | 0.1–0.2 | 0.15 | DOC-SCALE §3.4 |
+| `scale.line.minVisible` | 1.0 [[scale.line.minVisible]] | pt | 1.0–1.5 | 1.0 | DOC-SCALE §3.4 |
+| `scale.rod.length` | 4.5 [[scale.rod.length]] | m | 3.6–5.4 | 4.5 | DOC-SCALE §3.5 |
+| `test.fpsShare` | 5 [[test.fpsShare]] | % | 5–5 | 5 | DOC-TEST §2 |
+| `tuning.amp.clampHi` | 1.2 [[tuning.amp.clampHi]] | 倍 | 1.15–1.3 | 1.2 | DOC-GD §5.2 |
+| `tuning.amp.clampLo` | 0.65 [[tuning.amp.clampLo]] | 倍 | 0.6–0.7 | 0.65 | DOC-GD §5.2 |
+| `tuning.amp.kFish` | 0.06 [[tuning.amp.kFish]] | 1/目 | 0.04–0.08 | 0.06 | DOC-GD §5.2 |
+| `tuning.amp.kFloat` | 0.03 [[tuning.amp.kFloat]] | 1/目 | 0.02–0.05 | 0.03 | DOC-GD §5.2 |
+| `tuning.black.kFish` | 0.05 [[tuning.black.kFish]] | 1/目 | 0.04–0.07 | 0.05 | DOC-GD §5.3 |
+| `tuning.fishEyes.default` | 2 [[tuning.fishEyes.default]] | 目 | 2–2 | 2 | DOC-GD §5.1 |
+| `tuning.fishEyes.max` | 8 [[tuning.fishEyes.max]] | 目 | 8–8 | 8 | DOC-GD §5.1 |
+| `tuning.fishEyes.min` | 0 [[tuning.fishEyes.min]] | 目 | 0–0 | 0 | DOC-GD §5.1 |
+| `tuning.floatEyes.default` | 4 [[tuning.floatEyes.default]] | 目 | 4–4 | 4 | DOC-GD §5.1 |
+| `tuning.floatEyes.max` | 8 [[tuning.floatEyes.max]] | 目 | 8–8 | 8 | DOC-GD §5.1 |
+| `tuning.floatEyes.min` | 1 [[tuning.floatEyes.min]] | 目 | 1–1 | 1 | DOC-GD §5.1 |
+| `tuning.window.k` | 0.04 [[tuning.window.k]] | 1/目 | 0.03–0.05 | 0.04 | DOC-GD §5.3 |
+| `ui.bannerDuration` | 1.6 [[ui.bannerDuration]] | s | 1.2–1.6 | 1.6 | DOC-UI §4.2 |
+| `ui.bannerHeight` | 44 [[ui.bannerHeight]] | pt | 40–56 | 44 | DOC-UI §4.2 |
+| `ui.bannerMaxShare` | 0.08 [[ui.bannerMaxShare]] | 屏高比 | 0.06–0.08 | 0.08 | DOC-UI §4.2 |
+| `ui.bannerOpacity` | 0.7 [[ui.bannerOpacity]] | alpha | 0.6–0.75 | 0.7 | DOC-UI §4.2 |
+| `ui.touchTarget` | 44 [[ui.touchTarget]] | pt | 44–48 | 44 | DOC-UI §4.3 |
+| `water.caustic.tile` | 512 [[water.caustic.tile]] | px | 256–1024 | 512 | DOC-WATER §4 |
+| `water.grid.resolution` | 128 [[water.grid.resolution]] | 顶点/边 | 96–192 | 128 | DOC-WATER §2 |
+| `water.ripple.life` | 0.8 [[water.ripple.life]] | s | 0.6–1.2 | 0.8 | DOC-WATER §5 |
+| `water.splash.budget` | 28 [[water.splash.budget]] | 粒子 | 24–40 | 28 | DOC-WATER §5 |
+
+## 3. 口径冲突处理
+
+1. 文档之间数值不一致 → 以本表为准，当场改文档，并在审查记录登记 D 编号。
+2. 本表与代码不一致 → 以本表为准改代码；若代码先改，必须同步改 `PARAMS.json` 后重新生成本表。
+3. 新增参数 → 先加 `PARAMS.json` + 来源条款，再在文档正文引用，最后跑校验。
+
+## 4. 禁止项
+
+1. 禁止手改本文件（每次校验都会与生成结果比对）。
+2. 禁止在文档里出现没有 `[[参数id]]` 标注的关键数值（比例、时长、预算、阈值）。
+3. 禁止同一个物理量定义两个参数名。
+
+## 5. 验收方法
+
+| 条目 | 方法 | 判过 |
+|---|---|---|
+| 同源 | 重跑生成脚本后 `git diff` | 无差异 |
+| 完整 | `check_docs.py --list` 与本文行数一致 | 一致 |
+| 无孤儿 | `check_docs.py` | 0 error |

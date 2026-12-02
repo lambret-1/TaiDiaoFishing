@@ -1,77 +1,160 @@
-# 架构与结构树
+# 台钓·看漂 · 3D 版架构文档（DOC-ARCH）
 
-## 目录结构
+> 修订记录：第 2 版 / 依据审查意见 D-004（原稿缺线程模型与回退开关）/ D-005（未写清判定与渲染的耦合边界）/ 变更摘要：补 §5 帧循环与线程、补 §7 回退开关、补 §6 数据流时序。
+>
+> 目的：给出可据此写代码的分层、模块边界、调用方向与帧循环。
+> 适用范围：客户端全部模块；文档不负责具体美术参数（见 [DOC-RENDER]）。
+> 上游：[DOC-GD](../GAME-DESIGN.md)（玩法真值）、[ADR-001](ADR/ADR-001-3d-engine.md)（引擎选型）。
+> 下游：`FishingGame/Rendering/`（3D 表现层）、`FishingGame/Game/`（现有判定内核）。
 
-```
-TaiDiaoFishing/
-├── .github/workflows/build.yml      # CI：XcodeGen → xcodebuild(未签名) → 单测 → 打包 IPA → Release
-├── project.yml                       # XcodeGen 工程定义（版本号由环境注入，不写死）
-├── VERSION                           # 版本唯一来源（CI 读取并注入 MARKETING_VERSION，打 v* tag）
-├── FishingGame/                      # App 源码（iOS 16+，SwiftUI + SpriteKit）
-│   ├── FishingGameApp.swift          # 入口 + RootView（NavigationStack 宿主、动态字体桥）
-│   ├── Assets.xcassets/              # AppIcon（1024 单尺寸）与资源目录
-│   ├── Views/
-│   │   ├── HomeView.swift            # 首页：战绩、钓场难度（持久化）、设置入口
-│   │   ├── GameView.swift            # 对局页（独立 fullScreenCover）：SKView 容器 + HUD + 提竿区
-│   │   ├── FloatGuideView.swift      # 漂相说明页（独立 fullScreenCover）
-│   │   ├── OnboardingOverlay.swift   # 首局引导浮层（显示期间挂起引擎）
-│   │   └── SettingsView.swift        # 设置页（独立 fullScreenCover）：音效/震动/口径/版本
-│   ├── Game/
-│   │   ├── BiteEngine.swift          # 咬口状态机：idle→approach→fake→window→cooldown（纯逻辑）
-│   │   ├── FloatPhase.swift          # 漂相枚举（真假口判定、目标位移、乱口抖动幅度）
-│   │   ├── GameViewModel.swift       # 桥接：引擎事件 → HUD；固定步长推进；挂起/恢复
-│   │   ├── FishingScene.swift        # SpriteKit 场景：水天、浮漂、鱼影、子线、特效
-│   │   ├── FloatNode.swift           # 立漂节点：漂脚/漂身/漂尾 7 目格
-│   │   ├── RigNode.swift             # 线组：主线/子线/太空豆/漂座/铅皮座/八字环/鱼钩/饵
-│   │   ├── FishBodyNode.swift        # 鱼体解剖节点 + FishBehavior（巡航/受惊/吸附）
-│   │   ├── ShorelineNode.swift       # 岸线：芦苇/荷叶/泥岸/漂浮物
-│   │   ├── MotionFilter.swift        # 表示层滤镜：弹簧位移 + 过冲限幅 + 横移 + 倾角
-│   │   ├── SpringSolver.swift        # 弹簧积分器（ω=33、ζ=0.72，1/120 子步）
-│   │   └── VisualSpec.swift          # 画面参数单一真值（镜头/光照/水面/漂/鱼/动效）
-│   ├── Models/
-│   │   └── GameStats.swift           # 渔获生成 + 战绩持久化（主档 + 备份 + 降级恢复）
-│   └── Support/
-│       ├── DesignSystem.swift        # 设计令牌（颜色/间距/圆角/动态字号）+ AppVersion
-│       ├── AudioEngine.swift         # 运行时合成音频（环境/水花/惊鱼），后台预合成
-│       └── Haptics.swift             # 震动（常驻发生器 + prepare 预热）
-├── FishingGameTests/
-│   └── BiteEngineTests.swift         # 状态机 / 提竿判定 / 滤镜峰值与过冲 / 弹簧安定 回归用例
-├── skills/
-│   ├── hua-shaoxin-perspective/      # 人物 Skill：化绍新·台钓判断（规则内核）
-│   └── paul-hudson-perspective/      # 人物 Skill：Paul Hudson·Swift 工程判断
-└── docs/
-    ├── ARCHITECTURE.md               # 本文件
-    └── GAME-DESIGN.md                # 漂相表、时间参数、难度曲线
-```
+---
 
-## 分层与数据流
+## 1. 分层
+
+| 层 | 职责 | 允许依赖 | 禁止 |
+|---|---|---|---|
+| Render | SceneKit 场景、材质、水、鱼、后处理 | Simulation（只读）、Assets | 写判定状态、读输入 |
+| Simulation | 漂相状态机、调钓、存档模型 | 无（纯 Swift，可单测） | 依赖 UIKit/SpriteKit/SceneKit |
+| Input | 触摸 → 提竿事件、去抖 | Simulation | 直接改渲染节点 |
+| Audio | 音效/BGM 播放、总线音量 | 事件总线 | 影响判定 |
+| Persistence | 存档读写、降级恢复 | 无 | 依赖 UI |
+| UI | SwiftUI HUD、设置、提示横幅 | Simulation（@Published） | 承载判定逻辑 |
+
+依赖方向恒为单向：`UI → Simulation → (无)`，`Render → Simulation（只读）`。反向依赖视为缺陷。
+
+## 2. 模块依赖图
 
 ```
-玩家输入（提竿按钮 / 点水面抬手）
-        │
-        ▼
-GameViewModel.lift() ──► BiteEngine.lift() ──► LiftOutcome
-        │                                       （正口 / 惊鱼 / 空竿）
-        ▼
-HUD 更新（@Published 离散量） + SceneEvent（水花/波纹/惊鱼特效）
-
-SKView 渲染循环（每帧）
-        │
-        ▼
-GameViewModel.tick(dt) ──► 固定步长 1/120 子步 ──► BiteEngine.update()
-        │                                          （判定按墙钟推进，与帧率无关）
-        ▼
-MotionFilter（弹簧 + 过冲限幅）──► displayOffset ──► FishingScene.render()
+                ┌──────────────┐
+                │   UI (SwiftUI)│
+                └──────┬───────┘
+                       │ @ObservedObject 只读
+                ┌──────▼───────┐        ┌──────────────┐
+                │ GameViewModel │◀───────│ Input (touches)
+                └──┬───────┬───┘        └──────────────┘
+                   │       │ events
+        ┌──────────▼──┐  ┌─▼─────────────┐
+        │ BiteEngine  │  │ SceneEvents   │
+        │ (纯逻辑)     │  │ 队列（一次性） │
+        └─────────────┘  └─┬─────────────┘
+                           │ drain
+                  ┌────────▼─────────┐
+                  │ Render (SceneKit)│──▶ SCNScene / SCNProgram
+                  └────────┬─────────┘
+                           │ 只读
+                  ┌────────▼─────────┐
+                  │ Audio / Haptics  │
+                  └──────────────────┘
 ```
 
-关键约定：
+## 3. 类职责表
 
-- **BiteEngine 是纯逻辑**，不依赖 SpriteKit/SwiftUI，可单测；时间参数全部集中在 `BiteParameters`。
-  判定由 1/120s 固定步长驱动，真口窗口（200–900ms）按墙钟计时，掉帧不影响窗口长度。
-- **GameViewModel 只发布离散量**（漂相、露目、计数、结果卡），连续量由场景每帧拉取，避免 60fps 触发 SwiftUI 刷新。
-- **表示层与判定隔离**：`MotionFilter` 只读取引擎的阶跃真值，峰值必须能到达真值，过冲限制在 0.15 目（±10%）内。
-- **挂起语义**：引导浮层、漂相说明页、退到后台统一 `suspend()`，遮挡期间不推进计时也不判定；恢复时重置场景时钟。
-- **导航约定**：GameView / SettingsView / FloatGuideView 均为独立 `fullScreenCover`，自带返回（按钮 + 边缘左滑），不共用首页导航栈。
-- **版本单一来源**：`VERSION` 文件 → CI 注入 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` → App 内 `AppVersion` 读取 Info.plist，
-  代码中不出现任何硬编码版本号；CI 会校验产物 Info.plist 与 `VERSION` 一致后才发布。
-- **存档约定**：主档 + 备份双写，解码失败按「主档严格 → 主档逐条降级 → 备份快照 → 初始化」顺序恢复，并写 os_log。
+| 类/结构 | 层 | 职责 | 文件 |
+|---|---|---|---|
+| `BiteEngine` | Simulation | 状态机、窗口、幅度真值 | `FishingGame/Game/BiteEngine.swift` |
+| `FloatPhase` | Simulation | 漂相枚举、目标位移、抖动幅度 | `Game/FloatPhase.swift` |
+| `TuningSetup` | Simulation | 调钓参数与三个系数 | `Models/TuningSetup.swift` |
+| `MotionFilter` / `SpringSolver` | Render | 表示层平滑（不参与判定） | `Game/MotionFilter.swift` |
+| `GameViewModel` | 桥接 | dt 累加、固定步进、事件队列、横幅 | `Game/GameViewModel.swift` |
+| `FishingScene`（旧） | Render | SpriteKit 2D 场景（回退用） | `Game/FishingScene.swift` |
+| `FishingScene3D`（新） | Render | SceneKit 场景装配、水面、鱼、HUD 锚点 | `Rendering/FishingScene3D.swift` |
+| `WaterSurface` | Render | 水面网格、法线、折射/反射材质 | `Rendering/WaterSurface.swift` |
+| `FishNode3D` | Render | 鱼模型 + 骨骼动画 + 水下鱼影 | `Rendering/FishNode3D.swift` |
+| `HudOverlay` | UI | SwiftUI 叠加层（横幅、露目、尾数） | `Views/GameView.swift` |
+| `StatsStore` | Persistence | 主档/备份/降级恢复 | `Models/GameStats.swift` |
+
+## 4. 数据结构（可直接落类型定义）
+
+```swift
+struct EngineSnapshot {          // 渲染层只读镜像
+    let phase: FloatPhase
+    let offsetEyes: Double
+    let driftX: Double
+    let restEyes: Int
+    let fishVisible: Bool
+    let currentFishIsBig: Bool
+}
+
+enum SceneEvent {
+    case ripple, splash(bigFish: Bool), scareFlash
+    case baitBite, fishFlee, fishEntered, fishLeft
+    case press
+    case hookedShow(speciesKey: String, big: Bool)
+}
+```
+
+## 5. 帧循环与线程
+
+### 5.1 线程
+
+| 工作 | 线程 | 说明 |
+|---|---|---|
+| 触摸事件 | 主线程 | `touchesBegan` 直接调用 `pressFeedback()` + `lift()` |
+| 判定推进 | 主线程 | `tick(dt)` |
+| 渲染提交 | 主线程（SceneKit 内部 Renderer 线程） | `SCNView` 默认 |
+| 存档写盘 | 主线程（UserDefaults 原子写） | 单次 < 1ms |
+| 音频合成 | 后台串行队列 | `AudioEngine.prepareQueue` |
+
+### 5.2 固定步长
+
+```
+每帧：
+  dt = clamp(now − last, 0, 0.25)            // motion.maxCatchUp = 0.25 [[motion.maxCatchUp]]
+  accumulator = min(accumulator + dt, 0.25)
+  while accumulator >= 1/120 {               // motion.fixedStep = 0.008333 [[motion.fixedStep]]
+      engine.update(dt: 1/120)
+      accumulator -= 1/120
+  }
+```
+
+判定与渲染解耦：渲染掉帧只影响画面流畅度，不影响窗口时长。恢复前台时 `pendingClockReset` 让场景重置 `lastTime`，避免一次巨量 dt。
+
+### 5.3 遮挡与暂停
+
+引导浮层、漂相说明页、App 退后台 → `suspend()`：不推进 `elapsed`、不消费 accumulator、不产生 `missedWindow`。关闭后 `resume()` 从暂停点继续。
+
+## 6. 数据流（一次提竿）
+
+```
+Touch.Began(x>60pt, y<=水面)
+  → ViewModel.pressFeedback()  → SceneEvent.press   → 竿稍抖 + 水花（同帧）
+  → ViewModel.lift()
+      → 去抖 0.12 [[input.debounce]] s（不足则丢弃）
+      → BiteEngine.lift() → LiftOutcome
+          → .hooked：StatsStore.record → SceneEvent.hookedShow → 渲染跃水 → 横幅
+          → .scaredFish：SceneEvent.fishFlee → 逃窜 → 横幅
+          → .emptyHook：横幅
+```
+
+## 7. 回退开关（迁移期必须有）
+
+| 开关 | 默认 | 行为 |
+|---|---|---|
+| `rendererMode`（UserDefaults `taidiao.renderer`） | `scene3d` | `spritekit` 时装配旧 `FishingScene`，判定内核与 HUD 完全复用 |
+| `waterQuality` | `auto` | 低端机自动降 `basic`（关折射，仅法线 + 假反射） |
+
+回退约束：两条渲染路径**共用** `GameViewModel` 与 `BiteEngine`，不得各自复制判定。
+
+## 8. 禁止项
+
+1. 禁止 Render 层写 `BiteEngine` 状态（只读镜像）。
+2. 禁止在 `tick` 内做任何 O(节点数) 遍历（节点更新走渲染循环）。
+3. 禁止把 `dt` 直接用于判定（必须固定步进）。
+4. 禁止在 `update` 里创建 `CGPath`/`SKShapeNode` 等逐帧对象。
+5. 禁止跨层直接持有对方单例（除 `StatsStore.shared`、`AudioEngine.shared`）。
+
+## 9. 验收方法
+
+| 条目 | 方法 | 判过 |
+|---|---|---|
+| 分层依赖 | `grep -rn "import SceneKit" FishingGame/Game` | 无命中（Simulation 不依赖引擎） |
+| 固定步长 | 单测：注入 dt=0.25 后窗口总时长等于配置 | 误差 ≤ 1 步 |
+| 回退可用 | 切 `renderer=spritekit` 启动 | 能进对局且判定正常 |
+| 暂停不吐饵 | 引导浮层停留 60s | 关闭后无 `missedWindow` |
+
+## 10. 上游条款引用
+
+- 玩法真值：[DOC-GD](../GAME-DESIGN.md)
+- 引擎选型：[ADR-001](ADR/ADR-001-3d-engine.md)
+- 性能预算与降级表：[DOC-PERF](../PERFORMANCE-BUDGET.md)
+- 发布与版本：[DOC-RELEASE](../RELEASE-PROCESS.md)
