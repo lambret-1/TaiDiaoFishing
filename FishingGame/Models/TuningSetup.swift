@@ -46,7 +46,7 @@ struct TuningSetup: Equatable {
 
     /// 真口窗口系数（调目越高越钝，窗口越短）
     var windowScale: Double {
-        let raw = 1.0 - Double(floatEyes - 4) * 0.04
+        let raw = 1.0 - Double(floatEyes - 4) * 0.05
         return Swift.min(1.16, Swift.max(0.80, raw))
     }
 

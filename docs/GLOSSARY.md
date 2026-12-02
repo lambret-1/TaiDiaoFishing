@@ -106,7 +106,7 @@
 | `tuning.floatEyes.default` | 4 [[tuning.floatEyes.default]] | 目 | 4–4 | 4 | DOC-GD §5.1 |
 | `tuning.floatEyes.max` | 8 [[tuning.floatEyes.max]] | 目 | 8–8 | 8 | DOC-GD §5.1 |
 | `tuning.floatEyes.min` | 1 [[tuning.floatEyes.min]] | 目 | 1–1 | 1 | DOC-GD §5.1 |
-| `tuning.window.k` | 0.04 [[tuning.window.k]] | 1/目 | 0.03–0.05 | 0.04 | DOC-GD §5.3 |
+| `tuning.window.k` | 0.05 [[tuning.window.k]] | 1/目 | 0.03–0.05 | 0.05 | DOC-GD §5.3 |
 | `ui.bannerDuration` | 1.6 [[ui.bannerDuration]] | s | 1.2–1.6 | 1.6 | DOC-UI §4.2 |
 | `ui.bannerHeight` | 44 [[ui.bannerHeight]] | pt | 40–56 | 44 | DOC-UI §4.2 |
 | `ui.bannerMaxShare` | 0.08 [[ui.bannerMaxShare]] | 屏高比 | 0.06–0.08 | 0.08 | DOC-UI §4.2 |

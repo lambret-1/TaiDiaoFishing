@@ -445,13 +445,13 @@
       "source": "DOC-GD §5.2"
     },
     "tuning.window.k": {
-      "value": 0.04,
+      "value": 0.05,
       "unit": "1/目",
       "range": [
         0.03,
         0.05
       ],
-      "default": 0.04,
+      "default": 0.05,
       "source": "DOC-GD §5.3"
     },
     "tuning.black.kFish": {
