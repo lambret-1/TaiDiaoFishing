@@ -1,0 +1,18 @@
+{
+  "schema": "taidiao-assets",
+  "version": "1.0.0",
+  "note": "ADR-003 资产契约清单。当前全部为 placeholder（billboard 用现有 12 张写实 PNG），DCC 产出后只需填 file 字段，代码零改动。",
+  "assets": {
+    "fish_crucian_lod0": { "kind": "fish", "species": "crucian", "lengthM": 0.20, "tris": 12000, "bones": 18, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_crucian_adult", "placeholder": true },
+    "fish_carp_lod0": { "kind": "fish", "species": "carp", "lengthM": 0.55, "tris": 20000, "bones": 22, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_carp_adult", "placeholder": true },
+    "fish_grass_lod0": { "kind": "fish", "species": "grass", "lengthM": 0.72, "tris": 26000, "bones": 22, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_grass_adult", "placeholder": true },
+    "fish_black_lod0": { "kind": "fish", "species": "black", "lengthM": 0.80, "tris": 30000, "bones": 22, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_black_adult", "placeholder": true },
+    "fish_crucian_juv": { "kind": "fish", "species": "crucian", "lengthM": 0.10, "tris": 6000, "bones": 14, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_crucian_juvenile", "placeholder": true },
+    "fish_carp_juv": { "kind": "fish", "species": "carp", "lengthM": 0.20, "tris": 8000, "bones": 16, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_carp_juvenile", "placeholder": true },
+    "fish_grass_juv": { "kind": "fish", "species": "grass", "lengthM": 0.32, "tris": 10000, "bones": 16, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_grass_juvenile", "placeholder": true },
+    "fish_black_juv": { "kind": "fish", "species": "black", "lengthM": 0.38, "tris": 12000, "bones": 16, "slots": ["body", "fin", "eye"], "file": null, "fallback": "fish_black_juvenile", "placeholder": true },
+    "float_jujube": { "kind": "prop", "lengthM": 0.35, "tris": 2000, "slots": ["body"], "file": null, "fallback": null, "placeholder": true },
+    "rod_45": { "kind": "prop", "lengthM": 4.5, "tris": 1200, "slots": ["body"], "file": null, "fallback": null, "placeholder": true },
+    "water_caustic": { "kind": "texture", "sizePx": 512, "slots": ["caustic"], "file": null, "fallback": null, "placeholder": true }
+  }
+}

@@ -11,10 +11,10 @@
 
 | 鱼种 | 幼体 | 成体 | 出现场景 |
 |---|---|---|---|
-| 鲫鱼 crucian | 8–12cm | 0.15–0.25m（均值 0.20 [[scale.fish.crucian.adult]]） | 休闲/标准的主口 |
-| 鲤鱼 carp | 15–25cm | 0.40–0.70m（均值 0.55 [[scale.fish.carp.adult]]） | 标准/大师的大鱼 |
-| 草鱼 grass | 25–40cm | 0.60–0.85m（均值 0.72 [[scale.fish.grass.adult]]） | 大师池 |
-| 青鱼 black | 30–45cm | 0.60–1.00m（均值 0.80 [[scale.fish.black.adult]]） | 大师池稀有 |
+| 鲫鱼 crucian | 0.10 [[scale.fish.crucian.juvenile]]m（8–12cm） | 0.15–0.25m（均值 0.20 [[scale.fish.crucian.adult]]） | 休闲/标准的主口 |
+| 鲤鱼 carp | 0.20 [[scale.fish.carp.juvenile]]m（15–25cm） | 0.40–0.70m（均值 0.55 [[scale.fish.carp.adult]]） | 标准/大师的大鱼 |
+| 草鱼 grass | 0.32 [[scale.fish.grass.juvenile]]m（25–40cm） | 0.60–0.85m（均值 0.72 [[scale.fish.grass.adult]]） | 大师池 |
+| 青鱼 black | 0.38 [[scale.fish.black.juvenile]]m（30–45cm） | 0.60–1.00m（均值 0.80 [[scale.fish.black.adult]]） | 大师池稀有 |
 
 体长不是随机数：由 `proportion.json` 区间内随机，并全程参与屏幕尺寸换算（[DOC-SCALE §3.2](../SCALE-CAMERA.md)）。
 

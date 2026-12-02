@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "fish_crucian_breach.png",
+      "idiom": "universal",
+      "scale": "1x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

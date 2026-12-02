@@ -79,9 +79,13 @@
 | `render.tonemap.exposure` | 1.0 [[render.tonemap.exposure]] | EV | 0.8–1.2 | 1.0 | DOC-RENDER §3 |
 | `save.recoveryRate` | 100 [[save.recoveryRate]] | % | 100–100 | 100 | DOC-TEST §3 |
 | `scale.fish.black.adult` | 0.8 [[scale.fish.black.adult]] | m | 0.6–1.0 | 0.8 | DOC-SCALE §3.2 |
+| `scale.fish.black.juvenile` | 0.38 [[scale.fish.black.juvenile]] | m | 0.3–0.45 | 0.38 | DOC-FISH §1 |
 | `scale.fish.carp.adult` | 0.55 [[scale.fish.carp.adult]] | m | 0.4–0.7 | 0.55 | DOC-SCALE §3.2 |
+| `scale.fish.carp.juvenile` | 0.2 [[scale.fish.carp.juvenile]] | m | 0.15–0.25 | 0.2 | DOC-FISH §1 |
 | `scale.fish.crucian.adult` | 0.2 [[scale.fish.crucian.adult]] | m | 0.15–0.25 | 0.2 | DOC-SCALE §3.2 |
+| `scale.fish.crucian.juvenile` | 0.1 [[scale.fish.crucian.juvenile]] | m | 0.08–0.12 | 0.1 | DOC-FISH §1 |
 | `scale.fish.grass.adult` | 0.72 [[scale.fish.grass.adult]] | m | 0.6–0.85 | 0.72 | DOC-SCALE §3.2 |
+| `scale.fish.grass.juvenile` | 0.32 [[scale.fish.grass.juvenile]] | m | 0.25–0.4 | 0.32 | DOC-FISH §1 |
 | `scale.fish.minOnScreen` | 60 [[scale.fish.minOnScreen]] | pt | 60–120 | 60 | DOC-SCALE §3.3 |
 | `scale.float.bodyDiameter` | 0.012 [[scale.float.bodyDiameter]] | m | 0.008–0.012 | 0.012 | DOC-SCALE §3.1 |
 | `scale.float.eyeSegments` | 7 [[scale.float.eyeSegments]] | 目 | 7–7 | 7 | DOC-SCALE §3.1 |
