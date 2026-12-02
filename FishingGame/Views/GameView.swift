@@ -32,6 +32,7 @@ struct GameView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("liftButton") private var keepLiftButton = false
+    @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.spritekit
     @State private var showQuitConfirm = false
     @State private var showOnboarding = OnboardingGate.shouldShow
     @State private var showGuide = false
@@ -46,7 +47,11 @@ struct GameView: View {
             VStack(spacing: 0) {
                 navigationBar
                 ZStack(alignment: .top) {
-                    FishingSceneView(viewModel: viewModel)
+                    if rendererMode == .scene3d {
+                        FishingScene3DView(viewModel: viewModel)
+                    } else {
+                        FishingSceneView(viewModel: viewModel)
+                    }
                     overlayLayer
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

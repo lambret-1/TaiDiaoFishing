@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("soundOn") private var soundOn = true
     @AppStorage("hapticsOn") private var hapticsOn = true
     @AppStorage("liftButton") private var keepLiftButton = false
+    @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.spritekit
     @AppStorage("taidiao.tuning.floatEyes") private var floatEyes = 4
     @AppStorage("taidiao.tuning.fishEyes") private var fishEyes = 2
 
@@ -59,6 +60,19 @@ struct SettingsView: View {
                     Text("操作")
                 } footer: {
                     Text("默认点水面即提竿（左侧 60pt 边缘留给左滑返回手势），按钮仅作兜底。")
+                }
+
+                Section {
+                    Picker("渲染后端", selection: $rendererMode) {
+                        ForEach(RendererMode.allCases) { mode in
+                            Text(mode.displayName).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("画面")
+                } footer: {
+                    Text("3D 为 CR-3D-001 阶段一灰盒验证；2D 为已验收表现层，可随时回退。")
                 }
 
                 Section("反馈") {
