@@ -195,6 +195,7 @@ jobs:
             -derivedDataPath derived-data \
             MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+            ENABLE_TESTABILITY=YES \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "Test Suite|Test Case.*(passed|failed)|error:|TEST |BUILD " || true
           if ! grep -q "TEST SUCCEEDED" test.log; then
             echo "::error::unit tests did not report TEST SUCCEEDED"
