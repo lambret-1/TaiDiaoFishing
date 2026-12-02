@@ -1,0 +1,236 @@
+name: Release IPA
+
+# 只有 VERSION 变化（或手动触发）才占用 macOS runner；普通代码提交不排队。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "VERSION"
+      - "FishingGame/**"
+      - "FishingGameTests/**"
+      - "Assets/**"
+      - "project.yml"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "无视 VERSION 变化，强制构建"
+        type: boolean
+        default: true
+      skip_tests:
+        description: "跳过单元测试（仅紧急发版）"
+        type: boolean
+        default: false
+      clear_cache:
+        description: "丢弃 DerivedData 缓存，全量构建"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipa-release
+  cancel-in-progress: false
+
+env:
+  MARKETING_VERSION: "0.0.0"
+  CURRENT_PROJECT_VERSION: "1"
+  XCODEGEN_VERSION: "2.49.0"
+
+jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      version: ${{ steps.decide.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Decide whether to build
+        id: decide
+        run: |
+          set -euo pipefail
+          CUR=$(tr -d '[:space:]' < VERSION)
+          printf '%s' "$CUR" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
+            echo "::error::VERSION must be MAJOR.MINOR.PATCH, got '$CUR'"; exit 1; }
+          echo "version=$CUR" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "手动触发：强制构建 $CUR"
+            exit 0
+          fi
+
+          PREV=$(git show HEAD^:VERSION 2>/dev/null | tr -d '[:space:]' || true)
+          if [ "$PREV" != "$CUR" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "VERSION 变化：$PREV → $CUR，进入构建"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "VERSION 未变化（$CUR），跳过 macOS 构建，只保留 Linux 校验"
+          fi
+
+      - name: Docs & params consistency
+        run: |
+          python3 tools/check_docs.py
+          python3 tools/check_assets.py
+
+      - name: Crash path guard (B-01)
+        run: |
+          if grep -rn "fillTexture" FishingGame --include=*.swift; then
+            echo "::error::SKShapeNode.fillTexture reintroduced (B-01)"
+            exit 1
+          fi
+          echo "OK: no fillTexture usage"
+
+  build:
+    name: Build & Release IPA
+    needs: preflight
+    if: needs.preflight.outputs.build == 'true'
+    runs-on: macos-15
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.preflight.outputs.version }}"
+          echo "MARKETING_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CURRENT_PROJECT_VERSION=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "Resolved VERSION=$VERSION build=${{ github.run_number }}"
+
+      - name: Restore DerivedData
+        if: inputs.clear_cache != true
+        uses: actions/cache@v4
+        with:
+          path: derived-data
+          key: dd-${{ runner.os }}-${{ hashFiles('project.yml') }}-${{ github.run_id }}
+          restore-keys: |
+            dd-${{ runner.os }}-${{ hashFiles('project.yml') }}-
+            dd-${{ runner.os }}-
+
+      - name: Install XcodeGen (pinned, no brew)
+        run: |
+          set -euo pipefail
+          if command -v xcodegen >/dev/null 2>&1; then
+            xcodegen --version
+            exit 0
+          fi
+          curl -fsSL -o /tmp/xcodegen.zip \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          BIN=$(find /tmp/xcodegen -type f -name xcodegen -perm -111 | head -1)
+          [ -n "$BIN" ] || { echo "::error::xcodegen binary not found in archive"; exit 1; }
+          chmod +x "$BIN"
+          echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+          "$BIN" --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned Release app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project FishingGame.xcodeproj \
+            -scheme FishingGame \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath derived-data \
+            -parallelizeTargets \
+            -jobs "$(sysctl -n hw.ncpu)" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build 2>&1 | tee xcodebuild.log | grep -E "error:|warning:|BUILD " || true
+          if ! grep -q "BUILD SUCCEEDED" xcodebuild.log; then
+            echo "::error::xcodebuild did not report BUILD SUCCEEDED"
+            exit 1
+          fi
+
+      - name: Verify injected version
+        run: |
+          set -euo pipefail
+          PLIST="derived-data/Build/Products/Release-iphoneos/FishingGame.app/Info.plist"
+          [ -f "$PLIST" ] || { echo "::error::Info.plist missing"; exit 1; }
+          SHORT=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")
+          echo "Info.plist: $SHORT ($BUILD), expected $MARKETING_VERSION ($CURRENT_PROJECT_VERSION)"
+          [ "$SHORT" = "$MARKETING_VERSION" ] || { echo "::error::version mismatch"; exit 1; }
+          [ "$BUILD" = "$CURRENT_PROJECT_VERSION" ] || { echo "::error::build mismatch"; exit 1; }
+
+      - name: Run unit tests
+        if: inputs.skip_tests != true
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x['udid'] for k in sorted(d, reverse=True) for x in d[k] if x.get('isAvailable') and 'iPhone' in x['name']];print(c[0] if c else '')")
+          if [ -z "$UDID" ]; then
+            echo "::warning::no iPhone simulator available, unit tests skipped"
+            exit 0
+          fi
+          echo "simulator=$UDID"
+          xcodebuild test \
+            -project FishingGame.xcodeproj \
+            -scheme FishingGame \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath derived-data-test \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "Test Suite|Test Case.*(passed|failed)|error:|TEST |BUILD " || true
+          if ! grep -q "TEST SUCCEEDED" test.log; then
+            echo "::error::unit tests did not report TEST SUCCEEDED"
+            exit 1
+          fi
+
+      - name: Package unsigned IPA
+        id: package
+        run: |
+          set -euo pipefail
+          APP_PATH="derived-data/Build/Products/Release-iphoneos/FishingGame.app"
+          [ -d "$APP_PATH" ] || { echo "::error::App bundle not found"; exit 1; }
+          rm -rf Payload App-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qr App-unsigned.ipa Payload
+          SIZE=$(stat -f%z App-unsigned.ipa)
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "App-unsigned.ipa size: $SIZE bytes"
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            xcodebuild.log
+            test.log
+          if-no-files-found: ignore
+
+      - name: Create release with IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.preflight.outputs.version }}
+          name: v${{ needs.preflight.outputs.version }}
+          body: |
+            台钓·看漂（TaiDiaoFishing）v${{ needs.preflight.outputs.version }}
+
+            - 产物：App-unsigned.ipa（${{ steps.package.outputs.size }} bytes，未签名）
+            - 安装：未签名 IPA 需自签或用侧载工具（AltStore / Sideloadly / 巨魔等）安装
+            - 漂相规则参考化绍新教学口径，工程结构参考 Paul Hudson 的 SpriteKit 实践
+          files: App-unsigned.ipa
+          fail_on_unmatched_files: true

@@ -1,0 +1,60 @@
+name: CI Fast Gate
+
+# 只跑 Linux，20–40 秒出结果；不占用 macOS 并发额度。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Docs / Guards / Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Docs & params consistency
+        run: |
+          python3 tools/check_docs.py
+          python3 tools/check_assets.py
+
+      - name: Crash path guard (B-01)
+        run: |
+          if grep -rn "fillTexture" FishingGame --include=*.swift; then
+            echo "::error::SKShapeNode.fillTexture reintroduced (B-01)"
+            exit 1
+          fi
+          echo "OK: no fillTexture usage"
+
+      - name: Version & project spec
+        run: |
+          set -euo pipefail
+          V=$(tr -d '[:space:]' < VERSION)
+          printf '%s' "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
+            echo "::error::VERSION must be MAJOR.MINOR.PATCH, got '$V'"; exit 1; }
+          python3 - <<'PY'
+          import yaml
+          with open('project.yml') as f:
+              yaml.safe_load(f)
+          print('project.yml OK')
+          PY
+
+      - name: No debug leftovers in release sources
+        run: |
+          if grep -rn "print(\"DEBUG\|TODO: REMOVE\|FIXME: REMOVE" FishingGame --include=*.swift; then
+            echo "::error::debug leftovers found"
+            exit 1
+          fi
+          echo "OK"
