@@ -1,5 +1,6 @@
 import SwiftUI
 import SpriteKit
+import UIKit
 
 // MARK: - SpriteKit 容器
 
@@ -23,10 +24,14 @@ struct FishingSceneView: UIViewRepresentable {
 
 // MARK: - 对局页（独立全屏：收竿按钮 + 边缘左滑返回）
 
+/// 议题一：S-02 无文字报点 / S-06 遮挡挂起 / S-01 连续露目 / M-02 无障碍。
+/// 议题二：V-04 默认点水面提竿（按钮仅作兜底开关）/ V-05 提示统一顶部横幅 / V-02 中鱼展示写实鱼。
 struct GameView: View {
 
     @StateObject private var viewModel: GameViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("liftButton") private var keepLiftButton = false
     @State private var showQuitConfirm = false
     @State private var showOnboarding = OnboardingGate.shouldShow
     @State private var showGuide = false
@@ -40,35 +45,48 @@ struct GameView: View {
             DS.Palette.background.swiftUI.ignoresSafeArea()
             VStack(spacing: 0) {
                 navigationBar
-                ZStack {
+                ZStack(alignment: .top) {
                     FishingSceneView(viewModel: viewModel)
-                    hudOverlay
-                    guideButton
+                    overlayLayer
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                liftBar
+                if keepLiftButton { liftBar }
             }
         }
         .onAppear {
             viewModel.start()
+            if showOnboarding { viewModel.suspend() }
         }
         .onDisappear {
             viewModel.stop()
         }
+        .onChange(of: showOnboarding) { showing in
+            if showing { viewModel.suspend() } else { viewModel.resume() }
+        }
+        .onChange(of: scenePhase) { phase in
+            switch phase {
+            case .active:
+                if !showOnboarding && !showGuide { viewModel.resume() }
+            case .inactive, .background:
+                viewModel.suspend()
+            @unknown default: break
+            }
+        }
+        .onChange(of: viewModel.banner) { banner in
+            guard let banner else { return }
+            UIAccessibility.post(notification: .announcement, argument: banner.text)
+        }
         .gesture(edgeSwipeToQuit)
         .overlay {
             if showOnboarding {
-                OnboardingOverlay(isPresented: $showOnboarding, difficultyName: viewModel.difficulty.displayName)
+                OnboardingOverlay(isPresented: $showOnboarding,
+                                  difficultyName: viewModel.difficulty.displayName)
             }
         }
-        .fullScreenCover(isPresented: $showGuide) {
+        .fullScreenCover(isPresented: $showGuide, onDismiss: { viewModel.resume() }) {
             FloatGuideView()
         }
-        .confirmationDialog(
-            "收竿回营？",
-            isPresented: $showQuitConfirm,
-            titleVisibility: .visible
-        ) {
+        .confirmationDialog("收竿回营？", isPresented: $showQuitConfirm, titleVisibility: .visible) {
             Button("收竿", role: .destructive) { dismiss() }
             Button("继续钓", role: .cancel) {}
         }
@@ -87,10 +105,21 @@ struct GameView: View {
                 }
                 .font(DS.Typography.rounded(16, weight: .semibold))
                 .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                .frame(minHeight: 44)
             }
             .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("收竿")
+            .accessibilityHint("结束本局并返回首页")
 
             Spacer()
+
+            Text(viewModel.tuning.label)
+                .font(DS.Typography.rounded(12, weight: .semibold))
+                .foregroundStyle(DS.Palette.inkDim.swiftUI)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(.ultraThinMaterial, in: Capsule())
+                .accessibilityLabel("调 \(viewModel.tuning.floatEyes) 目 钓 \(viewModel.tuning.fishEyes) 目")
 
             Text(viewModel.difficulty.displayName)
                 .font(DS.Typography.rounded(13, weight: .semibold))
@@ -103,47 +132,99 @@ struct GameView: View {
         .padding(.vertical, DS.Spacing.sm)
     }
 
-    // MARK: HUD
+    // MARK: 场景叠加层（V-05：所有文字都在水线以上）
 
-    private var hudOverlay: some View {
-        VStack(spacing: DS.Spacing.md) {
-            HStack {
-                Spacer()
+    private var overlayLayer: some View {
+        VStack(spacing: 6) {
+            HStack(alignment: .top) {
+                guideButton
+                Spacer(minLength: DS.Spacing.sm)
                 VStack(alignment: .trailing, spacing: 6) {
                     hudChip(text: "尾数 \(viewModel.caughtCount)", icon: "fish")
                     hudChip(text: "连竿 \(viewModel.streak)", icon: "bolt")
                 }
+                .accessibilityElement(children: .combine)
             }
-            .padding(DS.Spacing.lg)
+            .padding(.horizontal, DS.Spacing.lg)
+            .padding(.top, DS.Spacing.sm)
 
-            phaseToast
+            bannerView
 
-            Spacer()
-
-            if let card = viewModel.resultCard {
-                resultCardView(card)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
-                    .padding(.bottom, DS.Spacing.xl)
-            }
+            Spacer(minLength: 0)
         }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.resultCard)
-        .animation(.easeInOut(duration: 0.15), value: viewModel.phase)
-        .allowsHitTesting(false)
+        .animation(.easeInOut(duration: 0.18), value: viewModel.banner)
     }
 
-    /// 可点目格按钮：打开漂相说明独立页（其余 HUD 保持静态、不吸收点击）
-    private var guideButton: some View {
-        HStack {
-            Button {
-                showGuide = true
-            } label: {
-                hudChip(text: "露 \(viewModel.eyeCount) 目", icon: "eye")
+    /// 顶部横幅：高度 44pt（约 5% 屏高，≤8% 口径）、不拦截点击、≤1.6s 自动淡出
+    @ViewBuilder
+    private var bannerView: some View {
+        if let card = viewModel.banner {
+            HStack(spacing: 10) {
+                if let image = card.fishImage {
+                    Image(image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 32)
+                        .accessibilityHidden(true)
+                } else {
+                    Image(systemName: iconName(for: card.kind))
+                        .foregroundStyle(color(for: card.kind))
+                }
+                Text(card.text)
+                    .font(DS.Typography.rounded(14, weight: .semibold))
+                    .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
             }
-            .buttonStyle(PressableButtonStyle())
-            Spacer()
+            .padding(.horizontal, DS.Spacing.md)
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
+            .background(
+                DS.Palette.surface.swiftUI.opacity(0.70),
+                in: RoundedRectangle(cornerRadius: DS.Radius.md)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DS.Radius.md)
+                    .strokeBorder(color(for: card.kind).opacity(0.55), lineWidth: 1)
+            )
+            .padding(.horizontal, DS.Spacing.lg)
+            .allowsHitTesting(false)
+            .transition(.opacity.combined(with: .move(edge: .top)))
         }
-        .padding(DS.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func color(for kind: GameViewModel.ResultKind) -> Color {
+        switch kind {
+        case .hooked: return DS.Palette.accent.swiftUI
+        case .scared: return DS.Palette.warn.swiftUI
+        case .empty, .notice: return DS.Palette.inkDim.swiftUI
+        case .late: return DS.Palette.danger.swiftUI
+        }
+    }
+
+    private func iconName(for kind: GameViewModel.ResultKind) -> String {
+        switch kind {
+        case .hooked: return "checkmark.circle.fill"
+        case .scared: return "exclamationmark.triangle.fill"
+        case .empty: return "wind"
+        case .late: return "timer"
+        case .notice: return "info.circle"
+        }
+    }
+
+    /// 可点目格按钮：打开漂相说明独立页（命中区 ≥44pt）
+    private var guideButton: some View {
+        Button {
+            viewModel.suspend()
+            showGuide = true
+        } label: {
+            hudChip(text: String(format: "露 %.1f 目", viewModel.visibleEyes), icon: "eye")
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("当前露出 \(String(format: "%.1f", viewModel.visibleEyes)) 目")
+        .accessibilityHint("打开漂相说明")
     }
 
     private func hudChip(text: String, icon: String) -> some View {
@@ -155,88 +236,35 @@ struct GameView: View {
             .background(.ultraThinMaterial, in: Capsule())
     }
 
-    @ViewBuilder
-    private var phaseToast: some View {
-        if viewModel.phase != .still {
-            Text("\(viewModel.phase.displayName) · \(viewModel.phase.action)")
-                .font(DS.Typography.rounded(14, weight: .bold))
-                .foregroundStyle(
-                    viewModel.phase.isTrueBite
-                        ? DS.Palette.danger.swiftUI
-                        : DS.Palette.inkDim.swiftUI
-                )
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(.ultraThinMaterial, in: Capsule())
-                .padding(.top, DS.Spacing.sm)
-        }
-    }
-
-    private func resultCardView(_ card: GameViewModel.ResultCard) -> some View {
-        var color = DS.Palette.accent.swiftUI
-        var icon = "checkmark.circle.fill"
-        switch card.kind {
-        case .hooked:
-            color = DS.Palette.accent.swiftUI
-            icon = "checkmark.circle.fill"
-        case .scared:
-            color = DS.Palette.warn.swiftUI
-            icon = "exclamationmark.triangle.fill"
-        case .empty:
-            color = DS.Palette.inkDim.swiftUI
-            icon = "wind"
-        case .late:
-            color = DS.Palette.danger.swiftUI
-            icon = "timer"
-        }
-        return HStack(spacing: 10) {
-            Image(systemName: icon)
-                .foregroundStyle(color)
-            Text(card.text)
-                .font(DS.Typography.rounded(14, weight: .semibold))
-                .foregroundStyle(DS.Palette.inkLight.swiftUI)
-        }
-        .padding(.horizontal, DS.Spacing.lg)
-        .padding(.vertical, DS.Spacing.md)
-        .background(
-            DS.Palette.surface.swiftUI.opacity(0.95),
-            in: RoundedRectangle(cornerRadius: DS.Radius.md)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.md)
-                .strokeBorder(color.opacity(0.6), lineWidth: 1)
-        )
-    }
-
-    // MARK: 提竿操作区
+    // MARK: 兜底提竿按钮（默认关闭，设置内可开）
 
     private var liftBar: some View {
-        VStack(spacing: DS.Spacing.sm) {
-            Text(viewModel.toast)
-                .font(DS.Typography.rounded(12))
-                .foregroundStyle(DS.Palette.inkDim.swiftUI)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-
+        VStack(spacing: 4) {
             Button {
+                viewModel.pressFeedback()
                 viewModel.lift()
             } label: {
                 Text("提  竿")
-                    .font(DS.Typography.rounded(22, weight: .bold))
+                    .font(DS.Typography.rounded(20, weight: .bold))
                     .foregroundStyle(DS.Palette.inkLight.swiftUI)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+                    .frame(minHeight: 54)
                     .background(DS.Palette.accent.swiftUI, in: RoundedRectangle(cornerRadius: DS.Radius.md))
             }
             .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("提竿")
+            .accessibilityHint("看到真口漂相时提竿，早了惊鱼，晚了吐饵")
 
             Text("点水面同样提竿 · 早提惊鱼，晚提吐饵")
                 .font(DS.Typography.rounded(11))
                 .foregroundStyle(DS.Palette.inkDim.swiftUI.opacity(0.75))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, DS.Spacing.lg)
         .padding(.top, DS.Spacing.sm)
-        .padding(.bottom, DS.Spacing.lg)
+        .padding(.bottom, DS.Spacing.md)
         .background(.ultraThinMaterial)
     }
 

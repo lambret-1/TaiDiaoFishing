@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 新手引导浮层（会七决议 + T-P0-04）：仅首局一次性显示，可关闭即永不再现。
 /// 判断信息不进常驻视觉层（无刻度线/无窗口提示/无报点）。
+/// v1.4.0（S-06）：本浮层显示期间 GameView 会挂起引擎计时，不再「边看引导边被吐饵」。
 struct OnboardingOverlay: View {
 
     @Binding var isPresented: Bool
@@ -14,6 +15,8 @@ struct OnboardingOverlay: View {
                 Text("第一次作钓 · 三条就够")
                     .font(DS.Typography.rounded(20, weight: .bold))
                     .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
 
                 VStack(alignment: .leading, spacing: DS.Spacing.md) {
                     guideRow(icon: "eye", text: "只盯漂尾：红目下沉、上顶、横移、没入 = 真口")
@@ -30,14 +33,15 @@ struct OnboardingOverlay: View {
                     Text("开钓")
                         .font(DS.Typography.rounded(17, weight: .bold))
                         .foregroundStyle(DS.Palette.inkLight.swiftUI)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 13)
+                        .frame(maxWidth: .infinity, minHeight: 50)
                         .background(DS.Palette.accent.swiftUI, in: RoundedRectangle(cornerRadius: DS.Radius.md))
                 }
                 .buttonStyle(PressableButtonStyle())
+                .accessibilityHint("关闭引导并开始计时")
             }
             .padding(.horizontal, DS.Spacing.xl)
         }
+        .accessibilityElement(children: .contain)
     }
 
     private func guideRow(icon: String, text: String) -> some View {
@@ -46,9 +50,11 @@ struct OnboardingOverlay: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(DS.Palette.accent.swiftUI)
                 .frame(width: 22)
+                .accessibilityHidden(true)
             Text(text)
                 .font(DS.Typography.rounded(14))
                 .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

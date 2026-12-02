@@ -2,14 +2,15 @@ import SwiftUI
 
 struct HomeView: View {
 
-    @State private var selectedDifficulty: Difficulty = .standard
+    /// L-05：钓场难度持久化（@AppStorage），不再每次回到默认「标准鱼情」
+    @AppStorage("taidiao.difficulty") private var difficultyRaw: String = Difficulty.standard.rawValue
     @State private var showGame = false
     @State private var showSettings = false
     @ObservedObject private var stats = StatsStore.shared
 
-    private var appVersion: String {
-        let raw = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-        return raw ?? "1.0.0"
+    private var selectedDifficulty: Difficulty {
+        get { Difficulty(rawValue: difficultyRaw) ?? .standard }
+        nonmutating set { difficultyRaw = newValue.rawValue }
     }
 
     var body: some View {
@@ -18,6 +19,9 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: DS.Spacing.xl) {
                     headerRow
+                    if stats.didRecoverFromDamage {
+                        recoveryBanner
+                    }
                     statsSection
                     difficultyPicker
                     startButton
@@ -62,6 +66,7 @@ struct HomeView: View {
                     .font(DS.Typography.rounded(14))
                     .foregroundStyle(DS.Palette.inkDim.swiftUI)
             }
+            .accessibilityElement(children: .combine)
             Spacer()
             Button {
                 showSettings = true
@@ -69,11 +74,29 @@ struct HomeView: View {
                 Image(systemName: "gearshape")
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(DS.Palette.inkLight.swiftUI)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .background(DS.Palette.surface.swiftUI, in: Circle())
+                    .contentShape(Circle())
             }
             .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel("设置")
         }
+    }
+
+    // MARK: 存档恢复提示（B-02：不再静默清零）
+
+    private var recoveryBanner: some View {
+        HStack(spacing: DS.Spacing.sm) {
+            Image(systemName: "arrow.counterclockwise.circle.fill")
+                .foregroundStyle(DS.Palette.warn.swiftUI)
+            Text("上次存档异常，已按可恢复的部分重建渔护")
+                .font(DS.Typography.rounded(12))
+                .foregroundStyle(DS.Palette.inkDim.swiftUI)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(DS.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Palette.warn.swiftUI.opacity(0.14), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
     }
 
     // MARK: 战绩
@@ -111,6 +134,8 @@ struct HomeView: View {
                 .foregroundStyle(DS.Palette.inkDim.swiftUI)
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(label) \(value)")
     }
 
     @ViewBuilder
@@ -165,14 +190,18 @@ struct HomeView: View {
                 Text(level.displayName)
                     .font(DS.Typography.rounded(14, weight: isSelected ? .bold : .medium))
                     .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Text(level.subtitle)
                     .font(DS.Typography.rounded(10))
                     .foregroundStyle(DS.Palette.inkDim.swiftUI)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
             }
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(
                 isSelected
                     ? DS.Palette.accent.swiftUI.opacity(0.22)
@@ -190,6 +219,8 @@ struct HomeView: View {
             )
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("\(level.displayName)，\(level.subtitle)")
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     // MARK: 开始
@@ -205,11 +236,11 @@ struct HomeView: View {
                     .font(DS.Typography.rounded(20, weight: .bold))
             }
             .foregroundStyle(DS.Palette.inkLight.swiftUI)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(DS.Palette.accent.swiftUI, in: RoundedRectangle(cornerRadius: DS.Radius.lg))
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityHint("以当前钓场开始一局")
     }
 
     private var footer: some View {
@@ -217,9 +248,11 @@ struct HomeView: View {
             Text("漂相规则：化绍新教学口径 · 工程结构：Paul Hudson 实践")
                 .font(DS.Typography.rounded(11))
                 .foregroundStyle(DS.Palette.inkDim.swiftUI.opacity(0.7))
-            Text("v\(appVersion) · 未签名侧载版")
+                .multilineTextAlignment(.center)
+            Text("\(AppVersion.display) · 未签名侧载版")
                 .font(DS.Typography.rounded(11))
                 .foregroundStyle(DS.Palette.inkDim.swiftUI.opacity(0.7))
         }
+        .accessibilityHidden(true)
     }
 }

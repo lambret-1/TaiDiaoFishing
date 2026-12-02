@@ -3,7 +3,10 @@ import SwiftUI
 import Combine
 
 /// 桥接层：BiteEngine（逻辑真值） ↔ SpriteKit 场景 & SwiftUI HUD。
-/// v1.2.0（会六决议）：弹簧升级为 MotionFilter（惯性+水阻+倾角），判定仍不经过此层。
+///
+/// 议题一：S-01 连续露目 / S-02 无文字报点 / S-03 版本单源 / S-05 固定步长墙钟 / S-06 遮挡挂起。
+/// 议题二：V-02 中鱼露鱼与遛鱼鱼影 / V-04 点水面提竿 + 120ms 去抖 + 按下即反馈 /
+///        V-05 提示统一走顶部横幅（≤1.6s 自动淡出）/ V-06 调目·钓目参与判定。
 final class GameViewModel: ObservableObject {
 
     enum ResultKind {
@@ -11,45 +14,60 @@ final class GameViewModel: ObservableObject {
         case scared
         case empty
         case late
+        case notice
     }
 
     struct ResultCard: Equatable {
         let text: String
         let kind: ResultKind
+        /// 中鱼时展示的写实鱼贴图（Assets 资源名），其它类型为 nil
+        var fishImage: String?
     }
 
     enum SceneEvent {
         case ripple
         case splash(bigFish: Bool)
         case scareFlash
-        case baitBite   // 饵被吸食（真口开始，RigNode 喂形变量）
-        case fishFlee   // 受惊逃窜（会六 4.2：二段冲刺离窝，不产生新判定相位）
-        case fishEntered // 目标鱼进窝（行为层进场）
-        case fishLeft    // 目标鱼离窝（行为层隐藏）
+        case baitBite
+        case fishFlee
+        case fishEntered
+        case fishLeft
+        /// V-04：按下水面的即时反馈（竿稍抖 + 水花 + 漂身高亮）
+        case press
+        /// V-02：中鱼出水（写实贴图跃水）
+        case hookedShow(speciesKey: String, big: Bool)
     }
 
     // MARK: HUD 状态
 
     @Published private(set) var isFishing = false
     @Published private(set) var phase: FloatPhase = .still
-    @Published private(set) var eyeCount = 2
+    /// 露出水面的目数（连续量，0–7，S-01）
+    @Published private(set) var visibleEyes: Double = 2
     @Published private(set) var fishVisible = false
     @Published private(set) var caughtCount = 0
     @Published private(set) var streak = 0
-    @Published private(set) var toast: String = ""
-    @Published private(set) var resultCard: ResultCard?
+    /// 顶部横幅（V-05：所有提示/结果统一出口，1.6s 自动淡出）
+    @Published private(set) var banner: ResultCard?
+    /// 遮挡态（引导/说明页）挂起中（S-06）
+    @Published private(set) var isSuspended = false
 
-    // MARK: 场景连续量（MotionFilter 平滑后的视觉真值）
+    // MARK: 场景连续量
 
     private(set) var displayOffset: Double = 0
     private(set) var displayDrift: Double = 0
     private(set) var displayTilt: Double = 0
-    /// 饵被吸食形变（0–1）：真口窗口内随时间增长
     private(set) var baitBiteAmount: Double = 0
-    /// 窝内鱼体格真值（会六 4.2：摆尾频率按体长分级）
     private(set) var fishIsBig: Bool = false
-    /// 本局饵料形态（会五 4.6 P1：搓饵 / 红虫 / 玉米）
     private(set) var baitForm: VisualSpec.BaitForm = .knead
+
+    /// 调钓（V-06）
+    private(set) var tuning: TuningSetup
+    /// 本口中鱼鱼种与真实体长（米），供场景出水/遛鱼展示（V-02/V-03）
+    private(set) var catchSpecies: VisualSpec.FishSpecies = .crucian
+    private(set) var catchLengthMeters: Double = 0.2
+    /// 遛鱼阶段水面下鱼影可见（V-02）
+    private(set) var isShowingCatchFish = false
 
     let difficulty: Difficulty
 
@@ -57,24 +75,46 @@ final class GameViewModel: ObservableObject {
     private var filter = MotionFilter()
     private var elapsed: Double = 0
     private var sceneEvents: [SceneEvent] = []
-    private var hideToken = UUID()
+    private var bannerToken = UUID()
+    private var catchFishToken = UUID()
     private var biteEventFired = false
-    /// 斜率上限缓存：漂相相位开始时取定一次，相位变化时重取（议题六①，消除每帧随机抖动）
     private var cachedSlopeCap: Double?
     private var slopeCapPhase: FloatPhase = .still
 
+    // MARK: 固定步长（S-05）
+
+    private let fixedStep: Double = 1.0 / 120.0
+    private let maxCatchUp: Double = 0.25
+    private var accumulator: Double = 0
+    private var pendingClockReset = false
+
+    // MARK: 输入去抖（V-04）
+
+    private let liftDebounce: CFTimeInterval = 0.12
+    private var lastLiftTime: CFTimeInterval = -1
+
     init(difficulty: Difficulty) {
         self.difficulty = difficulty
-        self.engine = BiteEngine(parameters: difficulty.parameters)
+        self.tuning = TuningSetup.load()
+        self.engine = BiteEngine(parameters: difficulty.parameters, tuning: tuning)
+        AudioEngine.shared.onStartupFailure = { [weak self] message in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.showBanner(text: message, kind: .notice)
+            }
+        }
     }
 
     // MARK: - 生命周期
 
     func start() {
         guard !isFishing else { return }
+        tuning = TuningSetup.load()
+        engine.apply(tuning: tuning)
         engine.reset()
         filter.reset()
         elapsed = 0
+        accumulator = 0
         displayOffset = 0
         displayDrift = 0
         displayTilt = 0
@@ -82,41 +122,86 @@ final class GameViewModel: ObservableObject {
         biteEventFired = false
         cachedSlopeCap = nil
         slopeCapPhase = .still
+        visibleEyes = Double(tuning.restEyes)
         baitForm = VisualSpec.BaitForm.all.randomElement() ?? .knead
+        isSuspended = false
+        isShowingCatchFish = false
         isFishing = true
+        pendingClockReset = true
+        lastLiftTime = -1
         AudioEngine.shared.activate()
-        toast = "已抛竿 · 静观漂相：真口果断，假口稳住"
+        Haptics.prepare()
+        showBanner(text: "已抛竿 · 见真口点水面提竿", kind: .notice)
     }
 
     func stop() {
         isFishing = false
+        isSuspended = false
+        accumulator = 0
+        bannerToken = UUID()
+        catchFishToken = UUID()
+        banner = nil
+        isShowingCatchFish = false
         AudioEngine.shared.deactivate()
     }
 
-    func tick(_ dt: Double) {
+    func suspend() {
+        guard isFishing, !isSuspended else { return }
+        isSuspended = true
+        accumulator = 0
+    }
+
+    func resume() {
+        guard isFishing, isSuspended else { return }
+        isSuspended = false
+        accumulator = 0
+        pendingClockReset = true
+    }
+
+    func consumeClockReset() -> Bool {
+        guard pendingClockReset else { return false }
+        pendingClockReset = false
+        return true
+    }
+
+    // MARK: - 主循环
+
+    func tick(_ rawDt: Double) {
         guard isFishing else { return }
+        let dt = min(max(rawDt.isFinite ? rawDt : 0, 0), 0.25)
+        guard dt > 0 else { return }
+        guard !isSuspended else { return }
+
         elapsed += dt
-        let events = engine.update(dt: dt)
+
+        accumulator = min(accumulator + dt, maxCatchUp)
+        var events: [EngineEvent] = []
+        var steps = 0
+        while accumulator >= fixedStep && steps < 64 {
+            events.append(contentsOf: engine.update(dt: fixedStep))
+            accumulator -= fixedStep
+            steps += 1
+        }
         consume(events)
+
         if phase != engine.phase { phase = engine.phase }
         if fishVisible != engine.fishVisible { fishVisible = engine.fishVisible }
         if fishIsBig != engine.currentFishIsBig { fishIsBig = engine.currentFishIsBig }
 
-        // 表示层动效滤镜（会六：惯性/水阻/倾角，帧率无关；四段斜率上限，相位开始时取定一次）
         if engine.phase != slopeCapPhase {
             slopeCapPhase = engine.phase
-            cachedSlopeCap = Self.slopeCap(for: engine.phase)
+            cachedSlopeCap = Self.slopeCap(for: engine.phase, tuning: tuning)
         }
         filter.step(dt: dt, targetOffset: engine.offsetEyes, targetDrift: engine.driftX, slopeCapEyes: cachedSlopeCap)
+
         var jitter = 0.0
-        if engine.phase == .panic {
-            jitter = 0.3 * sin(elapsed * 26)
+        if engine.phase.jitterAmplitude > 0 {
+            jitter = engine.phase.jitterAmplitude * sin(elapsed * 26)
         }
         displayOffset = filter.offset + jitter
         displayDrift = filter.drift
         displayTilt = filter.tilt
 
-        // 饵吸食形变：真口窗口内渐变
         if engine.phase.isTrueBite {
             if !biteEventFired {
                 biteEventFired = true
@@ -128,39 +213,56 @@ final class GameViewModel: ObservableObject {
             biteEventFired = false
         }
 
-        let shownEyes = max(0, min(7, 2 + Int(displayOffset.rounded())))
-        if shownEyes != eyeCount { eyeCount = shownEyes }
+        let eyes = min(Double(VisualSpec.Float.eyeSegments),
+                       max(0, Double(tuning.restEyes) + displayOffset))
+        if abs(eyes - visibleEyes) > 0.001 { visibleEyes = eyes }
     }
 
-    // MARK: - 玩家操作
+    // MARK: - 玩家操作（V-04：点水面即提竿）
+
+    /// 按下水面的即时反馈：与判定同帧发生（<50ms），不含判定
+    func pressFeedback() {
+        guard isFishing, !isSuspended else { return }
+        sceneEvents.append(.press)
+    }
 
     func lift() {
-        guard isFishing else { return }
+        guard isFishing, !isSuspended else { return }
+        // V-04 连点去抖 120ms：不影响真口窗口（窗口最短 200ms）
+        let now = CFAbsoluteTimeGetCurrent()
+        guard now - lastLiftTime >= liftDebounce else { return }
+        lastLiftTime = now
+
         switch engine.lift() {
         case .hooked(let big):
             streak += 1
             caughtCount += 1
-            let fish = CaughtFish.generate(big: big)
+            let species = Self.species(big: big)
+            let range = ProportionTable.shared.fish[species.rawValue]?.range(adult: true) ?? (0.2...0.25)
+            let meters = Double.random(in: range)
+            catchSpecies = species
+            catchLengthMeters = meters
+            let fish = CaughtFish.generate(species: species, lengthMeters: meters, isBig: big)
             StatsStore.shared.record(fish: fish, streak: streak)
             Haptics.hooked()
             AudioEngine.shared.playSplash(big: big)
             sceneEvents.append(.splash(bigFish: big))
-            resultCard = ResultCard(text: "中鱼 · \(fish.name)（\(fish.weightText)）正口", kind: .hooked)
-            toast = "正口！\(fish.name) \(fish.weightText)"
+            sceneEvents.append(.hookedShow(speciesKey: species.assetKey, big: big))
+            showCatchFish(for: 2.6)
+            showBanner(text: "中鱼 · \(fish.name) \(fish.lengthText) \(fish.weightText)",
+                       kind: .hooked,
+                       fishImage: fish.imageName)
         case .scaredFish:
             streak = 0
             Haptics.scare()
             AudioEngine.shared.playScare()
             sceneEvents.append(.scareFlash)
-            sceneEvents.append(.fishFlee)   // 会六 4.2：惊鱼二段冲刺离窝
-            resultCard = ResultCard(text: "惊鱼 · 假口莫提，窝里安静几秒", kind: .scared)
-            toast = "惊鱼了 · 稳住"
+            sceneEvents.append(.fishFlee)
+            showBanner(text: "惊鱼 · 窝里安静几秒", kind: .scared)
         case .emptyHook:
             Haptics.miss()
-            resultCard = ResultCard(text: "空竿 · 还没口，急什么", kind: .empty)
-            toast = "空竿"
+            showBanner(text: "空竿 · 还没口", kind: .empty)
         }
-        scheduleResultHide()
     }
 
     func drainSceneEvents() -> [SceneEvent] {
@@ -171,9 +273,14 @@ final class GameViewModel: ObservableObject {
 
     // MARK: - 私有
 
-    /// 会六 4.1.2 视觉速度斜率上限（目/s）：试探 2–3.5 / 下顿 8–12 / 送漂 4–6 / 黑漂 10–14。
-    /// 只约束表示层跟随速度；引擎 offsetEyes 真值与窗口时长不受影响。
-    private static func slopeCap(for phase: FloatPhase) -> Double? {
+    private static func species(big: Bool) -> VisualSpec.FishSpecies {
+        if big {
+            return [.carp, .grass, .black].randomElement() ?? .carp
+        }
+        return .crucian
+    }
+
+    private static func slopeCap(for phase: FloatPhase, tuning: TuningSetup) -> Double? {
         switch phase {
         case .lightTouch, .nod, .panic:
             return Double.random(in: VisualSpec.Motion.slopeProbe)
@@ -181,10 +288,9 @@ final class GameViewModel: ObservableObject {
             return Double.random(in: VisualSpec.Motion.slopeDip)
         case .rise:
             return Double.random(in: VisualSpec.Motion.slopeRise)
-        case .blackSlip:
-            return Double.random(in: VisualSpec.Motion.slopeBlack)
-        case .drift:
-            return Double.random(in: VisualSpec.Motion.slopeBlack)
+        case .blackSlip, .drift:
+            // V-06：钓目差越大，黑漂拉漂速度越慢
+            return Double.random(in: VisualSpec.Motion.slopeBlack) * tuning.blackSlipScale
         case .still:
             return nil
         }
@@ -198,31 +304,38 @@ final class GameViewModel: ObservableObject {
             case .fishLeft:
                 sceneEvents.append(.fishLeft)
             case .phaseStarted(let p):
+                // S-02：真口只给震动 + 涟漪，绝不出文字
                 if p.isTrueBite {
-                    // 会七决议：真口提示 = 下压动画（滤镜自动）+ 轻震动 + 涟漪；零声音
                     Haptics.biteTick()
                     sceneEvents.append(.ripple)
-                    toast = "真口 · \(p.displayName)——果断提竿"
-                } else {
-                    toast = "假口 · \(p.displayName)——稳住别提"
                 }
             case .missedWindow:
                 streak = 0
                 Haptics.miss()
-                sceneEvents.append(.fishFlee)   // 会六 4.2：吐饵后受惊离窝（游戏化口径）
-                resultCard = ResultCard(text: "吐饵 · 真口窗口没抓住，提竿晚一步", kind: .late)
-                scheduleResultHide()
-                toast = "吐饵了"
+                sceneEvents.append(.fishFlee)
+                showBanner(text: "吐饵 · 提竿晚了一步", kind: .late)
             }
         }
     }
 
-    private func scheduleResultHide() {
-        hideToken = UUID()
-        let token = hideToken
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { [weak self, token] in
-            guard let self, self.hideToken == token else { return }
-            self.resultCard = nil
+    /// 统一横幅出口（V-05）：同类合并、1.6s 自动淡出
+    private func showBanner(text: String, kind: ResultKind, fishImage: String? = nil) {
+        bannerToken = UUID()
+        let token = bannerToken
+        banner = ResultCard(text: text, kind: kind, fishImage: fishImage)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self, token] in
+            guard let self, self.bannerToken == token, self.isFishing else { return }
+            self.banner = nil
+        }
+    }
+
+    private func showCatchFish(for seconds: Double) {
+        catchFishToken = UUID()
+        let token = catchFishToken
+        isShowingCatchFish = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self, token] in
+            guard let self, self.catchFishToken == token else { return }
+            self.isShowingCatchFish = false
         }
     }
 }

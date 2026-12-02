@@ -1,0 +1,33 @@
+{
+  "ppu": { "base": 600.0, "min": 520.0, "max": 680.0 },
+  "scene": {
+    "waterHeightRatio": 0.62,
+    "floatRestHeightRatio": 0.62,
+    "minFishOnScreenPt": 60.0,
+    "minLinePt": 1.0
+  },
+  "float": {
+    "lengthM": 0.35,
+    "bodyDiameterM": 0.012,
+    "eyeWidthM": 0.009,
+    "tailRatio": 0.40,
+    "bodyRatio": 0.35,
+    "footRatio": 0.25,
+    "eyeSegments": 7
+  },
+  "line": {
+    "mainMm": [0.10, 0.20],
+    "subMm": [0.06, 0.14]
+  },
+  "rod": {
+    "lengthM": 4.5,
+    "buttDiameterM": 0.018,
+    "tipDiameterM": 0.004
+  },
+  "fish": {
+    "crucian": { "name": "鲫鱼", "juvenile": [0.08, 0.12], "adult": [0.15, 0.25] },
+    "carp": { "name": "鲤鱼", "juvenile": [0.15, 0.25], "adult": [0.40, 0.70] },
+    "grass": { "name": "草鱼", "juvenile": [0.25, 0.40], "adult": [0.60, 0.85] },
+    "black": { "name": "青鱼", "juvenile": [0.30, 0.45], "adult": [0.60, 1.00] }
+  }
+}

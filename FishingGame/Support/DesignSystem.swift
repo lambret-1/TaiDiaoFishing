@@ -48,11 +48,63 @@ enum DS {
         static let lg: CGFloat = 22
     }
 
+    /// 字号令牌（M-02：支持动态字体）
+    ///
+    /// `scale` 由 RootView 依据 `dynamicTypeSize` 写入；所有文本通过 `rounded(_:weight:)`
+    /// 取值，字号 = 设计值 × scale，随系统「文字大小」缩放（上限 1.6 倍，避免版式崩塌）。
     enum Typography {
+
+        private(set) static var scale: CGFloat = 1.0
+
+        static func updateScale(for size: DynamicTypeSize) {
+            scale = factor(for: size)
+        }
+
+        static func factor(for size: DynamicTypeSize) -> CGFloat {
+            switch size {
+            case .xSmall: return 0.85
+            case .small: return 0.90
+            case .medium: return 0.95
+            case .large: return 1.00
+            case .xLarge: return 1.08
+            case .xxLarge: return 1.16
+            case .xxxLarge: return 1.24
+            case .accessibility1: return 1.36
+            case .accessibility2: return 1.48
+            case .accessibility3: return 1.60
+            case .accessibility4: return 1.60
+            case .accessibility5: return 1.60
+            @unknown default: return 1.00
+            }
+        }
+
         static func rounded(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-            .system(size: size, weight: weight, design: .rounded)
+            let scaled = max(9, (size * scale).rounded())
+            return .system(size: scaled, weight: weight, design: .rounded)
         }
     }
+}
+
+// MARK: - 版本信息（S-03：与构建注入的 VERSION 单一来源）
+
+/// 版本全部读取自 Info.plist（由 CI 用 `VERSION` 注入 MARKETING_VERSION /
+/// CURRENT_PROJECT_VERSION），代码里不再出现任何硬编码版本号。
+enum AppVersion {
+
+    static var short: String {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+              !raw.isEmpty else { return "0.0.0" }
+        return raw
+    }
+
+    static var build: String {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+              !raw.isEmpty else { return "0" }
+        return raw
+    }
+
+    /// 例：v1.3.1 (42)
+    static var display: String { "v\(short) (\(build))" }
 }
 
 // MARK: - 通用按钮样式（覆盖按压态）

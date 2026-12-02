@@ -148,19 +148,17 @@ enum VisualSpec {
     // MARK: - 浮漂形制（会五决议：枣核型 + 纳米 + 7 目红黑荧光尾）
 
     enum Float {
-        /// 三段比例（占漂全长）：漂身 0.34 : 漂尾 0.38 : 漂脚 0.28
-        static let bodyLengthRatio: CGFloat = 0.34
-        static let tailLengthRatio: CGFloat = 0.38
-        static let footLengthRatio: CGFloat = 0.28
+        /// 三段比例（占漂全长）由 `Resources/proportion.json` 提供（V-01 单一米制基准），
+        /// 此处只保留与外观/可读性相关、不随屏幕变化的常量。
+        /// 漂脚：近黑细圆脚，顶宽 / 底宽（占漂身直径的比例）
+        static let footTopWidthRatio: CGFloat = 0.42
+        static let footBottomWidthRatio: CGFloat = 0.26
         /// 枣核最大直径位置（自漂身顶部 40% 处，上下对称收尖）
         static let bodyBulgePosition: CGFloat = 0.40
-        /// 最大直径 / 漂身长
-        static let bodyMaxDiameterRatio: CGFloat = 0.34
-        /// 漂脚：近黑细圆脚，顶宽 / 底宽 pt
-        static let footTopWidthPt: CGFloat = 2.5
-        static let footBottomWidthPt: CGFloat = 1.6
         /// 7 目刻度（红黑相间，荧光红为奇数目）
         static let eyeSegments = 7
+        /// 静止（钓目）时露出水面的目数：漂尾底端据此下沉，M-08
+        static let visibleEyesAtRest = 2
         static let eyeRed: UInt32 = 0xFF2E43        // 荧光红
         static let eyeBlack: UInt32 = 0x14161A
         /// 荧光尾自发光（漂尾亮度提升比例）
@@ -175,45 +173,32 @@ enum VisualSpec {
         static let submergedParallaxEyes: CGFloat = 0.08
     }
 
-    // MARK: - 鱼种与解剖（会五决议：按难度分鲫鱼→鲤鱼→罗非）
+    // MARK: - 鱼种（V-01/V-03：鲫鱼 / 鲤鱼 / 草鱼 / 青鱼，体长取自 proportion.json）
 
-    enum FishSpecies {
-        case crucian   // 鲫鱼（休闲/标准）
-        case carp      // 鲤鱼（标准大鱼/大师大鱼）
-        case tilapia   // 罗非（大师池 P1）
+    enum FishSpecies: String, CaseIterable, Identifiable {
+        case crucian   // 鲫鱼 15–25cm
+        case carp      // 鲤鱼 40–70cm
+        case grass     // 草鱼 60–85cm
+        case black     // 青鱼 60–100cm
 
-        var bodyRatio: CGFloat { 2.4 }        // 体长/体高
-        var tailRatio: CGFloat { 0.30 }       // 尾长/体长
-        var bellyDarkness: CGFloat { 0.55 }   // 腹部明暗（白腹亮度）
-        var finAlpha: CGFloat { 0.72 }        // 尾鳍透明度
-        var scaleSpacing: CGFloat { 5.5 }     // 鳞片间距 pt（法线用明暗替代）
-        var gillOpacity: CGFloat { 0.35 }     // 鳃盖线透明度
+        var id: String { rawValue }
+
+        var displayName: String {
+            switch self {
+            case .crucian: return "鲫鱼"
+            case .carp: return "鲤鱼"
+            case .grass: return "草鱼"
+            case .black: return "青鱼"
+            }
+        }
+
+        /// 写实贴图族键（Assets.xcassets：fish_<key>_adult / _juvenile / _breach）
+        var assetKey: String { rawValue }
     }
 
-    // MARK: - 线组配件（会五决议 P0：必须可见）
+    // MARK: - 线组（尺寸已迁到 proportion.json 米制表，此处只留下与外观相关、与尺寸无关的常量）
 
     enum Rig {
-        /// 主线 1.5 号 / 子线 0.4 号 → 渲染粗细 pt
-        static let mainLinePt: CGFloat = 1.6
-        static let subLinePt: CGFloat = 0.8
-        /// 太空豆（漂座上下各一颗）
-        static let spaceBeanRadius: CGFloat = 1.6
-        /// 漂座（硅胶管）
-        static let floatSeatHeight: CGFloat = 9
-        /// 铅皮座（小卷）
-        static let sinkerHeight: CGFloat = 7
-        static let sinkerWidth: CGFloat = 3.5
-        /// 八字环（O 形）
-        static let swivelRadius: CGFloat = 2.2
-        /// 饵料：搓饵（默认）
-        static let baitRadius: CGFloat = 4.2
-        // MARK: 鱼钩（议题一 P0：钩眼→钩柄→钩弯→钩尖→倒刺）
-        /// 钩眼距饵团中心（钩弯）垂直高度 pt
-        static let hookEyeOffsetPt: CGFloat = 11
-        /// 钩门宽（弯开口）pt
-        static let hookGapePt: CGFloat = 5
-        /// 钩条线宽 pt
-        static let hookLinePt: CGFloat = 1.6
         /// 常态钩体 alpha / 咬钩加亮 alpha
         static let hookAlpha: CGFloat = 0.75
         static let hookBiteAlpha: CGFloat = 0.95
@@ -273,6 +258,10 @@ enum VisualSpec {
         static let fishMinAlpha: CGFloat = 0.30
         /// 7 目在 eyeUnit=10pt 下可辨（目高下限）
         static let minEyeUnit: CGFloat = 10
+        /// 目格上限（避免大屏漂体过大）
+        static let maxEyeUnit: CGFloat = 16
+        /// 水下可用深度预算（目单位）：吃水 5 目 + 漂身/漂脚约 11.5 目，留 0.5 余量
+        static let submergedDepthBudgetEyes: CGFloat = 17
         /// 漂周 ±30pt 零装饰
         static let floatClearancePt: CGFloat = 30
     }

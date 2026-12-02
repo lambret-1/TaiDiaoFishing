@@ -155,17 +155,27 @@ final class BiteEngine {
     private var isBigFish = false
 
     private let params: BiteParameters
+    /// 调钓参数（V-06）：参与窗口时长、真口幅度与黑漂速度，不只是显示
+    private(set) var tuning: TuningSetup
 
-    init(parameters: BiteParameters) {
+    init(parameters: BiteParameters, tuning: TuningSetup = .default) {
         self.params = parameters
+        self.tuning = tuning
         resetToIdle(delay: params.idleSeconds)
+        eyeCount = tuning.restEyes
+    }
+
+    /// 设置页改调钓后，下一杆生效（不改动进行中的真口窗口，避免中途松紧不一致）
+    func apply(tuning: TuningSetup) {
+        self.tuning = tuning
+        syncOutputs()
     }
 
     func reset() {
         resetToIdle(delay: params.idleSeconds)
         offsetEyes = 0
         driftX = 0
-        eyeCount = 2
+        eyeCount = tuning.restEyes
         phase = .still
     }
 
@@ -271,6 +281,8 @@ final class BiteEngine {
         fishVisible = false
         phase = .still
         isBigFish = false
+        // 体格真值一并复位：否则上一口的大鱼体格会残留到下一口进窝前（S-01 附带修正）
+        currentFishIsBig = false
         inFakeGap = false
         offsetEyes = 0
         driftX = 0
@@ -284,11 +296,13 @@ final class BiteEngine {
         inFakeGap = false
         actionTime = 0
         actionDuration = Double.random(in: params.fakeActionDuration)
+        // V-06：钓目越大越钝，假口试探的目差同步收窄（不是只改显示）
+        let amp = tuning.amplitudeScale
         switch phase {
-        case .lightTouch: offsetEyes = -0.25
-        case .nod: offsetEyes = -0.35
-        case .panic: offsetEyes = -0.15
-        default: offsetEyes = -0.25
+        case .lightTouch: offsetEyes = -0.25 * amp
+        case .nod: offsetEyes = -0.35 * amp
+        case .panic: offsetEyes = -0.15 * amp
+        default: offsetEyes = -0.25 * amp
         }
         driftX = 0
     }
@@ -296,9 +310,11 @@ final class BiteEngine {
     private func enterWindow() {
         isBigFish = Double.random(in: 0...1) < params.bigFishChance
         currentFishIsBig = isBigFish
-        let window = isBigFish
+        let baseWindow = isBigFish
             ? Double.random(in: params.bigWindow)
             : Double.random(in: params.smallWindow)
+        // V-06：调目越高越钝 → 真口窗口按 windowScale 收窄/放宽（0.80–1.16）
+        let window = baseWindow * tuning.windowScale
 
         if isBigFish {
             // 化绍新口径：大鱼多送标或缓沉
@@ -312,14 +328,16 @@ final class BiteEngine {
         stateDuration = window
         actionTime = 0
         actionDuration = isBigFish ? 0.18 : 0.12
-        offsetEyes = phase.targetOffset(isBig: isBigFish)
+        // V-06：真口幅度按调钓系数缩放（默认 1.0，钓钝变小、钓灵变大）
+        offsetEyes = phase.targetOffset(isBig: isBigFish) * tuning.amplitudeScale
         driftX = phase == .drift
-            ? Double.random(in: 24...60) * (Bool.random() ? 1 : -1)
+            ? Double.random(in: 24...60) * (Bool.random() ? 1 : -1) * tuning.amplitudeScale
             : 0
         inFakeGap = false
     }
 
     private func syncOutputs() {
-        eyeCount = max(0, min(6, 2 + Int(offsetEyes.rounded())))
+        eyeCount = max(0, min(VisualSpec.Float.eyeSegments,
+                              tuning.restEyes + Int(offsetEyes.rounded())))
     }
 }

@@ -54,4 +54,10 @@ enum FloatPhase: String, CaseIterable, Identifiable {
         case .blackSlip: return -3.0
         }
     }
+
+    /// 表示层叠加的正弦抖动幅度（目）。乱口 ±0.35（docs/GAME-DESIGN.md:13 唯一口径），
+    /// 其余相位为 0。M-03：抖动幅度只在此处定义，表示层不得自建常量。
+    var jitterAmplitude: Double {
+        self == .panic ? 0.35 : 0
+    }
 }

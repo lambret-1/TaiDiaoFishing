@@ -5,9 +5,15 @@ options:
     iOS: "16.0"
   createIntermediateGroups: true
 
+# S-03：版本单一来源 —— 不在此处写死任何发布版本号。
+# MARKETING_VERSION / CURRENT_PROJECT_VERSION 由构建环境注入（CI 从 VERSION 读取，
+# 见 .github/workflows/build.yml 的 Resolve version 步骤）；本地开发可执行：
+#   export MARKETING_VERSION=$(cat VERSION); export CURRENT_PROJECT_VERSION=1
 settings:
   base:
     SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "${MARKETING_VERSION}"
+    CURRENT_PROJECT_VERSION: "${CURRENT_PROJECT_VERSION}"
 
 targets:
   FishingGame:
@@ -19,13 +25,29 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.taidiao.fishinggame
         PRODUCT_NAME: FishingGame
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: true
+        # M-01：AppIcon 资源目录
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: true
         INFOPLIST_KEY_UIRequiresFullScreen: true
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CFBundleDisplayName: "台钓看漂"
+        CODE_SIGN_IDENTITY: ""
+
+  FishingGameTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FishingGameTests
+    dependencies:
+      - target: FishingGame
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.taidiao.fishinggame.tests
+        GENERATE_INFOPLIST_FILE: true
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FishingGame.app/FishingGame"
+        BUNDLE_LOADER: "$(TEST_HOST)"
         CODE_SIGN_IDENTITY: ""
 
 schemes:
@@ -33,7 +55,12 @@ schemes:
     build:
       targets:
         FishingGame: all
+        FishingGameTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - FishingGameTests
     archive:
       config: Release

@@ -1,165 +1,149 @@
 import SpriteKit
 import UIKit
 
-/// 鱼体解剖节点（议题四 P0）：体/尾鳍/线纹/眼/虹膜/腹 共 6 个子节点。
-/// 背鳍、胸鳍凸起并入体路径；鳃盖弧 + 侧线合并为一个线纹节点；
-/// 雾化染色由场景按深度喂入。
+/// 写实贴图鱼（议题二 V-02 / V-03）：
+/// - 贴图来自 Assets.xcassets：`fish_<species>_<adult|juvenile|breach>`（写实鳞片、鳍、鳃盖、侧线，左上光源）
+/// - 尺寸由 `proportion.json` 的真实体长 × PPU 得出，入画不小于 60pt（V-01）
+/// - 游动/挣扎用 SKWarpGeometryGrid 对鱼体做分段纵向形变（尾部摆幅大），禁止整张图硬平移
+/// - 水下雾化：colorize（submerged）+ colorBlendFactor 随深度增长，替换原先手写混色
 final class FishBodyNode: SKNode {
 
-    private var body: SKShapeNode!
-    private var tail: SKShapeNode!
-    private var line: SKShapeNode!
-    private var eye: SKShapeNode!
-    private var iris: SKShapeNode!
-    private var belly: SKShapeNode!
+    enum Pose { case side, breach }
+    enum Stage: String { case juvenile, adult }
 
-    private let species: VisualSpec.FishSpecies
-    private let scale: CGFloat
-    private let baseColor: UIColor
+    private let sprite = SKSpriteNode()
 
-    /// 摆尾相位（场景 dt 积分喂入）
-    private(set) var tailPhase: Double = 0
+    private(set) var species: VisualSpec.FishSpecies = .crucian
+    private(set) var stage: Stage = .adult
+    private(set) var pose: Pose = .side
+    private(set) var lengthMeters: Double = 0.2
+    /// 贴图宽度 = 体长（pt）
+    private(set) var bodyLengthPt: CGFloat = 100
 
-    init(scale: CGFloat, species: VisualSpec.FishSpecies) {
-        self.scale = scale
-        self.species = species
-        self.baseColor = FishBodyNode.baseColor(for: species)
+    private var scale: ScaleModel = ScaleModel(ppu: 600)
+    private var tailPhase: Double = 0
+    private var struggleAmplitude: Double = 0.10
+
+    init(species: VisualSpec.FishSpecies,
+         lengthMeters: Double,
+         pose: Pose = .side,
+         stage: Stage = .adult,
+         scale: ScaleModel) {
         super.init()
-        build()
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        sprite.zPosition = 0
+        addChild(sprite)
+        configure(species: species, lengthMeters: lengthMeters, pose: pose, stage: stage, scale: scale)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not supported")
     }
 
-    var bodyLengthPt: CGFloat { 32 * scale }
+    // MARK: - 配置
 
-    private static func baseColor(for species: VisualSpec.FishSpecies) -> UIColor {
-        switch species {
-        case .crucian: return UIColor(red: 0.10, green: 0.24, blue: 0.20, alpha: 0.92)
-        case .carp:    return UIColor(red: 0.16, green: 0.22, blue: 0.16, alpha: 0.92)
-        case .tilapia: return UIColor(red: 0.12, green: 0.26, blue: 0.24, alpha: 0.92)
+    func configure(species: VisualSpec.FishSpecies,
+                   lengthMeters: Double,
+                   pose: Pose = .side,
+                   stage: Stage = .adult,
+                   scale: ScaleModel) {
+        self.species = species
+        self.lengthMeters = lengthMeters
+        self.pose = pose
+        self.stage = stage
+        self.scale = scale
+        applyTexture()
+    }
+
+    func setPose(_ pose: Pose) {
+        guard self.pose != pose else { return }
+        self.pose = pose
+        applyTexture()
+    }
+
+    /// 遛鱼/出水时挣扎幅度（0 = 平静巡航）
+    func setStruggle(_ amplitude: Double) {
+        struggleAmplitude = Swift.max(0, Swift.min(0.35, amplitude))
+    }
+
+    private func applyTexture() {
+        let name: String
+        switch pose {
+        case .side:
+            name = "fish_\(species.assetKey)_\(stage.rawValue)"
+        case .breach:
+            name = "fish_\(species.assetKey)_breach"
         }
+        let texture = SKTexture(imageNamed: name)
+        texture.filteringMode = .linear
+        sprite.texture = texture
+
+        let textureSize = texture.size()
+        let aspect = textureSize.width > 0 ? textureSize.height / textureSize.width : 0.45
+        let width: CGFloat
+        switch pose {
+        case .side:
+            width = scale.fishLengthPt(meters: lengthMeters)
+            // 侧视：头朝左的贴图翻成朝右，方便按 heading 旋转
+            sprite.xScale = -1
+        case .breach:
+            // 出水姿态：贴图本身是斜向上跃出的构图，尺寸略放大以含完整鳍
+            width = scale.fishLengthPt(meters: lengthMeters) * 1.12
+            sprite.xScale = 1
+        }
+        bodyLengthPt = width
+        sprite.size = CGSize(width: width, height: Swift.max(1, width * aspect))
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        sprite.zRotation = 0
+        sprite.warpGeometry = nil
     }
 
-    private func build() {
-        let s = scale
+    // MARK: - 游动
 
-        // 体（背鳍/胸鳍凸起并入同路径，同色同节点）
-        let bodyPath = UIBezierPath()
-        bodyPath.move(to: CGPoint(x: 16 * s, y: 0))
-        // 头背 → 背鳍凸起
-        bodyPath.addQuadCurve(to: CGPoint(x: 4 * s, y: 6.5 * s), controlPoint: CGPoint(x: 10 * s, y: 5 * s))
-        bodyPath.addLine(to: CGPoint(x: 2 * s, y: 10 * s))
-        bodyPath.addLine(to: CGPoint(x: -4 * s, y: 6.5 * s))
-        bodyPath.addQuadCurve(to: CGPoint(x: -16 * s, y: 0), controlPoint: CGPoint(x: -10 * s, y: 6 * s))
-        // 腹侧 → 胸鳍凸起
-        bodyPath.addQuadCurve(to: CGPoint(x: -4 * s, y: -6.5 * s), controlPoint: CGPoint(x: -10 * s, y: -6 * s))
-        bodyPath.addLine(to: CGPoint(x: 5 * s, y: -9 * s))
-        bodyPath.addLine(to: CGPoint(x: 9 * s, y: -5 * s))
-        bodyPath.addQuadCurve(to: CGPoint(x: 16 * s, y: 0), controlPoint: CGPoint(x: 12 * s, y: -5 * s))
-        bodyPath.close()
-        body = SKShapeNode(path: bodyPath.cgPath)
-        body.fillColor = baseColor
-        body.strokeColor = .clear
-        addChild(body)
-
-        // 尾鳍：三角叉尾，透明度低于体
-        let tailLen = 10 * s * species.tailRatio * 3.3
-        let tailPath = UIBezierPath()
-        tailPath.move(to: CGPoint(x: -16 * s, y: 0))
-        tailPath.addLine(to: CGPoint(x: -16 * s - tailLen, y: -5 * s))
-        tailPath.addLine(to: CGPoint(x: -16 * s - tailLen * 0.6, y: 0))
-        tailPath.addLine(to: CGPoint(x: -16 * s - tailLen, y: 5 * s))
-        tailPath.close()
-        tail = SKShapeNode(path: tailPath.cgPath)
-        tail.fillColor = UIColor(white: 1, alpha: species.finAlpha * 0.45)
-        tail.strokeColor = .clear
-        tail.name = "tail"
-        addChild(tail)
-
-        // 线纹：鳃盖弧 + 侧线合并为一个节点
-        let linePath = UIBezierPath()
-        linePath.addArc(
-            withCenter: CGPoint(x: 6 * s, y: 0),
-            radius: 7 * s,
-            startAngle: .pi * 0.72,
-            endAngle: .pi * 1.28,
-            clockwise: true
-        )
-        linePath.move(to: CGPoint(x: -12 * s, y: 1.5 * s))
-        linePath.addQuadCurve(
-            to: CGPoint(x: 13 * s, y: 0.5 * s),
-            controlPoint: CGPoint(x: 0, y: 2.6 * s)
-        )
-        line = SKShapeNode(path: linePath.cgPath)
-        line.strokeColor = UIColor(white: 0, alpha: species.gillOpacity)
-        line.lineWidth = 1
-        line.fillColor = .clear
-        addChild(line)
-
-        // 眼点
-        eye = SKShapeNode(circleOfRadius: 1.5 * s)
-        eye.fillColor = UIColor(white: 0.05, alpha: 0.9)
-        eye.strokeColor = .clear
-        eye.position = CGPoint(x: 11.5 * s, y: 1.5 * s)
-        addChild(eye)
-
-        // 虹膜高光
-        iris = SKShapeNode(circleOfRadius: 0.5 * s)
-        iris.fillColor = UIColor(white: 1, alpha: 0.80)
-        iris.strokeColor = .clear
-        iris.position = CGPoint(x: 12 * s, y: 2 * s)
-        addChild(iris)
-
-        // 腹部明暗：腹下 1/3 浅色（半透椭圆近似）
-        let bellyPath = UIBezierPath(
-            ovalIn: CGRect(x: -12 * s, y: -6.5 * s, width: 24 * s, height: 5.5 * s)
-        )
-        belly = SKShapeNode(path: bellyPath.cgPath)
-        belly.fillColor = UIColor(white: 1, alpha: (1 - species.bellyDarkness) * 0.30)
-        belly.strokeColor = .clear
-        addChild(belly)
-    }
-
-    /// 场景每帧：摆尾相位推进（dt 积分，频率由体长分档）
+    /// 场景每帧：尾部摆动（warp 形变 + 轻微侧摆），频率由体长分档
     func beatTail(dt: Double, hz: Double) {
         tailPhase += dt * hz * 2 * .pi
-        tail.zRotation = CGFloat(sin(tailPhase)) * 0.35
+        let sway = sin(tailPhase)
+        if pose == .side {
+            sprite.warpGeometry = Self.warp(sway: CGFloat(sway) * 0.030)
+        }
+        sprite.zRotation = CGFloat(sway * struggleAmplitude)
     }
 
-    /// 场景每帧：水下雾化——alpha 随深度衰减 + 向深水色混色（每 10pt 衰减 0.045 不动）
-    func applyFog(depth d: CGFloat) {
+    /// 三段网格纵向弯曲：越靠尾部（u→1）偏移越大，形成连续摆尾而不是硬平移
+    private static func warp(sway: CGFloat) -> SKWarpGeometryGrid {
+        let columns = 3
+        let rows = 2
+        var dest: [SIMD2<Float>] = []
+        dest.reserveCapacity((columns + 1) * (rows + 1))
+        for row in 0...rows {
+            let v = Float(row) / Float(rows)
+            for column in 0...columns {
+                let u = Float(column) / Float(columns)
+                let amp = pow(u, 2.2) * Float(sway)
+                let y = Swift.min(0.97, Swift.max(0.03, v + amp))
+                dest.append(SIMD2<Float>(u, y))
+            }
+        }
+        return SKWarpGeometryGrid(columns: columns, rows: rows,
+                                  sourcePositions: nil, destPositions: dest)
+    }
+
+    /// 场景每帧：水下雾化（深度越大越偏 submerged 色、越淡）
+    func applyFog(depth d: CGFloat, opaque: Bool = false) {
         let spec = VisualSpec.Underwater.self
-        let step = d / 10
-        let alpha = max(spec.fishFloorAlpha, spec.fishBaseAlpha - spec.alphaDecayPer10pt * step)
-        let tint = min(0.8, spec.tintPer10pt * step)
+        let step = Swift.max(0, d) / 10
+        let blend = Swift.min(0.62, spec.tintPer10pt * step)
         let deep = VisualColor.ui(VisualSpec.Light.anchors["submerged"] ?? 0x123F63)
-        let mixed = blend(baseColor, deep, t: tint).withAlphaComponent(alpha)
-        body.fillColor = mixed
-        body.strokeColor = mixed.withAlphaComponent(alpha * 0.4)
-        alpha_children(alpha)
-    }
-
-    private func alpha_children(_ a: CGFloat) {
-        let scale = a / max(0.001, 0.92)
-        line.strokeColor = UIColor(white: 0, alpha: species.gillOpacity * scale)
-        iris.fillColor = UIColor(white: 1, alpha: 0.80 * scale)
-        belly.fillColor = UIColor(white: 1, alpha: (1 - species.bellyDarkness) * 0.30 * scale)
-        tail.fillColor = UIColor(white: 1, alpha: species.finAlpha * 0.45 * scale)
-    }
-
-    private func blend(_ a: UIColor, _ b: UIColor, t: CGFloat) -> UIColor {
-        var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
-        var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
-        a.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
-        b.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
-        return UIColor(
-            red: r1 + (r2 - r1) * t,
-            green: g1 + (g2 - g1) * t,
-            blue: b1 + (b2 - b1) * t,
-            alpha: a1 + (a2 - a1) * t
-        )
+        sprite.color = deep
+        sprite.colorBlendFactor = blend
+        if opaque {
+            // 中鱼遛鱼阶段：水体半透明可见鱼影（V-02），不能雾到看不见
+            sprite.alpha = Swift.max(0.62, 0.95 - spec.alphaDecayPer10pt * step * 0.8)
+        } else {
+            sprite.alpha = Swift.max(VisualSpec.Readability.fishMinAlpha,
+                                     0.86 - spec.alphaDecayPer10pt * step * 1.2)
+        }
     }
 }
 
@@ -247,7 +231,6 @@ final class FishBehavior {
                 wanderTimer = Double.random(in: 0.8...1.8)
                 turnRate = Double.random(in: 0.35...0.8) * (Bool.random() ? 1 : -1)
             }
-            // 真口窗口：嘴部缓动吸附钩锚点；否则朝饵微引力
             let steerTarget = biteTarget ?? bait
             let toBait = atan2(Double(steerTarget.y - position.y), Double(steerTarget.x - position.x))
             var delta = toBait - heading
@@ -258,7 +241,6 @@ final class FishBehavior {
             heading += steer + turnRate * capped * 0.3
             position.x += CGFloat(speed * cos(heading) * capped)
             position.y += CGFloat(speed * sin(heading) * capped)
-            // 留在水面下区域
             if position.y < bounds.minY { position.y = bounds.minY; heading = -heading }
             if position.y > bounds.maxY { position.y = bounds.maxY; heading = -heading }
             if position.x < bounds.minX || position.x > bounds.maxX {
@@ -267,7 +249,6 @@ final class FishBehavior {
             }
             alpha = max(VisualSpec.Readability.fishMinAlpha, alpha)
         case .flee:
-            // 二段冲刺：加速段后匀速，alpha 淡出；不产生新判定相位
             if fleeAccelRemaining > 0 {
                 let h = min(capped, fleeAccelRemaining)
                 fleeVelocity = min(
@@ -279,7 +260,8 @@ final class FishBehavior {
             position.x += CGFloat(fleeVelocity * cos(heading) * capped)
             position.y += CGFloat(fleeVelocity * sin(heading) * capped)
             fleeFadeRemaining -= capped
-            alpha = max(0, VisualSpec.Readability.fishMinAlpha * CGFloat(fleeFadeRemaining / VisualSpec.Motion.fleeFadeDur.lowerBound))
+            alpha = max(0, VisualSpec.Readability.fishMinAlpha
+                * CGFloat(fleeFadeRemaining / VisualSpec.Motion.fleeFadeDur.lowerBound))
             if fleeFadeRemaining <= 0 {
                 hide()
             }

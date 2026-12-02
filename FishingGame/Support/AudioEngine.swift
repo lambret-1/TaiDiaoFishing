@@ -9,9 +9,17 @@ import Foundation
 /// 阿声红线：真口出现瞬间零声音——本引擎不为真口播放任何事件音，
 /// 提示由浮漂次级下压动画 + 轻震动承担。
 /// 注：AVAudioUnitLowPass 为 macOS-only，故低通直接烘焙进合成缓冲（iOS 无该节点）。
+///
+/// v1.4.0（议题一修复）：
+/// - M-05：6s 环境缓冲与事件缓冲改到后台串行队列合成，首局开钓不再在主线程做 26 万次迭代。
+/// - M-04：淡入淡出改为可取消（token 版本号），快速「收竿→再开钓」不会被旧回调 pause 成全程无声。
+/// - M-06：会话/引擎启动失败不再静默，回调 onStartupFailure 由上层提示。
 final class AudioEngine: NSObject {
 
     static let shared = AudioEngine()
+
+    /// 启动失败回调（主线程）；M-06
+    var onStartupFailure: ((String) -> Void)?
 
     // MARK: 响度规格（决议）
 
@@ -20,7 +28,7 @@ final class AudioEngine: NSObject {
         static let ambientGain: Float = 0.06      // 稳态 ≈ −24 dBFS
         static let eventPeak: Float = 0.25       // −12 dBFS
         static let attack: Double = 0.03          // 30ms
-        static let decay: Double = 0.12          // 120ms
+        static let decay: Double = 0.12           // 120ms
         static let fadeResume: Double = 0.2      // 中断恢复淡入
         static let ambientLoopSeconds: Double = 6
     }
@@ -31,38 +39,49 @@ final class AudioEngine: NSObject {
     private let ambientPlayer = AVAudioPlayerNode()
     private let eventPlayer = AVAudioPlayerNode()
 
-    // MARK: 缓冲（init 期合成，非可选）
+    // MARK: 缓冲（后台合成，M-05）
 
-    private let ambientBuffer: AVAudioPCMBuffer
-    private let splashSmall: AVAudioPCMBuffer
-    private let splashBig: AVAudioPCMBuffer
-    private let scareBuffer: AVAudioPCMBuffer
+    private struct Buffers {
+        let ambient: AVAudioPCMBuffer
+        let splashSmall: AVAudioPCMBuffer
+        let splashBig: AVAudioPCMBuffer
+        let scare: AVAudioPCMBuffer
+    }
+
+    private var buffers: Buffers?
+    private var isPreparing = false
+    private let prepareQueue = DispatchQueue(label: "com.taidiao.audio.prepare", qos: .userInitiated)
+
     private var ambientLoopScheduled = false
 
     // MARK: 状态
 
     private var isRunning = false
     private var wantsActive = false
+    /// 淡入淡出代次：新一次淡变或重新激活会作废旧回调（M-04）
+    private var fadeToken = UUID()
 
     // MARK: - 初始化
 
     private override init() {
-        ambientBuffer = AudioEngine.synthAmbient(seconds: Spec.ambientLoopSeconds)
-        splashSmall = AudioEngine.synthSplash(seconds: 0.45, thump: false)
-        splashBig = AudioEngine.synthSplash(seconds: 0.6, thump: true)
-        scareBuffer = AudioEngine.synthScare(seconds: 0.35)
         super.init()
         connectGraph()
         observeMuteKey()
         observeInterruptions()
     }
 
-    // MARK: - 生命周期
+    // MARK: 生命周期
 
     /// 进入对局：启动引擎与环境层（淡入 200ms）
     func activate() {
         wantsActive = true
-        guard !isRunning else { return }
+        fadeToken = UUID()          // 作废在途淡出，避免旧回调把引擎 pause 掉（M-04）
+        prepareIfNeeded()
+        if isRunning {
+            fadeMaster(to: soundOn ? 1 : 0, duration: 0.15)
+            return
+        }
+        guard buffers != nil else { return }   // 缓冲就绪后自动启动
         startEngine(fadeDuration: Spec.fadeResume)
     }
 
@@ -79,43 +98,80 @@ final class AudioEngine: NSObject {
         }
     }
 
+    /// 后台合成缓冲（只做一次），完成后若仍在等待激活则自动启动
+    private func prepareIfNeeded() {
+        guard buffers == nil, !isPreparing else { return }
+        isPreparing = true
+        prepareQueue.async { [weak self] in
+            guard let self else { return }
+            let built = Buffers(
+                ambient: AudioEngine.synthAmbient(seconds: Spec.ambientLoopSeconds),
+                splashSmall: AudioEngine.synthSplash(seconds: 0.45, thump: false),
+                splashBig: AudioEngine.synthSplash(seconds: 0.6, thump: true),
+                scare: AudioEngine.synthScare(seconds: 0.35)
+            )
+            DispatchQueue.main.async {
+                self.buffers = built
+                self.isPreparing = false
+                if self.wantsActive, !self.isRunning {
+                    self.startEngine(fadeDuration: Spec.fadeResume)
+                }
+            }
+        }
+    }
+
     private func startEngine(fadeDuration: Double) {
+        guard let buffers else {
+            prepareIfNeeded()
+            return
+        }
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.ambient, options: [.mixWithOthers])
-        try? session.setActive(true)
+        do {
+            try session.setCategory(.ambient, options: [.mixWithOthers])
+            try session.setActive(true)
+        } catch {
+            reportFailure("音频会话不可用 · 已静音继续")
+            return
+        }
         engine.prepare()
         do {
             try engine.start()
         } catch {
+            reportFailure("音频引擎启动失败 · 已静音继续")
             return
         }
         isRunning = true
         engine.mainMixerNode.outputVolume = 0
         if !ambientLoopScheduled {
-            ambientPlayer.scheduleBuffer(ambientBuffer, at: nil, options: .loops, completionHandler: nil)
+            ambientPlayer.scheduleBuffer(buffers.ambient, at: nil, options: .loops, completionHandler: nil)
             ambientLoopScheduled = true
         }
-        ambientPlayer.play()
-        eventPlayer.play()
+        if !ambientPlayer.isPlaying { ambientPlayer.play() }
+        if !eventPlayer.isPlaying { eventPlayer.play() }
         fadeMaster(to: soundOn ? 1 : 0, duration: fadeDuration)
     }
 
-    // MARK: - 事件层
+    private func reportFailure(_ message: String) {
+        DispatchQueue.main.async { [weak self] in
+            self?.onStartupFailure?(message)
+        }
+    }
+
+    // MARK: 事件层
 
     /// 中鱼水花（小鱼清脆 / 大鱼低沉带体腔）
     func playSplash(big: Bool) {
-        guard isRunning, soundOn else { return }
-        let buffer = big ? splashBig : splashSmall
-        eventPlayer.scheduleBuffer(buffer, at: nil, completionHandler: nil)
+        guard isRunning, soundOn, let buffers else { return }
+        eventPlayer.scheduleBuffer(big ? buffers.splashBig : buffers.splashSmall, at: nil, completionHandler: nil)
     }
 
     /// 惊鱼轻掠（低于环境 +6dB，不上报点）
     func playScare() {
-        guard isRunning, soundOn else { return }
-        eventPlayer.scheduleBuffer(scareBuffer, at: nil, completionHandler: nil)
+        guard isRunning, soundOn, let buffers else { return }
+        eventPlayer.scheduleBuffer(buffers.scare, at: nil, completionHandler: nil)
     }
 
-    // MARK: - 静音开关（真静音：主混音归零 + 事件层停发）
+    // MARK: 静音开关（真静音：主混音归零 + 事件层停发）
 
     private var soundOn: Bool {
         UserDefaults.standard.object(forKey: "soundOn") == nil
@@ -141,7 +197,7 @@ final class AudioEngine: NSObject {
         }
     }
 
-    // MARK: - 中断处理（恢复 200ms 淡入防爆音）
+    // MARK: 中断处理（恢复 200ms 淡入防爆音）
 
     private func observeInterruptions() {
         NotificationCenter.default.addObserver(
@@ -166,27 +222,33 @@ final class AudioEngine: NSObject {
         }
     }
 
-    // MARK: - 主混音淡入淡出（分步斜坡）
+    // MARK: 主混音淡入淡出（分步斜坡，可取消）
 
     private func fadeMaster(to target: Float, duration: Double, completion: (() -> Void)? = nil) {
+        fadeToken = UUID()
+        let token = fadeToken
         let mixer = engine.mainMixerNode
         let start = mixer.outputVolume
         let steps = 10
         let stepTime = max(duration / Double(steps), 0.01)
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             for i in 1...steps {
                 Thread.sleep(forTimeInterval: stepTime)
                 let value = start + (target - start) * Float(i) / Float(steps)
-                DispatchQueue.main.async { mixer.outputVolume = value }
+                DispatchQueue.main.async {
+                    guard let self, self.fadeToken == token else { return }
+                    mixer.outputVolume = value
+                }
             }
             DispatchQueue.main.async {
+                guard let self, self.fadeToken == token else { return }
                 mixer.outputVolume = target
                 completion?()
             }
         }
     }
 
-    // MARK: - 图连接
+    // MARK: 图连接
 
     private func connectGraph() {
         engine.attach(ambientPlayer)
@@ -199,7 +261,7 @@ final class AudioEngine: NSObject {
         engine.mainMixerNode.outputVolume = 0
     }
 
-    // MARK: - 运行时合成（静态：init 第一阶段可用）
+    // MARK: 运行时合成（静态：后台队列可用）
 
     private static let format = AVAudioFormat(standardFormatWithSampleRate: Spec.sampleRate, channels: 1)!
 
@@ -216,7 +278,7 @@ final class AudioEngine: NSObject {
     private static func synthAmbient(seconds: Double) -> AVAudioPCMBuffer {
         let frames = Int(seconds * Spec.sampleRate)
         let buffer = makeBuffer(frames: frames)
-        let data = buffer.floatChannelData![0]
+        guard let channel = buffer.floatChannelData?[0] else { return buffer }
         var b0 = 0.0, b1 = 0.0, b2 = 0.0, b3 = 0.0, b4 = 0.0, b5 = 0.0
         var lp1 = 0.0, lp2 = 0.0
         let alpha = 0.12
@@ -234,7 +296,7 @@ final class AudioEngine: NSObject {
             let shaped = lp2 * 2.5
             let t = Double(i) / Spec.sampleRate
             let lfo = 0.65 + 0.35 * sin(2 * Double.pi * t / seconds)
-            data[i] = Float(shaped * lfo)
+            channel[i] = Float(shaped * lfo)
         }
         return buffer
     }
@@ -243,7 +305,7 @@ final class AudioEngine: NSObject {
     private static func synthSplash(seconds: Double, thump: Bool) -> AVAudioPCMBuffer {
         let frames = Int(seconds * Spec.sampleRate)
         let buffer = makeBuffer(frames: frames)
-        let data = buffer.floatChannelData![0]
+        guard let channel = buffer.floatChannelData?[0] else { return buffer }
         for i in 0..<frames {
             let t = Double(i) / Spec.sampleRate
             let env: Double
@@ -256,7 +318,7 @@ final class AudioEngine: NSObject {
             if thump {
                 sample += 0.7 * env * sin(2 * Double.pi * 150 * t)
             }
-            data[i] = Float(sample) * Spec.eventPeak
+            channel[i] = Float(sample) * Spec.eventPeak
         }
         return buffer
     }
@@ -265,14 +327,14 @@ final class AudioEngine: NSObject {
     private static func synthScare(seconds: Double) -> AVAudioPCMBuffer {
         let frames = Int(seconds * Spec.sampleRate)
         let buffer = makeBuffer(frames: frames)
-        let data = buffer.floatChannelData![0]
+        guard let channel = buffer.floatChannelData?[0] else { return buffer }
         var smooth = 0.0
         for i in 0..<frames {
             let t = Double(i) / Spec.sampleRate
             let white = Double.random(in: -1...1)
             smooth = (smooth + white) / 2
             let env = sin(Double.pi * t / seconds)
-            data[i] = Float(smooth * env * 0.12)
+            channel[i] = Float(smooth * env * 0.12)
         }
         return buffer
     }
