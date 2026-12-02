@@ -25,6 +25,10 @@ on:
         description: "丢弃 DerivedData 缓存，全量构建"
         type: boolean
         default: false
+      publish:
+        description: "发布 Release（关闭则只做计时验证，不改线上版本）"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -138,6 +142,15 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Pre-boot simulator (hide boot time behind build)
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x['udid'] for k in sorted(d, reverse=True) for x in d[k] if x.get('isAvailable') and 'iPhone' in x['name']];print(c[0] if c else '')")
+          [ -n "$UDID" ] || { echo "::warning::no iPhone simulator"; exit 0; }
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          echo "pre-booting $UDID"
+
       - name: Build unsigned Release app
         run: |
           set -o pipefail
@@ -151,6 +164,7 @@ jobs:
             -jobs "$(sysctl -n hw.ncpu)" \
             COMPILER_INDEX_STORE_ENABLE=NO \
             ONLY_ACTIVE_ARCH=NO \
+            ENABLE_TESTABILITY=YES \
             MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
             CODE_SIGNING_ALLOWED=NO \
@@ -178,7 +192,10 @@ jobs:
         if: inputs.skip_tests != true
         run: |
           set -o pipefail
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x['udid'] for k in sorted(d, reverse=True) for x in d[k] if x.get('isAvailable') and 'iPhone' in x['name']];print(c[0] if c else '')")
+          UDID="${SIM_UDID:-}"
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x['udid'] for k in sorted(d, reverse=True) for x in d[k] if x.get('isAvailable') and 'iPhone' in x['name']];print(c[0] if c else '')")
+          fi
           if [ -z "$UDID" ]; then
             echo "::warning::no iPhone simulator available, unit tests skipped"
             exit 0
@@ -188,7 +205,8 @@ jobs:
             -project FishingGame.xcodeproj \
             -scheme FishingGame \
             -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath derived-data-test \
+            -configuration Release \
+            -derivedDataPath derived-data \
             MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "Test Suite|Test Case.*(passed|failed)|error:|TEST |BUILD " || true
@@ -221,7 +239,16 @@ jobs:
             test.log
           if-no-files-found: ignore
 
+      - name: Upload IPA as artifact (dry run)
+        if: inputs.publish == false
+        uses: actions/upload-artifact@v4
+        with:
+          name: App-unsigned-ipa
+          path: App-unsigned.ipa
+          if-no-files-found: error
+
       - name: Create release with IPA
+        if: inputs.publish != false
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.preflight.outputs.version }}
