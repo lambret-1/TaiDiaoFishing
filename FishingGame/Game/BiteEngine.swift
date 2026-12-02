@@ -119,7 +119,10 @@ enum LiftOutcome: Equatable {
 
 // MARK: - 咬口状态机
 
-/// 纯逻辑咬口模拟，可独立单测。渲染层按 frame 拉取 offsetEyes/driftX。
+/// 纯逻辑咬口模拟（会一红线：判定与帧率无关，时间参数真值唯一）。
+///
+/// v1.1.0 起 `offsetEyes/driftX` 输出的是**阶跃逻辑目标**（真值），
+/// 全部动画交由表示层弹簧（SpringSolver）承担；判定 `lift()` 只读状态机。
 final class BiteEngine {
 
     private enum State {
@@ -129,11 +132,11 @@ final class BiteEngine {
     // MARK: 输出（场景/HUD 读取）
 
     private(set) var phase: FloatPhase = .still
-    /// 漂尾位移（目），正=上浮，负=下沉
+    /// 漂尾目标位移（目）：阶跃真值，正=上浮，负=下沉；动画由表示层弹簧跟踪
     private(set) var offsetEyes: Double = 0
-    /// 横向漂移（pt）
+    /// 横向漂移目标（pt）
     private(set) var driftX: Double = 0
-    /// 当前露目数（基准钓 2 目）
+    /// 露目数（按逻辑目标取整）
     private(set) var eyeCount: Int = 2
     private(set) var fishVisible: Bool = false
 
@@ -145,9 +148,6 @@ final class BiteEngine {
 
     private var actionTime: Double = 0
     private var actionDuration: Double = 0.1
-    private var actionFromOffset: Double = 0
-    private var actionToOffset: Double = 0
-    private var actionToDrift: Double = 0
     private var inFakeGap = false
     private var fakeRemaining = 0
     private var isBigFish = false
@@ -167,7 +167,7 @@ final class BiteEngine {
         phase = .still
     }
 
-    // MARK: - 主循环
+    // MARK: - 主循环（时间推进唯一入口）
 
     func update(dt: Double) -> [EngineEvent] {
         stateTime += dt
@@ -176,7 +176,6 @@ final class BiteEngine {
 
         switch state {
         case .idle:
-            relax(dt)
             if stateTime >= stateDuration {
                 state = .approach
                 stateTime = 0
@@ -201,36 +200,28 @@ final class BiteEngine {
             }
 
         case .fake:
-            let progress = min(1, actionTime / max(actionDuration, 0.001))
-            offsetEyes = actionFromOffset + (actionToOffset - actionFromOffset) * progress
-            if phase == .panic && !inFakeGap {
-                offsetEyes = sin(actionTime * 32) * 0.35
+            // 间隙期漂回逻辑归位（动画由弹簧回弹）
+            if inFakeGap {
+                offsetEyes = 0
+                driftX = 0
             }
-            driftX = 0
             if actionTime >= actionDuration {
                 if inFakeGap {
                     if fakeRemaining > 0 {
                         beginFakeAction()
-                        events.append(.phaseStarted(phase))
                     } else {
                         enterWindow()
-                        events.append(.phaseStarted(phase))
                     }
+                    events.append(.phaseStarted(phase))
                 } else {
-                    // 转入假口间隙，漂回位
+                    // 转入假口间隙
                     inFakeGap = true
                     actionTime = 0
                     actionDuration = Double.random(in: params.fakeGapDuration)
-                    actionFromOffset = offsetEyes
-                    actionToOffset = 0
-                    actionToDrift = 0
                 }
             }
 
         case .window:
-            let progress = min(1, actionTime / max(actionDuration, 0.001))
-            offsetEyes = actionFromOffset + (actionToOffset - actionFromOffset) * progress
-            driftX = actionToDrift * progress
             if stateTime >= stateDuration {
                 events.append(.missedWindow)
                 events.append(.fishLeft)
@@ -238,7 +229,6 @@ final class BiteEngine {
             }
 
         case .cooldown:
-            relax(dt)
             if stateTime >= stateDuration {
                 resetToIdle(delay: params.idleSeconds)
             }
@@ -248,7 +238,7 @@ final class BiteEngine {
         return events
     }
 
-    // MARK: - 提竿判定
+    // MARK: - 提竿判定（唯一真值：只看状态机，不读任何渲染量）
 
     func lift() -> LiftOutcome {
         switch state {
@@ -262,6 +252,8 @@ final class BiteEngine {
             stateDuration = Double.random(in: params.scareCooldown)
             fishVisible = false
             phase = .still
+            offsetEyes = 0
+            driftX = 0
             return .scaredFish
         case .idle, .cooldown:
             return .emptyHook
@@ -278,6 +270,8 @@ final class BiteEngine {
         phase = .still
         isBigFish = false
         inFakeGap = false
+        offsetEyes = 0
+        driftX = 0
     }
 
     private func beginFakeAction() {
@@ -288,12 +282,13 @@ final class BiteEngine {
         inFakeGap = false
         actionTime = 0
         actionDuration = Double.random(in: params.fakeActionDuration)
-        actionFromOffset = offsetEyes
         switch phase {
-        case .nod: actionToOffset = -0.35
-        default: actionToOffset = -0.25
+        case .lightTouch: offsetEyes = -0.25
+        case .nod: offsetEyes = -0.35
+        case .panic: offsetEyes = -0.15
+        default: offsetEyes = -0.25
         }
-        actionToDrift = 0
+        driftX = 0
     }
 
     private func enterWindow() {
@@ -314,19 +309,11 @@ final class BiteEngine {
         stateDuration = window
         actionTime = 0
         actionDuration = isBigFish ? 0.18 : 0.12
-        actionFromOffset = offsetEyes
-        actionToOffset = phase.targetOffset(isBig: isBigFish)
-        actionToDrift = phase == .drift
+        offsetEyes = phase.targetOffset(isBig: isBigFish)
+        driftX = phase == .drift
             ? Double.random(in: 24...60) * (Bool.random() ? 1 : -1)
             : 0
         inFakeGap = false
-    }
-
-    private func relax(_ dt: Double) {
-        offsetEyes *= max(0, 1 - dt * 5)
-        driftX *= max(0, 1 - dt * 3)
-        if abs(offsetEyes) < 0.02 { offsetEyes = 0 }
-        if abs(driftX) < 0.5 { driftX = 0 }
     }
 
     private func syncOutputs() {

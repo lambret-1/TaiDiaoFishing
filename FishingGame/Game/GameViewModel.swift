@@ -2,8 +2,9 @@ import Foundation
 import SwiftUI
 import Combine
 
-/// 桥接层：BiteEngine（逻辑） ↔ SpriteKit 场景 & SwiftUI HUD。
-/// 不标注 @MainActor：所有访问都发生在主线程（SKView 渲染循环与 SwiftUI 均在主线程）。
+/// 桥接层：BiteEngine（逻辑真值） ↔ SpriteKit 场景 & SwiftUI HUD。
+/// v1.1.0：弹簧动画收敛在此层（会一决议 P0 判定隔离）——弹簧输出**不回写**引擎，
+/// 判定路径 lift() 只读引擎状态机；HUD 露目数跟随弹簧后的视觉真值。
 final class GameViewModel: ObservableObject {
 
     enum ResultKind {
@@ -35,14 +36,17 @@ final class GameViewModel: ObservableObject {
     @Published private(set) var toast: String = ""
     @Published private(set) var resultCard: ResultCard?
 
-    // MARK: 场景连续量（每帧由场景直接拉取，不发布避免 60fps 刷新 HUD）
+    // MARK: 场景连续量（每帧由场景拉取；弹簧平滑后的视觉真值）
 
-    var displayOffset: Double { engine.offsetEyes }
-    var displayDrift: Double { engine.driftX }
+    private(set) var displayOffset: Double = 0
+    private(set) var displayDrift: Double = 0
 
     let difficulty: Difficulty
 
     private let engine: BiteEngine
+    private var offsetSpring = SpringSolver()
+    private var driftSpring = SpringSolver()
+    private var elapsed: Double = 0
     private var sceneEvents: [SceneEvent] = []
     private var hideToken = UUID()
 
@@ -56,17 +60,43 @@ final class GameViewModel: ObservableObject {
     func start() {
         guard !isFishing else { return }
         engine.reset()
+        offsetSpring.reset()
+        driftSpring.reset()
+        elapsed = 0
+        displayOffset = 0
+        displayDrift = 0
         isFishing = true
+        AudioEngine.shared.activate()
         toast = "已抛竿 · 静观漂相：真口果断，假口稳住"
+    }
+
+    /// 收竿：停环境音，复位展示态
+    func stop() {
+        isFishing = false
+        AudioEngine.shared.deactivate()
     }
 
     func tick(_ dt: Double) {
         guard isFishing else { return }
+        elapsed += dt
         let events = engine.update(dt: dt)
         consume(events)
         if phase != engine.phase { phase = engine.phase }
-        if eyeCount != engine.eyeCount { eyeCount = engine.eyeCount }
         if fishVisible != engine.fishVisible { fishVisible = engine.fishVisible }
+
+        // 表示层弹簧：阶跃真值 → 平滑带过冲的视觉曲线（判定不经过此处）
+        offsetSpring.step(dt, target: engine.offsetEyes)
+        driftSpring.step(dt, target: engine.driftX)
+        var jitter = 0.0
+        if engine.phase == .panic {
+            // 乱口抖动为纯装饰（表示层），不进入判定
+            jitter = 0.3 * sin(elapsed * 26)
+        }
+        displayOffset = offsetSpring.value + jitter
+        displayDrift = driftSpring.value
+
+        let shownEyes = max(0, min(6, 2 + Int(displayOffset.rounded())))
+        if shownEyes != eyeCount { eyeCount = shownEyes }
     }
 
     // MARK: - 玩家操作
@@ -80,14 +110,14 @@ final class GameViewModel: ObservableObject {
             let fish = CaughtFish.generate(big: big)
             StatsStore.shared.record(fish: fish, streak: streak)
             Haptics.hooked()
-            SFX.splash()
+            AudioEngine.shared.playSplash(big: big)
             sceneEvents.append(.splash(bigFish: big))
             resultCard = ResultCard(text: "中鱼 · \(fish.name)（\(fish.weightText)）正口", kind: .hooked)
             toast = "正口！\(fish.name) \(fish.weightText)"
         case .scaredFish:
             streak = 0
             Haptics.scare()
-            SFX.scare()
+            AudioEngine.shared.playScare()
             sceneEvents.append(.scareFlash)
             resultCard = ResultCard(text: "惊鱼 · 假口莫提，窝里安静几秒", kind: .scared)
             toast = "惊鱼了 · 稳住"
@@ -114,8 +144,8 @@ final class GameViewModel: ObservableObject {
                 break
             case .phaseStarted(let p):
                 if p.isTrueBite {
+                    // 真口提示三件套：下压动画（弹簧）+ 轻震动 + 涟漪；零声音（阿声红线：不得报点）
                     Haptics.biteTick()
-                    SFX.tick()
                     sceneEvents.append(.ripple)
                     toast = "真口 · \(p.displayName)——果断提竿"
                 } else {

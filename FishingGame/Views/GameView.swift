@@ -49,6 +49,9 @@ struct GameView: View {
         .onAppear {
             viewModel.start()
         }
+        .onDisappear {
+            viewModel.stop()
+        }
         .gesture(edgeSwipeToQuit)
         .confirmationDialog(
             "收竿回营？",
