@@ -134,7 +134,7 @@ final class FishBodyNode: SKNode {
         let step = d / 10
         let alpha = max(spec.fishFloorAlpha, spec.fishBaseAlpha - spec.alphaDecayPer10pt * step)
         let tint = min(0.8, spec.tintPer10pt * step)
-        let deep = VisualColor.ui(VisualSpec.Light.anchors["submerged"]!)
+        let deep = VisualColor.ui(VisualSpec.Light.anchors["submerged"] ?? 0x123F63)
         let mixed = blend(baseColor, deep, t: tint).withAlphaComponent(alpha)
         body.fillColor = mixed
         body.strokeColor = mixed.withAlphaComponent(alpha * 0.4)

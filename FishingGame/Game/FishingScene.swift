@@ -13,7 +13,8 @@ final class FishingScene: SKScene {
     private let world = SKNode()
     private var skyNode: SKShapeNode!
     private var skyHorizon: SKShapeNode!
-    private var waterBody: SKShapeNode!
+    private var waterSprite: SKSpriteNode!
+    private var skyWedge: SKShapeNode!
     private var waterlineStroke: SKShapeNode!
     private var reflectionBand: SKShapeNode!
     private var surfaceWaves: [SKShapeNode] = []
@@ -53,14 +54,19 @@ final class FishingScene: SKScene {
     private var eyeUnit: CGFloat = 13
     private var waterY: CGFloat = 0
     private var surfaceNodesBuilt = false
-    private var waterGradient: UIImage?
+    private var waterTexture: SKTexture?
     private var baitPoint: CGPoint = .zero
 
     init(viewModel: GameViewModel) {
         self.viewModel = viewModel
         super.init(size: CGSize(width: 390, height: 720))
-        backgroundColor = VisualColor.ui(VisualSpec.Light.anchors["waterDeep"]!)
+        backgroundColor = VisualColor.ui(0x0C3556)
         scaleMode = .resizeFill
+    }
+
+    /// 锚点色安全取值（带兜底，入口路径不做强解包）
+    private func anchorColor(_ key: String, fallback: UInt32) -> UIColor {
+        VisualColor.ui(VisualSpec.Light.anchors[key] ?? fallback)
     }
 
     required init?(coder: NSCoder) {
@@ -117,14 +123,19 @@ final class FishingScene: SKScene {
         let anchors = VisualSpec.Light.anchors
         let surface = VisualSpec.Surface.self
 
-        skyNode = makeRect(fill: VisualColor.ui(anchors["skyZenith"]!))
-        skyHorizon = makeRect(fill: VisualColor.ui(anchors["skyHorizon"]!))
+        skyNode = makeRect(fill: anchorColor("skyZenith", fallback: 0xBFE0F2))
+        skyHorizon = makeRect(fill: anchorColor("skyHorizon", fallback: 0xD8ECF4))
 
-        // 单一垂直渐变水体（运行时生成纹理，零进包素材）
-        waterBody = SKShapeNode()
-        waterBody.fillColor = .white
-        waterBody.strokeColor = .clear
-        waterBody.zPosition = 1
+        // 渐变水体：预烘焙纹理挂 SKSpriteNode（移除 SKShapeNode fillTexture 高危路径）
+        waterSprite = SKSpriteNode()
+        waterSprite.color = .white
+        waterSprite.zPosition = 1
+
+        // 天空色楔形层：正弦上缘到水平上沿的封闭楔形，盖住渐变精灵的直边上缘
+        skyWedge = SKShapeNode()
+        skyWedge.fillColor = anchorColor("skyZenith", fallback: 0xBFE0F2)
+        skyWedge.strokeColor = .clear
+        skyWedge.zPosition = 1.5
 
         // 水天反射窄带（screen 混合，低 alpha）
         reflectionBand = SKShapeNode()
@@ -163,7 +174,8 @@ final class FishingScene: SKScene {
 
         world.addChild(skyNode)
         world.addChild(skyHorizon)
-        world.addChild(waterBody)
+        world.addChild(waterSprite)
+        world.addChild(skyWedge)
         world.addChild(reflectionBand)
         world.addChild(waterlineStroke)
         world.addChild(sunGlint)
@@ -256,6 +268,7 @@ final class FishingScene: SKScene {
     private func layout() {
         let w = size.width
         let h = size.height
+        guard w > 0, h > 0 else { return }
         waterY = h * 0.30
         eyeUnit = max(VisualSpec.Readability.minEyeUnit, min(16, w * 0.035))
 
@@ -263,12 +276,16 @@ final class FishingScene: SKScene {
         skyNode.path = CGPath(rect: CGRect(x: 0, y: waterY - 4, width: w, height: h - waterY + 4), transform: nil)
         skyHorizon.path = CGPath(rect: CGRect(x: 0, y: waterY + (h - waterY) * 0.6, width: w, height: (h - waterY) * 0.4), transform: nil)
 
-        // 渐变水体纹理（运行时生成一次，零进包素材）
-        if waterGradient == nil {
-            waterGradient = makeWaterGradient()
+        // 渐变水体：预烘焙纹理挂 SKSpriteNode（运行时生成，零进包素材）
+        let waveAmp = VisualSpec.Surface.waves.first?.amp ?? 2.5
+        let waterTop = waterY + waveAmp + 2
+        if waterTexture == nil {
+            waterTexture = SKTexture(image: makeWaterGradient())
         }
-        waterBody.fillTexture = SKTexture(image: waterGradient!)
-        waterBody.path = waterBodyPath(width: w, t: 0)
+        waterSprite.texture = waterTexture
+        waterSprite.size = CGSize(width: w, height: waterTop)
+        waterSprite.position = CGPoint(x: w / 2, y: waterTop / 2)
+        skyWedge.path = wedgePath(width: w, topY: waterTop, t: 0)
 
         // 水天反射窄带
         reflectionBand.path = CGPath(
@@ -308,6 +325,7 @@ final class FishingScene: SKScene {
 
     private func render(_ t: TimeInterval) {
         let w = size.width
+        guard waterY > 0, w > 0 else { return }
         let offset = CGFloat(viewModel.displayOffset)
         let drift = CGFloat(viewModel.displayDrift)
         let tilt = CGFloat(viewModel.displayTilt)
@@ -433,8 +451,10 @@ final class FishingScene: SKScene {
             surfaceWaves[index].strokeColor = UIColor(white: 1, alpha: alpha)
         }
 
-        // 水体上边界 + 水线描边：与首层波纹同波形
-        waterBody.path = waterBodyPath(width: w, t: t)
+        // 天空色楔形层 + 水线描边：与首层波纹同波形
+        let waveAmp = VisualSpec.Surface.waves.first?.amp ?? 2.5
+        let waterTop = waterY + waveAmp + 2
+        skyWedge.path = wedgePath(width: w, topY: waterTop, t: t)
         waterlineStroke.path = waveTopPath(width: w, t: t)
         waterlineStroke.alpha = min(1, VisualSpec.Surface.waterlineStrokeAlpha * boost)
     }
@@ -506,20 +526,22 @@ final class FishingScene: SKScene {
         return path
     }
 
-    /// 水体填充路径：底部矩形 + 顶部正弦波边界
-    private func waterBodyPath(width: CGFloat, t: Double) -> CGPath {
+    /// 天空色楔形路径：正弦上缘（首层波纹同波形）到水平上沿的封闭楔形，
+    /// 盖住渐变精灵矩形的直边上缘，等效实现「天空从波形上缘透出」。
+    private func wedgePath(width: CGFloat, topY: CGFloat, t: Double) -> CGPath {
         let wave = VisualSpec.Surface.waves[0]
         let phase = CGFloat(2 * .pi * t / wave.period)
         let path = CGMutablePath()
         let steps = 36
-        path.move(to: CGPoint(x: 0, y: 0))
-        path.addLine(to: CGPoint(x: 0, y: waterY))
+        path.move(to: CGPoint(x: 0, y: topY))
+        path.addLine(to: CGPoint(x: 0, y: waterY + wave.amp * sin(phase)))
         for i in 0...steps {
             let x = width * CGFloat(i) / CGFloat(steps)
             let y = waterY + wave.amp * sin(x / wave.wavelength * 2 * .pi + phase)
             path.addLine(to: CGPoint(x: x, y: y))
         }
-        path.addLine(to: CGPoint(x: width, y: 0))
+        path.addLine(to: CGPoint(x: width, y: topY))
+        path.closeSubpath()
         return path
     }
 
@@ -546,9 +568,9 @@ final class FishingScene: SKScene {
         let renderer = UIGraphicsImageRenderer(size: size)
         return renderer.image { ctx in
             let c = ctx.cgContext
-            let shallow = VisualColor.ui(VisualSpec.Light.anchors["waterShallow"]!)
-            let deep = VisualColor.ui(VisualSpec.Light.anchors["waterDeep"]!)
-            let submerged = VisualColor.ui(VisualSpec.Light.anchors["submerged"]!)
+            let shallow = anchorColor("waterShallow", fallback: 0x2C6E9E)
+            let deep = anchorColor("waterDeep", fallback: 0x0C3556)
+            let submerged = anchorColor("submerged", fallback: 0x123F63)
             let colors = [shallow.cgColor, deep.cgColor] as CFArray
             if let grad = CGGradient(
                 colorsSpace: CGColorSpaceCreateDeviceRGB(),
