@@ -1,7 +1,7 @@
 {
   "schema": "taidiao-params",
-  "version": "1.0.0",
-  "updatedBy": "CR-3D-001",
+  "version": "1.1.0",
+  "updatedBy": "CR-3D-001 / 议题四 U-01~U-03",
   "note": "全项目唯一参数源。文档正文引用格式：`数值 [[参数id]]`；tools/check_docs.py 会逐条比对数值与本文档值，不一致即失败。代码侧同源文件：FishingGame/Resources/proportion.json（几何）、FishingGame/Game/VisualSpec.swift（表现常量）、FishingGame/Models/TuningSetup.swift（调钓系数）。",
   "params": {
     "ppu.base": {
@@ -883,6 +883,226 @@
       ],
       "default": 0.38,
       "source": "DOC-FISH §1"
+    },
+    "water.gradient.layers": {
+      "value": 1,
+      "unit": "层",
+      "range": [
+        1,
+        1
+      ],
+      "default": 1,
+      "source": "DOC-WATER §9.1"
+    },
+    "water.shaft.count": {
+      "value": 2,
+      "unit": "层",
+      "range": [
+        0,
+        2
+      ],
+      "default": 2,
+      "source": "DOC-WATER §9.1"
+    },
+    "water.shaft.peakAlpha": {
+      "value": 0.06,
+      "unit": "α",
+      "range": [
+        0,
+        0.06
+      ],
+      "default": 0.06,
+      "source": "DOC-WATER §9.2"
+    },
+    "water.shaft.softEdge": {
+      "value": 0.45,
+      "unit": "×束宽",
+      "range": [
+        0.3,
+        0.6
+      ],
+      "default": 0.45,
+      "source": "DOC-WATER §9.2"
+    },
+    "water.shaft.bottomDecay": {
+      "value": 0.0,
+      "unit": "α",
+      "range": [
+        0,
+        0.02
+      ],
+      "default": 0.0,
+      "source": "DOC-WATER §9.2"
+    },
+    "water.shadow.maxAlpha": {
+      "value": 0.12,
+      "unit": "α",
+      "range": [
+        0,
+        0.12
+      ],
+      "default": 0.12,
+      "source": "DOC-WATER §9.4"
+    },
+    "water.shadow.blurPt": {
+      "value": 6,
+      "unit": "pt",
+      "range": [
+        6,
+        20
+      ],
+      "default": 6,
+      "source": "DOC-WATER §9.4"
+    },
+    "fish.fog.maxBlend": {
+      "value": 0.25,
+      "unit": "比例",
+      "range": [
+        0,
+        0.25
+      ],
+      "default": 0.25,
+      "source": "DOC-FISH §10.1"
+    },
+    "fish.contrast.min": {
+      "value": 3.0,
+      "unit": "对比比",
+      "range": [
+        3.0,
+        8.0
+      ],
+      "default": 3.0,
+      "source": "DOC-FISH §10.1"
+    },
+    "fish.rim.dark": {
+      "value": 0.13,
+      "unit": "α",
+      "range": [
+        0.1,
+        0.15
+      ],
+      "default": 0.13,
+      "source": "DOC-FISH §10.1"
+    },
+    "fish.outline.light": {
+      "value": 0.08,
+      "unit": "α",
+      "range": [
+        0.06,
+        0.1
+      ],
+      "default": 0.08,
+      "source": "DOC-FISH §10.1"
+    },
+    "fish.reveal.seconds": {
+      "value": 0.3,
+      "unit": "s",
+      "range": [
+        0,
+        0.3
+      ],
+      "default": 0.3,
+      "source": "DOC-FISH §10.1"
+    },
+    "fish.wave.lengthL": {
+      "value": 0.8,
+      "unit": "×体长",
+      "range": [
+        0.6,
+        1.0
+      ],
+      "default": 0.8,
+      "source": "DOC-FISH §10.2"
+    },
+    "fish.wave.ampHead": {
+      "value": 0.033,
+      "unit": "×图高",
+      "range": [
+        0.02,
+        0.05
+      ],
+      "default": 0.033,
+      "source": "DOC-FISH §10.2"
+    },
+    "fish.wave.ampTail": {
+      "value": 0.18,
+      "unit": "×图高",
+      "range": [
+        0.16,
+        0.2
+      ],
+      "default": 0.18,
+      "source": "DOC-FISH §10.2"
+    },
+    "fish.speed.cruise": {
+      "value": 0.3,
+      "unit": "m/s",
+      "range": [
+        0.15,
+        0.3
+      ],
+      "default": 0.3,
+      "source": "DOC-FISH §10.3"
+    },
+    "fish.speed.probe": {
+      "value": 0.1,
+      "unit": "m/s",
+      "range": [
+        0.05,
+        0.1
+      ],
+      "default": 0.1,
+      "source": "DOC-FISH §10.3"
+    },
+    "fish.speed.flee": {
+      "value": 0.9,
+      "unit": "m/s",
+      "range": [
+        0.6,
+        0.9
+      ],
+      "default": 0.9,
+      "source": "DOC-FISH §10.3"
+    },
+    "fish.tail.hz": {
+      "value": 3.0,
+      "unit": "Hz",
+      "range": [
+        1.2,
+        3.0
+      ],
+      "default": 3.0,
+      "source": "DOC-FISH §10.3"
+    },
+    "fish.turn.maxDegPerSec": {
+      "value": 90,
+      "unit": "°/s",
+      "range": [
+        45,
+        90
+      ],
+      "default": 90,
+      "source": "DOC-FISH §10.3"
+    },
+    "fish.tilt.maxDeg": {
+      "value": 12,
+      "unit": "°",
+      "range": [
+        0,
+        12
+      ],
+      "default": 12,
+      "source": "DOC-FISH §10.3"
+    },
+    "fish.state.transition": {
+      "value": 0.4,
+      "unit": "s",
+      "range": [
+        0.2,
+        0.4
+      ],
+      "default": 0.4,
+      "source": "DOC-FISH §10.3"
     }
   }
 }

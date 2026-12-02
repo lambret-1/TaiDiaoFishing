@@ -47,11 +47,26 @@
 | `ci.waitBeforeCheck` | 60 [[ci.waitBeforeCheck]] | s | 60–120 | 60 | DOC-RELEASE §4 |
 | `fish.bones.carp` | 22 [[fish.bones.carp]] | 骨骼 | 18–28 | 22 | DOC-FISH §4 |
 | `fish.bones.crucian` | 18 [[fish.bones.crucian]] | 骨骼 | 14–24 | 18 | DOC-FISH §4 |
+| `fish.contrast.min` | 3.0 [[fish.contrast.min]] | 对比比 | 3.0–8.0 | 3.0 | DOC-FISH §10.1 |
+| `fish.fog.maxBlend` | 0.25 [[fish.fog.maxBlend]] | 比例 | 0–0.25 | 0.25 | DOC-FISH §10.1 |
+| `fish.outline.light` | 0.08 [[fish.outline.light]] | α | 0.06–0.1 | 0.08 | DOC-FISH §10.1 |
+| `fish.reveal.seconds` | 0.3 [[fish.reveal.seconds]] | s | 0–0.3 | 0.3 | DOC-FISH §10.1 |
+| `fish.rim.dark` | 0.13 [[fish.rim.dark]] | α | 0.1–0.15 | 0.13 | DOC-FISH §10.1 |
+| `fish.speed.cruise` | 0.3 [[fish.speed.cruise]] | m/s | 0.15–0.3 | 0.3 | DOC-FISH §10.3 |
+| `fish.speed.flee` | 0.9 [[fish.speed.flee]] | m/s | 0.6–0.9 | 0.9 | DOC-FISH §10.3 |
+| `fish.speed.probe` | 0.1 [[fish.speed.probe]] | m/s | 0.05–0.1 | 0.1 | DOC-FISH §10.3 |
+| `fish.state.transition` | 0.4 [[fish.state.transition]] | s | 0.2–0.4 | 0.4 | DOC-FISH §10.3 |
+| `fish.tail.hz` | 3.0 [[fish.tail.hz]] | Hz | 1.2–3.0 | 3.0 | DOC-FISH §10.3 |
 | `fish.texture.size` | 2048 [[fish.texture.size]] | px | 1024–4096 | 2048 | DOC-PIPE §5 |
+| `fish.tilt.maxDeg` | 12 [[fish.tilt.maxDeg]] | ° | 0–12 | 12 | DOC-FISH §10.3 |
 | `fish.tris.black` | 30000 [[fish.tris.black]] | 三角面 | 24000–36000 | 30000 | DOC-FISH §3 |
 | `fish.tris.carp` | 20000 [[fish.tris.carp]] | 三角面 | 16000–26000 | 20000 | DOC-FISH §3 |
 | `fish.tris.crucian` | 12000 [[fish.tris.crucian]] | 三角面 | 8000–16000 | 12000 | DOC-FISH §3 |
 | `fish.tris.grass` | 26000 [[fish.tris.grass]] | 三角面 | 20000–32000 | 26000 | DOC-FISH §3 |
+| `fish.turn.maxDegPerSec` | 90 [[fish.turn.maxDegPerSec]] | °/s | 45–90 | 90 | DOC-FISH §10.3 |
+| `fish.wave.ampHead` | 0.033 [[fish.wave.ampHead]] | ×图高 | 0.02–0.05 | 0.033 | DOC-FISH §10.2 |
+| `fish.wave.ampTail` | 0.18 [[fish.wave.ampTail]] | ×图高 | 0.16–0.2 | 0.18 | DOC-FISH §10.2 |
+| `fish.wave.lengthL` | 0.8 [[fish.wave.lengthL]] | ×体长 | 0.6–1.0 | 0.8 | DOC-FISH §10.2 |
 | `input.debounce` | 0.12 [[input.debounce]] | s | 0.1–0.15 | 0.12 | DOC-UI §3.2 |
 | `input.edgeZone` | 60 [[input.edgeZone]] | pt | 48–72 | 60 | DOC-UI §3.1 |
 | `input.latencyMax` | 0.05 [[input.latencyMax]] | s | 0.05–0.05 | 0.05 | DOC-UI §3.3 |
@@ -113,8 +128,15 @@
 | `ui.bannerOpacity` | 0.7 [[ui.bannerOpacity]] | alpha | 0.6–0.75 | 0.7 | DOC-UI §4.2 |
 | `ui.touchTarget` | 44 [[ui.touchTarget]] | pt | 44–48 | 44 | DOC-UI §4.3 |
 | `water.caustic.tile` | 512 [[water.caustic.tile]] | px | 256–1024 | 512 | DOC-WATER §4 |
+| `water.gradient.layers` | 1 [[water.gradient.layers]] | 层 | 1–1 | 1 | DOC-WATER §9.1 |
 | `water.grid.resolution` | 128 [[water.grid.resolution]] | 顶点/边 | 96–192 | 128 | DOC-WATER §2 |
 | `water.ripple.life` | 0.8 [[water.ripple.life]] | s | 0.6–1.2 | 0.8 | DOC-WATER §5 |
+| `water.shadow.blurPt` | 6 [[water.shadow.blurPt]] | pt | 6–20 | 6 | DOC-WATER §9.4 |
+| `water.shadow.maxAlpha` | 0.12 [[water.shadow.maxAlpha]] | α | 0–0.12 | 0.12 | DOC-WATER §9.4 |
+| `water.shaft.bottomDecay` | 0.0 [[water.shaft.bottomDecay]] | α | 0–0.02 | 0.0 | DOC-WATER §9.2 |
+| `water.shaft.count` | 2 [[water.shaft.count]] | 层 | 0–2 | 2 | DOC-WATER §9.1 |
+| `water.shaft.peakAlpha` | 0.06 [[water.shaft.peakAlpha]] | α | 0–0.06 | 0.06 | DOC-WATER §9.2 |
+| `water.shaft.softEdge` | 0.45 [[water.shaft.softEdge]] | ×束宽 | 0.3–0.6 | 0.45 | DOC-WATER §9.2 |
 | `water.splash.budget` | 28 [[water.splash.budget]] | 粒子 | 24–40 | 28 | DOC-WATER §5 |
 
 ## 3. 口径冲突处理

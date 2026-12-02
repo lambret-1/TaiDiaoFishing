@@ -22,7 +22,7 @@ final class FishingScene: SKScene {
     private var reflectionBand: SKShapeNode!
     private var surfaceWaves: [SKShapeNode] = []
     private var sunGlint: SKShapeNode!
-    private var lightShafts: [SKShapeNode] = []
+    private var lightShafts: [SKSpriteNode] = []
     private var suspendedParticles: [SKShapeNode] = []
     private var floatNode: FloatNode!
     private var rigNode: RigNode!
@@ -31,7 +31,6 @@ final class FishingScene: SKScene {
     private var fishBehavior = FishBehavior()
     private var bgFish: [(body: FishBodyNode, behavior: FishBehavior)] = []
     private var shoreline = ShorelineNode()
-    private var causticBands: [SKShapeNode] = []
     private let fxLayer = SKNode()
 
     // MARK: 水花粒子
@@ -169,7 +168,7 @@ final class FishingScene: SKScene {
         sunGlint = SKShapeNode()
         sunGlint.fillColor = UIColor(white: 1, alpha: 1)
         sunGlint.strokeColor = .clear
-        sunGlint.zPosition = 2
+        sunGlint.zPosition = 5.2
         sunGlint.blendMode = .screen
 
         // 目标鱼：未中鱼不可见（V-02），中鱼后切换为真实鱼种贴图
@@ -206,16 +205,6 @@ final class FishingScene: SKScene {
         world.addChild(sunGlint)
         world.addChild(fishBody)
 
-        for _ in 0..<VisualSpec.Surface.causticBandCount {
-            let band = SKShapeNode()
-            band.strokeColor = UIColor(white: 1, alpha: VisualSpec.Surface.causticAlpha)
-            band.lineWidth = 1.2
-            band.fillColor = .clear
-            band.zPosition = 3
-            causticBands.append(band)
-            world.addChild(band)
-        }
-
         world.addChild(shoreline)
 
         rodNode = RodNode(scale: scale)
@@ -242,16 +231,50 @@ final class FishingScene: SKScene {
         return node
     }
 
+    /// U-01：体积光只允许 2 层软边，additive 混合、峰值 ≤0.06、随水深线性衰减到 0。
+    /// 软边由预烘焙纹理的横向 0→峰值→0 平滑衰减实现，禁止用矩形遮罩冒充光柱。
     private func buildLightShafts() {
-        for index in 0..<VisualSpec.Underwater.shaftCount {
-            let shaft = SKShapeNode(rectOf: CGSize(width: 1, height: 1))
-            shaft.fillColor = UIColor(white: 1, alpha: VisualSpec.Underwater.shaftAlpha)
-            shaft.strokeColor = .clear
-            shaft.zPosition = 3
+        let spec = VisualSpec.Underwater.self
+        let texture = Self.makeShaftTexture(softEdge: spec.shaftSoftEdgeRatio)
+        for index in 0..<spec.shaftCount {
+            let shaft = SKSpriteNode(texture: texture)
+            shaft.blendMode = .add
+            shaft.color = .white
+            shaft.colorBlendFactor = 0
+            shaft.alpha = spec.shaftPeakAlpha
+            // 水体(1) 之后、鱼(4) 之前
+            shaft.zPosition = 2.2 + CGFloat(index) * 0.01
             shaft.userData = ["index": index]
             lightShafts.append(shaft)
             world.addChild(shaft)
         }
+    }
+
+    /// 横向软边纹理：alpha 在束宽内按 sin² 从 0 升到峰值再回到 0；纵向自水面到水底线性衰减
+    static func makeShaftTexture(softEdge: CGFloat) -> SKTexture {
+        let w = 64
+        let h = 128
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: w, height: h))
+        let image = renderer.image { ctx in
+            let c = ctx.cgContext
+            for x in 0..<w {
+                let u = CGFloat(x) / CGFloat(w - 1)          // 0…1 横向
+                let env = sin(CGFloat.pi * u)                        // 0→1→0 平滑
+                let edge = Swift.max(0, Swift.min(1, env / Swift.max(0.01, softEdge)))
+                let horizontal = edge * edge                  // 平滑收边
+                for y in 0..<h {
+                    let v = CGFloat(y) / CGFloat(h - 1)       // 0 = 水面（纹理顶部）
+                    let depth = 1 - v                          // 随水深线性衰减到 0
+                    let a = horizontal * depth
+                    guard a > 0.002 else { continue }
+                    c.setFillColor(UIColor(white: 1, alpha: a).cgColor)
+                    c.fill(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
     }
 
     private func buildSuspended() {
@@ -324,13 +347,12 @@ final class FishingScene: SKScene {
             height: VisualSpec.Surface.sunGlintLengthPt
         ), transform: nil)
 
+        let shaftWidth = w * VisualSpec.Underwater.shaftWidthRatio
         for (index, shaft) in lightShafts.enumerated() {
-            let width = w * VisualSpec.Underwater.shaftWidthRatio
-            let x = w * (0.30 + 0.25 * CGFloat(index))
-            shaft.path = CGPath(
-                roundedRect: CGRect(x: x, y: 8, width: width, height: waterY - 16),
-                cornerWidth: width / 3, cornerHeight: 6, transform: nil
-            )
+            let x = w * (0.32 + 0.30 * CGFloat(index))
+            shaft.size = CGSize(width: shaftWidth, height: Swift.max(1, waterY - 8))
+            shaft.position = CGPoint(x: x, y: (waterY - 8) / 2)
+            shaft.anchorPoint = CGPoint(x: 0.5, y: 0.5)
         }
 
         // 浮漂：目格或屏幕尺寸变化时重建（米制尺寸随 PPU 变化）
@@ -353,10 +375,6 @@ final class FishingScene: SKScene {
                                     y: waterY + scale.pt(meters: 0.16)))
 
         shoreline.build(width: w, waterY: waterY, floatBaseX: w / 2)
-
-        for (index, band) in causticBands.enumerated() {
-            band.userData = ["y": waterY * (0.45 + 0.18 * CGFloat(index))]
-        }
     }
 
     // MARK: - 渲染
@@ -417,18 +435,21 @@ final class FishingScene: SKScene {
                                         y: waterY - scale.pt(meters: 0.16) + CGFloat(sin(t * 1.9)) * 10)
             fishBody.zRotation = CGFloat(struggle) * 0.22 + .pi
             fishBody.setStruggle(0.22)
-            fishBody.beatTail(dt: lastFrameDt, hz: 3.2)
+            fishBody.beatTail(dt: lastFrameDt, hz: Self.tailHz(for: viewModel.catchSpecies, fast: true))
             fishBody.applyFog(depth: waterY - fishBody.position.y, opaque: true)
             fishBody.alpha = 1
         } else {
             // 未中鱼：目标鱼完全不可见（只需行为层继续驱动，供真口吸附与受惊逃窜）
             fishBehavior.configure(bounds: fishBounds, homeX: baseX)
+            fishBehavior.pointsPerMeter = Double(scale.ppu)
+            fishBehavior.lengthMetersHint = fishBody.lengthMeters
             fishBehavior.biteTarget = viewModel.phase.isTrueBite ? rigNode.hookMouthAnchor : nil
             fishBehavior.step(dt: lastFrameDt, bait: baitPoint, floatX: baseX)
             fishBody.position = fishBehavior.position
-            fishBody.zRotation = CGFloat(fishBehavior.heading)
+            // U-03：转向走弧线并带 ≤12° 侧倾
+            fishBody.zRotation = CGFloat(fishBehavior.heading) + CGFloat(fishBehavior.bodyTilt)
             fishBody.alpha = 0
-            fishBody.beatTail(dt: lastFrameDt, hz: VisualSpec.Motion.beatHzSmall.lowerBound)
+            fishBody.beatTail(dt: lastFrameDt, hz: fishBehavior.tailHz)
         }
 
         // ---- 鱼星：未中鱼时只给极淡环境暗示 ----
@@ -450,18 +471,19 @@ final class FishingScene: SKScene {
                                       heading: spec.heading)
             }
             entry.behavior.configure(bounds: fishBounds, homeX: baseX)
+            entry.behavior.pointsPerMeter = Double(scale.ppu)
+            entry.behavior.lengthMetersHint = entry.body.lengthMeters
             entry.behavior.step(dt: lastFrameDt, bait: baitPoint, floatX: baseX)
             entry.body.position = entry.behavior.position
-            entry.body.zRotation = CGFloat(entry.behavior.heading)
+            entry.body.zRotation = CGFloat(entry.behavior.heading) + CGFloat(entry.behavior.bodyTilt)
             entry.body.applyFog(depth: max(0, waterY - entry.body.position.y))
             entry.body.alpha = entry.behavior.alpha * spec.alphaScale
-            entry.body.beatTail(dt: lastFrameDt, hz: VisualSpec.Motion.beatHzMid.lowerBound)
+            entry.body.beatTail(dt: lastFrameDt, hz: entry.behavior.tailHz)
         }
 
         updateSurface(t)
         updateShafts(t)
         updateSunGlint(t, floatX: baseX)
-        updateCaustics(t)
         shoreline.step(dt: lastFrameDt, floatX: baseX)
 
         // 竿身随漂位轻移（竿稍始终指向浮漂上方）
@@ -516,27 +538,25 @@ final class FishingScene: SKScene {
         sunGlint.alpha = base * flicker * fresnelBoost().clamped(0.5...1.4)
     }
 
-    private func updateCaustics(_ t: TimeInterval) {
-        let spec = VisualSpec.Surface.self
-        for (index, band) in causticBands.enumerated() {
-            guard let userData = band.userData, let y = userData["y"] as? CGFloat else { continue }
-            band.path = sinePath(
-                width: size.width,
-                amplitude: spec.causticAmpPt,
-                wavelength: spec.causticWavelengthPt,
-                period: spec.causticPeriod,
-                t: t + Double(index) * 0.9,
-                centerY: y
-            )
+    /// 鱼种摆尾基准频率：鲫偏快、鲤居中、草/青偏慢（1.2–3.0Hz）
+    static func tailHz(for species: VisualSpec.FishSpecies, fast: Bool) -> Double {
+        let base: Double
+        switch species {
+        case .crucian: base = 3.0
+        case .carp: base = 2.2
+        case .grass: base = 1.6
+        case .black: base = 1.4
         }
+        return fast ? Swift.min(3.0, base * 1.15) : base
     }
 
+    /// U-01：只做缓慢摆动（±0.06 rad），峰值不透明度恒 ≤0.06，禁止闪烁式加亮
     private func updateShafts(_ t: TimeInterval) {
-        let period = VisualSpec.Underwater.shaftSwingPeriod
+        let spec = VisualSpec.Underwater.self
         for (index, shaft) in lightShafts.enumerated() {
-            let phase = t / period + Double(index) * 1.7
-            shaft.zRotation = CGFloat(sin(phase * 2 * .pi) * 0.06)
-            shaft.alpha = 0.5 + 0.5 * sin(phase * 2 * .pi + 1.2)
+            let phase = t / spec.shaftSwingPeriod + Double(index) * 1.7
+            shaft.zRotation = CGFloat(sin(phase * 2 * .pi)) * spec.shaftSwingRadians
+            shaft.alpha = spec.shaftPeakAlpha
         }
     }
 
@@ -597,20 +617,19 @@ final class FishingScene: SKScene {
         let renderer = UIGraphicsImageRenderer(size: size)
         return renderer.image { ctx in
             let c = ctx.cgContext
+            // U-01-3：只有一层垂直渐变（水面亮→水底暗，色相连续），无横向条带
             let shallow = anchorColor("waterShallow", fallback: 0x2C6E9E)
+            let mid = anchorColor("submerged", fallback: 0x123F63)
             let deep = anchorColor("waterDeep", fallback: 0x0C3556)
-            let submerged = anchorColor("submerged", fallback: 0x123F63)
-            let colors = [shallow.cgColor, deep.cgColor] as CFArray
+            let colors = [shallow.cgColor, mid.cgColor, deep.cgColor] as CFArray
             if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
                                      colors: colors,
-                                     locations: [0, 1]) {
+                                     locations: [0, 0.45, 1]) {
                 c.drawLinearGradient(grad,
                                      start: CGPoint(x: 0, y: 0),
                                      end: CGPoint(x: 0, y: size.height),
                                      options: [])
             }
-            c.setFillColor(submerged.withAlphaComponent(0.35).cgColor)
-            c.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.3))
         }
     }
 

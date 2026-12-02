@@ -96,11 +96,18 @@ enum VisualSpec {
         /// 蓝雾渐变层（上 0.12 → 下 0.05，P1）
         static let blueFogTopAlpha: CGFloat = 0.12
         static let blueFogBottomAlpha: CGFloat = 0.05
-        /// 光柱：2 束（倾斜平行四边形，慢速摆动）
+        /// 光柱（议题四 U-01）：最多 2 束，软边、additive、峰值 ≤0.06，随水深衰减到 0
         static let shaftCount = 2
         static let shaftWidthRatio: CGFloat = 0.12
-        static let shaftAlpha: CGFloat = 0.08
+        /// 峰值不透明度（软边横向 0→峰值→0）
+        static let shaftPeakAlpha: CGFloat = 0.06
+        /// 软边宽度占束宽的比例（横向衰减，禁止 1px 硬边）
+        static let shaftSoftEdgeRatio: CGFloat = 0.45
+        /// 垂直衰减：水面处 1.0 → 水底 0（线性）
+        static let shaftBottomDecay: CGFloat = 0.0
+        /// 摆动周期与幅度（只摆，不加亮）
         static let shaftSwingPeriod: Double = 7.0
+        static let shaftSwingRadians: CGFloat = 0.06
         /// 悬浮颗粒上限 18；缓慢上浮 ≤12pt/s（P1：vy 恒正、上限收口）
         static let particleMax = 18
         static let particleRadiusRange: ClosedRange<CGFloat> = 0.8...1.8
@@ -109,6 +116,57 @@ enum VisualSpec {
         static let particleDriftSpeed: ClosedRange<Double> = -6.0...6.0
         /// 浑浊度染色（水下所有物体向 submerged 色偏移的比例）
         static let tintStrength: CGFloat = 0.35
+    }
+
+    // MARK: - 鱼体渲染（议题四 U-02）
+
+    enum FishRender {
+        /// 深度雾最大混色比例（≤0.25，只调色不调 alpha）
+        static let depthFogMaxBlend: CGFloat = 0.25
+        /// 轮廓层放大比例
+        static let outlineGrowRatio: CGFloat = 0.07
+        /// 深色鱼（草/青）背光轮廓 alpha（0.10–0.15）
+        static let darkFishRimAlpha: CGFloat = 0.13
+        static let lightOutlineColor: UInt32 = 0xC8E4F2
+        /// 浅色鱼（鲫/鲤）暗边 alpha（0.08）
+        static let lightFishOutlineAlpha: CGFloat = 0.08
+        static let darkOutlineColor: UInt32 = 0x0A1A26
+        /// 鱼体与水体背景的最小明度对比
+        static let minContrastRatio: CGFloat = 3.0
+        /// 中鱼后必须看到鱼体的时限（s）
+        static let catchRevealSeconds: Double = 0.3
+    }
+
+    // MARK: - 鱼游动（议题四 U-03 体波与三态）
+
+    enum FishMotion {
+        /// 体波波长 = 0.8 × 体长
+        static let waveLengthL: Double = 0.8
+        /// 摆幅（相对贴图高度归一化）：头端 0.033（≈0.015L），尾端 0.18（≈0.081L，峰峰 0.16L）
+        static let headAmplitude: CGFloat = 0.033
+        static let tailAmplitude: CGFloat = 0.18
+        /// 上下边缘收幅，避免摆动顶到贴图边界
+        static let edgeDamping: CGFloat = 0.30
+
+        /// 三态速度（m/s）
+        static let cruiseSpeedMps: ClosedRange<Double> = 0.15...0.30
+        static let probeSpeedMps: ClosedRange<Double> = 0.05...0.10
+        static let fleePeakSpeedMps: ClosedRange<Double> = 0.60...0.90
+        static let probeTriggerMeters: Double = 0.35
+
+        /// 受惊逃窜：加速度 m/s²、加速段与淡出时长
+        static let fleeAccelMps2: ClosedRange<Double> = 2.0...3.5
+        static let fleeAccelDur: ClosedRange<Double> = 0.3...0.6
+        static let fleeFadeDur: ClosedRange<Double> = 0.6...1.0
+        static let fleeTailHz: Double = 3.0
+
+        /// 摆尾频率 1.2–3.0Hz（鲫偏快、鲤居中、草/青偏慢）
+        static let tailHzRange: ClosedRange<Double> = 1.2...3.0
+        /// 转向：弧线、最大角速度 90°/s、侧倾 ≤12°、过渡 0.2–0.4s
+        static let maxTurnRateDegPerSec: Double = 90
+        static let bodyTiltMaxDeg: Double = 12
+        static let stateTransition: ClosedRange<Double> = 0.2...0.4
+        static let turnRadiusL: Double = 1.5
     }
 
     // MARK: 岸线与场景（会五决议 4.2，T-P1-01）
