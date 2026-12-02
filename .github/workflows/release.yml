@@ -21,10 +21,6 @@ on:
         description: "跳过单元测试（仅紧急发版）"
         type: boolean
         default: false
-      clear_cache:
-        description: "丢弃 DerivedData 缓存，全量构建"
-        type: boolean
-        default: false
       publish:
         description: "发布 Release（关闭则只做计时验证，不改线上版本）"
         type: boolean
@@ -112,16 +108,6 @@ jobs:
           echo "MARKETING_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "CURRENT_PROJECT_VERSION=${{ github.run_number }}" >> "$GITHUB_ENV"
           echo "Resolved VERSION=$VERSION build=${{ github.run_number }}"
-
-      - name: Restore DerivedData
-        if: github.event.inputs.clear_cache != 'true'
-        uses: actions/cache@v4
-        with:
-          path: derived-data
-          key: dd-${{ runner.os }}-${{ hashFiles('project.yml') }}-${{ github.run_id }}
-          restore-keys: |
-            dd-${{ runner.os }}-${{ hashFiles('project.yml') }}-
-            dd-${{ runner.os }}-
 
       - name: Install XcodeGen (pinned, no brew)
         run: |
