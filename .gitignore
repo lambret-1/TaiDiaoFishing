@@ -1,0 +1,19 @@
+# XcodeGen 生成的工程（CI 与本地均自动生成，不入库）
+FishingGame.xcodeproj/
+
+# 构建产物
+build/
+derived-data/
+DerivedData/
+Payload/
+*.ipa
+*.zip
+xcodebuild.log
+build.log
+
+# 系统与编辑器
+.DS_Store
+xcuserdata/
+*.xcuserstate
+.idea/
+.vscode/

@@ -1,0 +1,96 @@
+name: iOS Unsigned IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipa-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build & Release IPA
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read VERSION
+        id: version
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          if [ -z "$VERSION" ]; then
+            echo "::error::VERSION file is empty"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned Release app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project FishingGame.xcodeproj \
+            -scheme FishingGame \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath derived-data \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build 2>&1 | tee xcodebuild.log | grep -E "error:|warning:|BUILD " || true
+          if ! grep -q "BUILD SUCCEEDED" xcodebuild.log; then
+            echo "::error::xcodebuild did not report BUILD SUCCEEDED"
+            exit 1
+          fi
+
+      - name: Package unsigned IPA
+        id: package
+        run: |
+          APP_PATH="derived-data/Build/Products/Release-iphoneos/FishingGame.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::App bundle not found at $APP_PATH"
+            exit 1
+          fi
+          rm -rf Payload App-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qr App-unsigned.ipa Payload
+          SIZE=$(stat -f%z App-unsigned.ipa)
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "App-unsigned.ipa size: $SIZE bytes"
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
+          if-no-files-found: ignore
+
+      - name: Create release with IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          body: |
+            台钓·看漂（TaiDiaoFishing）v${{ steps.version.outputs.version }}
+
+            - 产物：App-unsigned.ipa（${{ steps.package.outputs.size }} bytes，未签名）
+            - 安装：未签名 IPA 需自签或用侧载工具（AltStore / Sideloadly / 巨魔等）安装
+            - 漂相规则参考化绍新教学口径，工程结构参考 Paul Hudson 的 SpriteKit 实践
+          files: App-unsigned.ipa
+          fail_on_unmatched_files: true

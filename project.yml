@@ -1,0 +1,39 @@
+name: FishingGame
+options:
+  bundleIdPrefix: com.taidiao
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+
+targets:
+  FishingGame:
+    type: application
+    platform: iOS
+    sources:
+      - path: FishingGame
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.taidiao.fishinggame
+        PRODUCT_NAME: FishingGame
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UIRequiresFullScreen: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        CODE_SIGN_IDENTITY: ""
+
+schemes:
+  FishingGame:
+    build:
+      targets:
+        FishingGame: all
+    run:
+      config: Debug
+    archive:
+      config: Release
