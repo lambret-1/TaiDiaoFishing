@@ -31,7 +31,7 @@ final class FloatNode: SKNode {
             cornerRadius: 7
         )
         let body = SKShapeNode(path: bodyPath.cgPath)
-        body.fillColor = SKColor(DS.Palette.floatRed.ui)
+        body.fillColor = DS.Palette.floatRed.ui
         body.strokeColor = .clear
         addChild(body)
 

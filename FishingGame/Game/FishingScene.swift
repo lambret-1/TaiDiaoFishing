@@ -33,7 +33,7 @@ final class FishingScene: SKScene {
     init(viewModel: GameViewModel) {
         self.viewModel = viewModel
         super.init(size: CGSize(width: 390, height: 720))
-        backgroundColor = SKColor(DS.Palette.waterDeep.ui)
+        backgroundColor = DS.Palette.waterDeep.ui
         scaleMode = .resizeFill
     }
 
@@ -52,9 +52,13 @@ final class FishingScene: SKScene {
 
     override func update(_ currentTime: TimeInterval) {
         super.update(currentTime)
-        let dt: TimeInterval = lastTime == 0
-            ? 1 / 60
-            : min(max(currentTime - lastTime, 1 / 240), 1 / 15)
+        var dt: TimeInterval
+        if lastTime == 0 {
+            dt = 1.0 / 60.0
+        } else {
+            let raw = currentTime - lastTime
+            dt = min(max(raw, 1.0 / 240.0), 1.0 / 15.0)
+        }
         lastTime = currentTime
 
         if size != lastLayoutSize {
@@ -233,7 +237,7 @@ final class FishingScene: SKScene {
         ring.run(SKAction.sequence([
             SKAction.group([
                 SKAction.scale(to: 4, duration: 0.9),
-                SKAction.fadeOut(duration: 0.9)
+                SKAction.fadeOut(withDuration: 0.9)
             ]),
             SKAction.removeFromParent()
         ]))
@@ -253,7 +257,7 @@ final class FishingScene: SKScene {
             drop.run(SKAction.sequence([
                 SKAction.moveBy(x: dx, y: dy, duration: 0.35),
                 SKAction.moveBy(x: dx * 0.3, y: -dy - 60, duration: 0.3),
-                SKAction.fadeOut(duration: 0.15),
+                SKAction.fadeOut(withDuration: 0.15),
                 SKAction.removeFromParent()
             ]))
             fxLayer.addChild(drop)
@@ -270,7 +274,7 @@ final class FishingScene: SKScene {
                 SKAction.rotate(byAngle: 0.6, duration: 0.45)
             ]),
             SKAction.moveBy(x: dx, y: -dy, duration: 0.4),
-            SKAction.fadeOut(duration: 0.2),
+            SKAction.fadeOut(withDuration: 0.2),
             SKAction.removeFromParent()
         ]))
         fxLayer.addChild(fish)
@@ -289,7 +293,7 @@ final class FishingScene: SKScene {
             drop.zPosition = 9
             drop.run(SKAction.sequence([
                 SKAction.moveBy(x: CGFloat.random(in: -60...60), y: 40, duration: 0.3),
-                SKAction.fadeOut(duration: 0.2),
+                SKAction.fadeOut(withDuration: 0.2),
                 SKAction.removeFromParent()
             ]))
             fxLayer.addChild(drop)
