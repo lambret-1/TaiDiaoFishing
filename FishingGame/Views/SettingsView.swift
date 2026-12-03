@@ -10,6 +10,9 @@ struct SettingsView: View {
     @AppStorage("hapticsOn") private var hapticsOn = true
     @AppStorage("liftButton") private var keepLiftButton = false
     @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.spritekit
+    @AppStorage(WaterQualityChoice.storageKey) private var waterQuality = WaterQualityChoice.auto
+    @AppStorage("taidiao.lighting") private var lightingPreset = "day"
+    @AppStorage("debugHUD") private var showDebugHUD = false
     @AppStorage("taidiao.tuning.floatEyes") private var floatEyes = 4
     @AppStorage("taidiao.tuning.fishEyes") private var fishEyes = 2
 
@@ -69,10 +72,22 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                    if rendererMode == .scene3d {
+                        Picker("水面画质", selection: $waterQuality) {
+                            ForEach(WaterQualityChoice.allCases) { q in
+                                Text(q.displayName).tag(q)
+                            }
+                        }
+                        Picker("光照预设", selection: $lightingPreset) {
+                            ForEach(LightingRig.Preset.allCases) { preset in
+                                Text(preset.displayName).tag(preset.rawValue)
+                            }
+                        }
+                    }
                 } header: {
                     Text("画面")
                 } footer: {
-                    Text("3D 为 CR-3D-001 阶段一灰盒验证；2D 为已验收表现层，可随时回退。")
+                    Text("3D 为 CR-3D-001 路径；2D 为已验收表现层，可随时回退。标准水面按机型自动分档。")
                 }
 
                 Section("反馈") {
@@ -87,7 +102,11 @@ struct SettingsView: View {
                 }
 
                 Section("关于") {
-                    LabeledContent("版本", value: AppVersion.display)
+                    LabeledContent("版本", value: AppVersion.display + (showDebugHUD ? " · Debug" : ""))
+                        .onLongPressGesture(minimumDuration: VisualSpec.DebugHUD.longPressSec) {
+                            showDebugHUD.toggle()
+                            RenderDiagnostics.shared.setRenderer(RendererMode.current)
+                        }
                     LabeledContent("漂相规则", value: "化绍新教学口径")
                     LabeledContent("工程结构", value: "Paul Hudson 实践")
                 }

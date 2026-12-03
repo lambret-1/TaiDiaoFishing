@@ -33,6 +33,7 @@ struct GameView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("liftButton") private var keepLiftButton = false
     @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.spritekit
+    @AppStorage("debugHUD") private var showDebugHUD = false
     @State private var showQuitConfirm = false
     @State private var showOnboarding = OnboardingGate.shouldShow
     @State private var showGuide = false
@@ -53,6 +54,18 @@ struct GameView: View {
                         FishingSceneView(viewModel: viewModel)
                     }
                     overlayLayer
+                    if showDebugHUD {
+                        VStack {
+                            Spacer()
+                            HStack {
+                                DebugHUDView()
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, DS.Spacing.md)
+                            .padding(.bottom, DS.Spacing.lg)
+                        }
+                        .allowsHitTesting(true)
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if keepLiftButton { liftBar }

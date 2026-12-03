@@ -325,6 +325,62 @@ enum VisualSpec {
     }
 }
 
+// MARK: - 3D 水面与光照（议题五 R2）
+
+extension VisualSpec {
+
+    enum Water3D {
+        /// 水面尺寸 4m × 4m
+        static let sizeM: CGFloat = 4
+        /// 网格分段：标准档 96×96，降级 64×64
+        static let segmentsHigh = 96
+        static let segmentsLow = 64
+        /// Gerstner：波长 0.8/1.6/3.2m，振幅 0.008/0.012/0.02m，方向差 ≥35°
+        static let waveLengths: [CGFloat] = [0.8, 1.6, 3.2]
+        static let waveAmps: [CGFloat] = [0.008, 0.012, 0.02]
+        static let waveDirSpreadDeg: CGFloat = 35
+        /// 可平铺法线 512×512，双速滚动 0.02 / 0.035 uv/s
+        static let normalSizePx = 512
+        static let normalScroll1: CGFloat = 0.02
+        static let normalScroll2: CGFloat = 0.035
+        /// 屏幕空间折射 UV 偏移上限（屏幕比例）
+        static let refractMaxUv: CGFloat = 0.02
+        /// 反射：强度随 Fresnel 0.25–0.45；降级用 512 平面反射 RT
+        static let reflectMin: CGFloat = 0.25
+        static let reflectMax: CGFloat = 0.45
+        static let reflectRtPx = 512
+        static let fresnelF0: CGFloat = 0.04
+        /// 焦散：additive ≤0.15，0.05 uv/s
+        static let causticStrength: CGFloat = 0.15
+        static let causticSpeed: CGFloat = 0.05
+    }
+
+    enum Lighting3D {
+        static let dayK: CGFloat = 5600
+        static let dayLux: CGFloat = 10000
+        static let duskK: CGFloat = 3200
+        static let duskLux: CGFloat = 3000
+        static let overcastK: CGFloat = 7500
+        static let overcastLux: CGFloat = 5000
+        /// 切换过渡 1.2s（不闪白不闪黑）
+        static let transitionSec: Double = 1.2
+        /// 后处理：ACES 近似 + Bloom
+        static let bloomThreshold: CGFloat = 0.8
+        static let bloomIntensity: CGFloat = 0.4
+        /// ACES 近似高光压缩系数
+        static let tonemapAccent: CGFloat = 0.15
+    }
+
+    enum DebugHUD {
+        /// FPS 1s 滑动均值
+        static let windowSec: Double = 1.0
+        /// p95 帧时间窗口
+        static let p95Frames = 120
+        /// 设置页长按版本号开启
+        static let longPressSec: Double = 1.0
+    }
+}
+
 // MARK: - 色彩工具
 
 enum VisualColor {
