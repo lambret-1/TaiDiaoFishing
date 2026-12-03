@@ -1,5 +1,6 @@
 import Foundation
 import QuartzCore
+import SwiftUI
 import UIKit
 
 /// R1 运行时可观测（议题五）：FPS（1s 滑动均值 + p95 帧时间）、最近一次输入延迟、当前 renderer。
