@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """文档一致性校验（CR-3D-001 交付物）。
 
-三件事（缺一即非零退出）：
+四件事（缺一即非零退出）：
 1. 数值与唯一参数源 docs/PARAMS.json 不一致即报错。文档写法：`600 [[ppu.base]]`
 2. 文档出现「待定 / 待补充 / TBD / 视情况 / 此处略」等断点词即报错。
 3. 交叉引用编号（[DOC-xxx §n] / [ADR-00n]）不存在即报错；
    并反向检查每个参数至少被一篇文档引用（防止参数表与正文两套口径）。
+4. 代码 ↔ 参数同源：扫 FishingGame/**/*.swift 中带 `// PARAM:<id>` 行尾标记的常量，
+   数值与 PARAMS.json 比对；漂移或标记了不存在的 id 即报错。只扫带标记的行。
 
 用法：
-    python3 tools/check_docs.py            # 校验 docs/
+    python3 tools/check_docs.py            # 校验 docs/ 与代码同源
     python3 tools/check_docs.py --list     # 只打印文档与参数索引
 """
 
@@ -47,6 +49,12 @@ FORBIDDEN = ["待定", "待补充", "TBD", "视情况", "此处略", "稍后补�
 
 VALUE_TAG = re.compile(r"(-?\d+(?:\.\d+)?)\s*\[\[([a-zA-Z0-9_.]+)\]\]")
 REF_TAG = re.compile(r"\[(DOC-[A-Z]+|ADR-\d{3})(?:\s*§[0-9.]+)?\]")
+
+SWIFT_ROOT = ROOT / "FishingGame"
+SWIFT_PARAM_ID = re.compile(r"//\s*PARAM:([a-zA-Z0-9_.]+)")
+SWIFT_CONST = re.compile(
+    r"static\s+let\s+\w+\s*(?::\s*[A-Za-z_][\w.]*\s*)?=\s*(-?\d+(?:\.\d+)?)"
+)
 
 
 def load_params():
@@ -110,17 +118,44 @@ def main() -> int:
             if not (DOCS / DOC_IDS[ref]).exists():
                 errors.append(f"[缺失文档] {rel} 引用 {ref}，但 docs/{DOC_IDS[ref]} 不存在")
 
+    # 第四件事：代码 ↔ 参数同源（只扫带 // PARAM: 标记的 Swift 常量行）
+    code_refs = 0
+    swift_files = sorted(SWIFT_ROOT.rglob("*.swift")) if SWIFT_ROOT.exists() else []
+    for path in swift_files:
+        rel = path.relative_to(ROOT).as_posix()
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            id_match = SWIFT_PARAM_ID.search(line)
+            if not id_match:
+                continue
+            param_id = id_match.group(1)
+            const_match = SWIFT_CONST.search(line)
+            if not const_match:
+                errors.append(f"[代码漂移] {rel}:{lineno} PARAM:{param_id} 行内未解析到数值常量")
+                continue
+            code_value = const_match.group(1)
+            code_refs += 1
+            if param_id not in params:
+                errors.append(
+                    f"[代码漂移] {rel}:{lineno} PARAM:{param_id} 在 PARAMS.json 不存在"
+                )
+                continue
+            if not close_enough(float(code_value), params[param_id]["value"]):
+                errors.append(
+                    f"[代码漂移] {rel}:{lineno} 写 {code_value}，"
+                    f"PARAMS 为 {params[param_id]['value']} {params[param_id]['unit']}"
+                )
+
     for key in params:
         if key not in used:
             errors.append(f"[未被引用] 参数 {key} 未出现在任何文档正文")
 
-    print(f"文档数 {len(doc_files)}，参数数 {len(params)}，已引用 {len(used)}")
+    print(f"文档数 {len(doc_files)}，参数数 {len(params)}，已引用 {len(used)}，代码同源标记 {code_refs}")
     if errors:
         print(f"\n共 {len(errors)} 处问题：")
         for err in errors:
             print(" -", err)
         return 1
-    print("PASS 文档数值与 PARAMS 一致；无断点词；交叉引用全部有效；参数无孤儿。")
+    print("PASS 文档数值与 PARAMS 一致；无断点词；交叉引用全部有效；参数无孤儿；代码同源标记无漂移。")
     return 0
 
 

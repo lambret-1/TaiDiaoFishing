@@ -169,6 +169,44 @@ enum VisualSpec {
         static let turnRadiusL: Double = 1.5
     }
 
+    // MARK: - 3D 鱼（R3：程序化网格 / 体波 / LOD / 出场演出）
+    //
+    // 与 docs/PARAMS.json 同源：行尾 `// PARAM:<id>` 由 tools/check_docs.py 逐条比对，
+    // 代码与参数表任一侧改动未同步，CI 快检直接失败（禁止两套口径）。
+
+    enum Fish3D {
+        // 网格：椭圆截面沿体轴放样（24/12 段体轴 × 12 边截面）
+        static let axialSegmentsLOD0 = 24            // PARAM:fish3d.mesh.axial.lod0
+        static let axialSegmentsLOD1 = 12            // PARAM:fish3d.mesh.axial.lod1
+        static let radialSegments = 12               // PARAM:fish3d.mesh.radial
+        /// 单鱼 LOD0 三角面上限（含鳍）
+        static let trisBudget = 3000                 // PARAM:fish3d.mesh.trisBudget
+
+        // LOD 切换距离（相机到鱼，米）：≤3m LOD0，≤6m LOD1，>6m LOD2 billboard
+        static let lodNearMeters: Double = 3.0       // PARAM:fish3d.mesh.lod.nearM
+        static let lodFarMeters: Double = 6.0        // PARAM:fish3d.mesh.lod.farM
+
+        // 形态：体高/体长，体宽/体高
+        static let crucianDepth: Double = 0.42       // PARAM:fish3d.morph.crucian.depth
+        static let carpDepth: Double = 0.34          // PARAM:fish3d.morph.carp.depth
+        static let grassDepth: Double = 0.25         // PARAM:fish3d.morph.grass.depth
+        static let blackDepth: Double = 0.28         // PARAM:fish3d.morph.black.depth
+        static let widthRatio: Double = 0.52         // PARAM:fish3d.morph.widthRatio
+
+        // 体波：顶点横向位移的峰峰值（×体长），头 0.03L → 尾 0.18L
+        static let wavePeakToPeakHeadL: Double = 0.03   // PARAM:fish3d.wave.ppHeadL
+        static let wavePeakToPeakTailL: Double = 0.18   // PARAM:fish3d.wave.ppTailL
+
+        // 出场演出：跃水三段 + 入护前完整鱼体展示
+        static let breachRiseSec: Double = 0.46         // PARAM:fish.breach.rise.sec
+        static let breachHangSec: Double = 0.10         // PARAM:fish.breach.hang.sec
+        static let breachFallSec: Double = 0.38         // PARAM:fish.breach.fall.sec
+        static let showcaseSeconds: Double = 1.2        // PARAM:fish.breach.showcase.sec
+        static let splashDropletCount = 14              // PARAM:fish.breach.splash.count
+        /// 水下鱼影（独立剪影层，不是鱼体本身）的最低 alpha
+        static let shadowMinAlpha: CGFloat = 0.62       // PARAM:fish.shadow.alpha
+    }
+
     // MARK: 岸线与场景（会五决议 4.2，T-P1-01）
 
     enum Shore {

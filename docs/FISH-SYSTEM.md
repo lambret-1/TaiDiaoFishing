@@ -1,6 +1,6 @@
 # 鱼系统（DOC-FISH）
 
-> 修订记录：第 3 版 / 依据议题四 U-02、U-03 真机截图反馈与审查意见 D-024 / 变更摘要：新增 §10「水下可见性与体波」——禁用整体透明度做水下感、深度雾 ≤0.25、明度对比 ≥3:1、体波参数与三态速度。
+> 修订记录：第 4 版 / 依据议题七 R3 鱼与动画 / 变更摘要：新增 §11「3D 程序化鱼（R3）」——放样网格三档 LOD、四鱼形态系数、柱面 UV 槽位、3D 体波口径与 2D 贴图口径换算、出场时间轴与 R3 验收表。
 >
 > 目的：定义四种目标鱼的模型规格、动画层与表现流程。
 > 上游：[DOC-SCALE](../SCALE-CAMERA.md)（真实体长）、[ADR-003](ADR/ADR-003-asset-pipeline.md)（资产契约）、[DOC-PERF](../PERFORMANCE-BUDGET.md)（预算）。
@@ -140,3 +140,85 @@
 | 行波可辨 | 逐帧看身体中段 | 中段有可见起伏，尾相位滞后于头 |
 | 转向平滑 | 录屏 | 无瞬移、无角度跳变，侧倾 ≤12° |
 | 速度分档 | 录屏量位移/时长 | 落在三态区间内 |
+
+## 11. 3D 程序化鱼（R3）
+
+> 本节为 R3 程序化网格实现的口径；USDZ 高模接入后按 [DOC-PIPE §9](../CONTENT-PIPELINE.md) 同槽位替换，本节数值不变。
+
+### 11.1 网格规格
+
+椭圆截面沿体轴放样，头朝 +X、背朝 +Y。
+
+| LOD | 体轴分段 | 截面边数 | 几何规模 | 说明 |
+|---|---|---|---|---|
+| LOD0 | 24 [[fish3d.mesh.axial.lod0]] 段 | 12 [[fish3d.mesh.radial]] 边 | 顶点 325、三角面 576（+鳍 ≤ 3000 [[fish3d.mesh.trisBudget]]） | 近景放样网格，鳍为附加面片 |
+| LOD1 | 12 [[fish3d.mesh.axial.lod1]] 段 | 12 [[fish3d.mesh.radial]] 边 | 约 288 三角面 | 中距简化放样 |
+| LOD2 | — | — | 双面 billboard（2 面） | **placeholder**：贴图 billboard，禁止宣称「3D 写实模型」 |
+
+### 11.2 形态系数表
+
+体高 = 体长 × depth；体宽 = 体高 × 0.52 [[fish3d.morph.widthRatio]]。四鱼 depth（体高/体长）由 `fish3d.morph.*` 参数驱动：
+
+| 鱼种 | depth（体高/体长） | 参数 |
+|---|---|---|
+| 鲫鱼 crucian | 0.42 [[fish3d.morph.crucian.depth]] | `fish3d.morph.crucian.depth` |
+| 鲤鱼 carp | 0.34 [[fish3d.morph.carp.depth]] | `fish3d.morph.carp.depth` |
+| 草鱼 grass | 0.25 [[fish3d.morph.grass.depth]] | `fish3d.morph.grass.depth` |
+| 青鱼 black | 0.28 [[fish3d.morph.black.depth]] | `fish3d.morph.black.depth` |
+
+### 11.3 LOD 阈值表
+
+按相机到鱼的距离切换：
+
+| 距离区间 | LOD |
+|---|---|
+| ≤ 3.0 [[fish3d.mesh.lod.nearM]] m | LOD0 |
+| ≤ 6.0 [[fish3d.mesh.lod.farM]] m | LOD1 |
+| > 6.0 m | LOD2（双面 billboard） |
+
+### 11.4 纹理槽位
+
+| 槽位 | 内容 | UV / 形态 |
+|---|---|---|
+| body | 写实 PNG 柱面贴图 | u 沿体轴：0=尾、1=头；v = 0.5 + 0.5·cosθ（θ 为截面环绕角） |
+| fin | 半透深色面片 | 背鳍/腹鳍/尾鳍共用半透材质，鳍条可分 |
+| eye | 贴图内眼位 | 虹膜/瞳孔/湿润高光画在 body 贴图眼位 |
+
+后续接入 USDZ 高模时，body/fin/eye 三个槽位按同一名称替换（mesh 名映射见 [DOC-PIPE §9](../CONTENT-PIPELINE.md)），不改场景装配代码。
+
+### 11.5 体波 3D 口径
+
+| 项 | 值 | 说明 |
+|---|---|---|
+| 波长 | 0.8L [[fish.wave.lengthL]] | L = 体长，沿体轴从头向尾传播 |
+| 头端横向位移峰峰值 | 0.03L [[fish3d.wave.ppHeadL]] | 顶点横向位移，峰峰值 |
+| 尾端横向位移峰峰值 | 0.18L [[fish3d.wave.ppTailL]] | 顶点横向位移，峰峰值 |
+| 相位 | 尾滞后于头 | 位移 = 摆幅(u)·sin(phase − k·u)，k = 2π/0.8 |
+
+与 2D 贴图口径的换算：2D 摆幅以 ×图高计（[[fish.wave.ampHead]] / [[fish.wave.ampTail]]），尾端 0.18×0.45 ≈ 0.081L 幅值 → 0.162L 峰峰；3D 取 0.18L 峰峰是补偿透视缩短。两者不是两套口径，而是同一波形的两种量纲。
+
+### 11.6 出场时间轴
+
+| 阶段 | 时长 / 数量 | 参数 |
+|---|---|---|
+| 跃水上升 | 0.46 [[fish.breach.rise.sec]] s | `fish.breach.rise.sec` |
+| 滞空 | 0.10 [[fish.breach.hang.sec]] s | `fish.breach.hang.sec` |
+| 落水 | 0.38 [[fish.breach.fall.sec]] s | `fish.breach.fall.sec` |
+| 水下鱼影 | 0.94–1.40s（随挣扎摆动） | 沿用 §6 鱼影层 |
+| 入护前完整鱼体展示 | 1.2 [[fish.breach.showcase.sec]] s | `fish.breach.showcase.sec` |
+| 落水水花 | 14 [[fish.breach.splash.count]] 颗 | `fish.breach.splash.count` |
+| 鱼影最低 alpha | 0.62 [[fish.shadow.alpha]] | 鱼影独立剪影层，不是鱼体本身 |
+
+重申可见性铁律：鱼体 alpha 恒 1.0，禁止用整体透明度做水下感；深度雾混色 ≤ 0.25 [[fish.fog.maxBlend]]，只调色相不改 alpha。
+
+### 11.7 验收（R3）
+
+| 条目 | 方法（单测名） | 判过 |
+|---|---|---|
+| 四鱼体长换算误差 ≤10% | `Fish3DTests.testLOD0MeasuredLengthWithinTolerance` | CI 单测通过 |
+| LOD 三档按距离切换 | `Fish3DTests.testLODPolicyThresholds` | CI 单测通过 |
+| 体波峰峰值在区间内 | `Fish3DTests.testWaveParametersInRange` | CI 单测通过 |
+| 网格规格与法线朝外 | `Fish3DTests.testLOD0MeshSpec` / `Fish3DTests.testDepthRatiosMatchSpec` | CI 单测通过 |
+| 未中鱼鱼节点数 0 | `FishPresenceTests.testNotHookedFishNodeCountAlwaysZero` | CI 单测通过 |
+| 中鱼 0.3s 内可见 | `FishPresenceTests.testHookedVisibleWithinRevealWindow` | CI 单测通过 |
+| 出场时间轴（0.94s / 1.2s） | `FishPresenceTests.testDirectorTimelineBreachUnderwaterShowcaseFinished` | CI 单测通过 |

@@ -119,7 +119,15 @@ struct FishingScene3DView: UIViewRepresentable {
         private weak var view: SCNView?
 
         private let floatNode = SCNNode()
-        private let fishNode = SCNNode()
+        private var fishRig: Fish3DRig?
+        private let splashNode = FishSplashNode()
+        private var director = FishAppearanceDirector()
+        private var lastPhase: FishPresentationPhase = .hidden
+        private var lastFrameTime: CFTimeInterval = 0
+        private var configuredSpecies: VisualSpec.FishSpecies?
+        private var configuredLength: Double = 0
+        /// 相机机位（与 buildScene 中 cameraNode.position 一致），供 rig 算 LOD 距离。
+        private let cameraAnchor = SCNVector3(0, 1.2, 1.6)
         private var waterMaterial: SCNMaterial?
         private var causticMaterial: SCNMaterial?
         private var sunLight: SCNLight?
@@ -127,7 +135,6 @@ struct FishingScene3DView: UIViewRepresentable {
         private var camera: SCNCamera?
         private var startTime = CACurrentMediaTime()
         private var lastPreset: LightingRig.Preset?
-        private var fishTextureName: String?
 
         init(viewModel: GameViewModel) {
             self.viewModel = viewModel
@@ -184,8 +191,9 @@ struct FishingScene3DView: UIViewRepresentable {
             scene.rootNode.addChildNode(ambientNode)
             ambientLight = ambient
 
-            // 水面
+            // 水面：渲染顺序 0（鱼影 10 < 鱼体 20），保证鱼体能透过水面被看到。
             let water = WaterFactory.makeWater(quality: quality)
+            water.renderingOrder = 0
             scene.rootNode.addChildNode(water)
             waterMaterial = water.geometry?.firstMaterial
             causticMaterial = water.childNode(withName: "caustic", recursively: false)?.geometry?.firstMaterial
@@ -211,20 +219,16 @@ struct FishingScene3DView: UIViewRepresentable {
             tipNode.position = SCNVector3(0, 0.245, 0)
             floatNode.addChildNode(tipNode)
 
-            // 鱼：写实贴图 billboard（无 DCC 资产时的替换槽位）
-            let fishPlane = SCNPlane(width: 0.30, height: 0.14)
-            let fishMaterial = SCNMaterial()
-            fishMaterial.diffuse.contents = UIImage(named: "fish_crucian_adult")
-            fishMaterial.lightingModel = .constant
-            fishMaterial.transparency = 1.0
-            fishMaterial.isDoubleSided = true
-            fishPlane.materials = [fishMaterial]
-            fishNode.geometry = fishPlane
-            let billboard = SCNBillboardConstraint()
-            billboard.freeAxes = .Y
-            fishNode.constraints = [billboard]
-            fishNode.isHidden = true
-            scene.rootNode.addChildNode(fishNode)
+            // 鱼：R3 程序化网格 rig。未中鱼时 reset + 隐藏，场景内鱼节点数为 0；
+            // 鱼体渲染顺序 20，永远在鱼影剪影层(10)与水面(0)之上。
+            let rig = Fish3DRig()
+            rig.root.renderingOrder = 20
+            scene.rootNode.addChildNode(rig.root)
+            fishRig = rig
+
+            // 水花颗粒层：独立于鱼体，落水瞬间可见，0.6s 内消散。
+            splashNode.root.renderingOrder = 12
+            scene.rootNode.addChildNode(splashNode.root)
 
             startTime = CACurrentMediaTime()
             return scene
@@ -258,6 +262,13 @@ struct FishingScene3DView: UIViewRepresentable {
             RenderDiagnostics.shared.frame(now: now)
             let t = now - startTime
 
+            // dt 取墙钟差值并夹紧 0…0.1：挂起恢复 / 掉帧不把演出推进带进大步长。
+            var dt: Double = 0
+            if lastFrameTime > 0 {
+                dt = min(max(now - lastFrameTime, 0), 0.1)
+            }
+            lastFrameTime = now
+
             // 水面：时间 uniform + 法线双速滚动 + 焦散流动
             if let material = waterMaterial {
                 material.setValue(NSNumber(value: t), forKey: "uTime")
@@ -285,35 +296,115 @@ struct FishingScene3DView: UIViewRepresentable {
             floatNode.eulerAngles = SCNVector3(Float(viewModel.displayTilt), 0, 0)
             SCNTransaction.commit()
 
-            // 鱼：遛鱼期可见（alpha 恒 1.0），贴图按鱼种切换
-            updateFish(t: t)
+            // 鱼：按出场导演阶段写姿态；未中鱼时节点数为 0
+            updateFish(dt: dt, time: t)
         }
 
-        private func updateFish(t: Double) {
-            guard viewModel.isShowingCatchFish else {
-                fishNode.isHidden = true
+        // MARK: - 鱼出场演出
+
+        /// 水下鱼影站位：下潜至 y≈-0.35、后退到 z≈-4.0，让距离落到 LOD1/LOD2 区间。
+        private static let underwaterY: Float = -0.35
+        private static let underwaterZ: Float = -4.0
+        /// 展示段站位：浮出水面 y≈+0.10、靠前 z≈0.5，距离相机 <3m 自然落在 LOD0。
+        private static let showcaseY: Float = 0.10
+        private static let showcaseZ: Float = 0.5
+        /// 展示段慢速偏航：约 0.15 圈/s，完整鱼体示人而不快速转走。
+        private static let showcaseYawRevPerSec: Double = 0.15
+
+        private func updateFish(dt: Double, time: Double) {
+            guard let rig = fishRig else { return }
+            director.update(dt: dt, isShowingCatchFish: viewModel.isShowingCatchFish)
+            let phase = director.phase
+
+            // 出场闸门：未中鱼 / 演出结束 → 鱼节点数必须为 0，rig 归位并隐藏。
+            guard phase != .hidden, phase != .finished else {
+                rig.reset()
+                rig.root.isHidden = true
+                splashNode.reset()
+                // reset 释放了网格，必须让下一口重新 configure，否则同种同体长会被去重跳过。
+                configuredSpecies = nil
+                configuredLength = 0
+                RenderDiagnostics.shared.setSceneStats(fishNodes: 0, drawCalls: 0)
+                lastPhase = phase
                 return
             }
-            fishNode.isHidden = false
-            guard let plane = fishNode.geometry as? SCNPlane,
-                  let material = plane.firstMaterial else { return }
-            let name = "fish_\(viewModel.catchSpecies.assetKey)_adult"
-            if fishTextureName != name, let image = UIImage(named: name) {
-                fishTextureName = name
-                material.diffuse.contents = image
-                material.transparency = 1.0
+
+            // 鱼种 / 体长变化时重建网格；同种同体长不重建（去重在 rig 内部）。
+            let species = viewModel.catchSpecies
+            let length = viewModel.catchLengthMeters
+            if configuredSpecies != species || abs(configuredLength - length) > 1e-6 {
+                configuredSpecies = species
+                configuredLength = length
+                rig.configure(species: species, lengthMeters: length)
             }
-            let meters = CGFloat(viewModel.catchLengthMeters)
+
+            // 水花：跃出 / 落水边界各触发一次。
+            if director.splashShouldFire(previous: lastPhase, current: phase) {
+                splashNode.fire(at: SCNVector3(0, 0, 0), big: viewModel.fishIsBig)
+            }
+
+            rig.root.isHidden = false
+            // 水下感只用深度雾混色（≤0.25）；鱼体 alpha 恒 1.0，剪影由独立阴影层承担。
+            rig.setFogBlend(director.fogBlend)
+            rig.setShadow(alpha: director.shadowAlpha)
+
+            // 先落姿态再算 LOD：否则本帧距离用的是上一帧位置，跃水/下潜瞬间会差一档。
             SCNTransaction.begin()
             SCNTransaction.animationDuration = 0
-            plane.width = meters
-            plane.height = meters * 0.45
-            fishNode.position = SCNVector3(
-                Float(sin(t * 1.6) * 0.04),
-                Float(-0.18 + sin(t * 2.3) * 0.02),
-                Float(sin(t * 2.0) * 0.03)
-            )
+            applyPhasePose(phase: phase, time: time, lengthMeters: length)
             SCNTransaction.commit()
+
+            rig.update(dt: dt, time: time, cameraPosition: cameraAnchor)
+
+            splashNode.update(dt: dt)
+
+            RenderDiagnostics.shared.setSceneStats(fishNodes: rig.visibleFishNodeCount,
+                                                   drawCalls: rig.estimatedDrawCalls)
+            RenderDiagnostics.shared.setSceneLOD(label: rig.currentLOD.label,
+                                                  placeholderBillboard: rig.usesPlaceholderBillboard)
+            lastPhase = phase
+        }
+
+        /// 按阶段写鱼体位置与姿态；位置 / 姿态全部走 animationDuration=0 的事务，与既有浮漂写法一致。
+        private func applyPhasePose(phase: FishPresentationPhase, time: Double, lengthMeters: Double) {
+            switch phase {
+            case .breach(let elapsed):
+                let apex = Float(director.breachHeight(lengthMeters: lengthMeters))
+                let y: Float
+                if elapsed < VisualSpec.Fish3D.breachRiseSec {
+                    let k = Self.clamp01(elapsed / VisualSpec.Fish3D.breachRiseSec)
+                    y = apex * Self.easeOutQuad(k)
+                } else if elapsed < VisualSpec.Fish3D.breachRiseSec + VisualSpec.Fish3D.breachHangSec {
+                    y = apex
+                } else {
+                    let fall = elapsed - VisualSpec.Fish3D.breachRiseSec - VisualSpec.Fish3D.breachHangSec
+                    let k = Self.clamp01(fall / VisualSpec.Fish3D.breachFallSec)
+                    y = apex * (1 - Self.easeInQuad(k))
+                }
+                fishRig?.root.position = SCNVector3(0, y, 0)
+                fishRig?.root.eulerAngles = SCNVector3(0, 0, 0)
+            case .underwater:
+                fishRig?.root.position = SCNVector3(0, Self.underwaterY, Self.underwaterZ)
+            case .showcase:
+                fishRig?.root.position = SCNVector3(0, Self.showcaseY, Self.showcaseZ)
+                let yaw = Float(Self.showcaseYawRevPerSec * 2 * Double.pi * time)
+                fishRig?.root.eulerAngles = SCNVector3(0, yaw, 0)
+            case .hidden, .finished:
+                break
+            }
+        }
+
+        private static func clamp01(_ value: Double) -> Float {
+            guard value.isFinite else { return 0 }
+            return Float(min(max(value, 0), 1))
+        }
+
+        private static func easeOutQuad(_ k: Float) -> Float {
+            1 - (1 - k) * (1 - k)
+        }
+
+        private static func easeInQuad(_ k: Float) -> Float {
+            k * k
         }
 
         /// 三套光照，切换 1.2s 过渡；预设取自设置（默认日光）

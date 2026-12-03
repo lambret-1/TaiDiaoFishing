@@ -1,6 +1,6 @@
 # 内容管线（DOC-PIPE）
 
-> 修订记录：第 2 版 / 依据审查意见 D-030（初版只有「Blender 导出」一句，无命令与校验）/ 变更摘要：补 §3 导出命令、§4 校验规则、§6 目录结构。
+> 修订记录：第 3 版 / 依据议题七 R3 鱼与动画 / 变更摘要：补 §9「USDZ 替换规范（R3 后）」——命名、mesh 槽位映射、体长与面数校验、manifest 回写规则。
 >
 > 目的：让任何一个人（含 AI）都能把一份 DCC 文件变成仓库里可用的资产，且可被脚本校验。
 > 上游：[ADR-003](ADR/ADR-003-asset-pipeline.md)（决策）、[DOC-FISH](../FISH-SYSTEM.md)（鱼规格）、[DOC-PERF](../PERFORMANCE-BUDGET.md)（面数）。
@@ -91,3 +91,16 @@ python3 tools/prep_textures.py assets_src/textures --out assets/textures --size 
 | 脚本校验 | `python3 tools/check_assets.py` | 0 error |
 | 替换即生效 | 换 lod0 文件重启 | 模型更新，无代码改动 |
 | 包体 | `App-unsigned.ipa` 体积对比 | 增量 ≤ 15MB |
+
+## 9. USDZ 替换规范（R3 后）
+
+程序化放样网格过渡完成后，DCC 高模按本节规则替换，场景装配代码零改动。
+
+| 项 | 规则 |
+|---|---|
+| 命名 | `fish_<species>_lod<0\|1\|2>.usdz`，species ∈ crucian / carp / grass / black |
+| 槽位 → mesh 名 | 槽位 `body` ↔ mesh `body`；槽位 `fin` ↔ mesh `fin_l` / `fin_r` / `fin_dorsal` / `fin_caudal`；槽位 `eye` ↔ body 贴图眼位 |
+| 体长校验 | 导入时校验包围盒体长与原体长误差 ≤ 10%；成体基准取 [[scale.fish.crucian.adult]]（鲫）、[[scale.fish.carp.adult]]（鲤）、[[scale.fish.grass.adult]]（草）、[[scale.fish.black.adult]]（青） |
+| 面数校验 | tris ≤ [DOC-FISH §3](../FISH-SYSTEM.md) 表预算；LOD0 程序化过渡预算 ≤ 3000 [[fish3d.mesh.trisBudget]] |
+| manifest 回写 | 替换后在 `assets/manifest.json` 把对应条目 `placeholder` 置 `false` 并填 `file`；未替换条目保持 `placeholder: true` 且 `file: null` |
+| billboard 保留范围 | 仅 LOD2 允许继续使用贴图 billboard；LOD0 / LOD1 替换为 USDZ 后不得回退 billboard |

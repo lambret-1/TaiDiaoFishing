@@ -1,6 +1,6 @@
 # 性能预算（DOC-PERF）
 
-> 修订记录：第 3 版 / 依据议题五 R1/R2（3D 水面与后处理预算收口）/ 变更摘要：补 §2.3 3D 水面分档帧率目标（tier2 ≥58fps，真机未实测）与 §4.1 R2 水面降级开关链（网格/反射/焦散/后处理逐级降级）。
+> 修订记录：第 4 版 / 依据议题七 R3 鱼与动画 / 变更摘要：补 §2.4 鱼网格预算（三档 LOD 面数、同屏成鱼上限、鱼体 draw call 上限）。
 >
 > 目的：把「稳定 60 帧」拆成可分配、可测量、可降级的数字。
 > 上游：[ADR-001](ADR/ADR-001-3d-engine.md)、[DOC-WATER](../WATER-SYSTEM.md)、[DOC-FISH](../FISH-SYSTEM.md)。
@@ -45,6 +45,16 @@
 | tier3 | A16+（iPhone 14 及以上） | high（探针反射 + 全后处理） | 96 [[water.mesh.segments.hi]] 段 | ≥60fps | 未实测（本轮无真机） |
 
 判定方法：Xcode GPU Frame Capture + `CADisplayLink` 采样 60s，按 P95 帧时间折算帧率；tier2 判过线为 58 [[perf.tier2.targetFps]] fps，波动 ≤ 5% [[test.fpsShare]]。本轮无真机，表内帧率均为设计目标，不得记为已通过；模拟器帧时间与 CI 构建产物不计入真机验收。
+
+### 2.4 鱼网格预算（R3）
+
+| 项 | 预算 | 说明 |
+|---|---|---|
+| LOD0 三角面 | ≤ 3000 [[fish3d.mesh.trisBudget]] 三角面/条 | 含 body + 鳍面片，单鱼上限 |
+| LOD1 三角面 | 12 段约 288 面 | 体轴 12 [[fish3d.mesh.axial.lod1]] 段 × 截面 12 [[fish3d.mesh.radial]] 边 |
+| LOD2 三角面 | 双面 2 面 | 贴图 billboard |
+| 同屏成鱼 | ≤ 1 条 | 背景鱼不计入成鱼展示位 |
+| 鱼体 draw call 上限 | 4 | body + fin + shadow + billboard 互斥，不同时提交 |
 
 ## 3. 帧时间分配
 
