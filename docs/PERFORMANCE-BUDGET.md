@@ -1,6 +1,6 @@
 # 性能预算（DOC-PERF）
 
-> 修订记录：第 4 版 / 依据议题七 R3 鱼与动画 / 变更摘要：补 §2.4 鱼网格预算（三档 LOD 面数、同屏成鱼上限、鱼体 draw call 上限）。
+> 修订记录：第 5 版 / 依据议题六 R4 美术与打磨 / 变更摘要：补 §2.5 场景美术与画质档预算（岸线/植被/远景三角面、装饰 draw call 增量、三档画质对应水面与后处理开关）；新增三档机型帧率实测表，本轮无真机，各格均为「未执行」，不填设计数字当作实测。
 >
 > 目的：把「稳定 60 帧」拆成可分配、可测量、可降级的数字。
 > 上游：[ADR-001](ADR/ADR-001-3d-engine.md)、[DOC-WATER](../WATER-SYSTEM.md)、[DOC-FISH](../FISH-SYSTEM.md)。
@@ -55,6 +55,35 @@
 | LOD2 三角面 | 双面 2 面 | 贴图 billboard |
 | 同屏成鱼 | ≤ 1 条 | 背景鱼不计入成鱼展示位 |
 | 鱼体 draw call 上限 | 4 | body + fin + shadow + billboard 互斥，不同时提交 |
+
+### 2.5 场景美术与画质档预算（R4）
+
+**场景三角面预算（合批后，单帧可见几何）**：
+
+| 场景部件 | 三角面上限 | 说明 |
+|---|---|---|
+| 岸线（泥岸 + 浸润带 + 边缘起伏） | ≤ 8000 [[scenery.shore.trisBudget]] 三角面 | 岸线几何，不含植被 |
+| 植被（芦苇束 + 水草叶片） | ≤ 12000 [[scenery.vegetation.trisBudget]] 三角面 | 叶片合批，按束提交 |
+| 远景剪影（岸线后景 / 树影层） | ≤ 2000 [[scenery.backdrop.trisBudget]] 三角面 | 单面剪影，不参与近景碰撞 |
+| 场景装饰 draw call 增量 | ≤ 20 [[scenery.drawcallIncrement]] draw call | 在 §2 整机 draw call 预算之外允许的增量上限 |
+
+**三档画质对应能力**（画质档承接原「水面画质」的三档水面能力，见 [DOC-UI §5](../UI-UX-SPEC.md)）：
+
+| 画质档 | 水面档位 | 后处理开关 | 反射 | 焦散 |
+|---|---|---|---|---|
+| 低 | basic（64 [[water.mesh.segments.lo]] 段，无折射 / 反射 / 焦散） | Tonemap / Bloom / DOF 全关 | 关 | 关 |
+| 中 | standard（96 [[water.mesh.segments.hi]] 段，折射 + 双速法线 + 反射探针 + 焦散） | Tonemap + Bloom；DOF 关 | 反射探针（不可用时按 [DOC-WATER §10.5](../WATER-SYSTEM.md) 降级到 512 [[water.reflect.rtPx]] px 平面 RT） | 开，强度 0.15 [[water.caustic.strength]] additive |
+| 高 | standard（96 [[water.mesh.segments.hi]] 段，能力同中档） | Tonemap + Bloom + 轻 DOF | 反射探针 | 开 |
+
+**三档机型帧率实测表**（本轮无真机，下列各格均未执行实测；模拟器帧时间与 CI 构建产物不计入真机验收，禁止把设计目标填进本表）：
+
+| 机型 | 静水 | 中鱼 | 遛鱼峰值 | 均值 | p95 |
+|---|---|---|---|---|---|
+| iPhone XR（A12，tier1） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） |
+| iPhone 13（A15，tier2） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） |
+| iPhone 16（A16+，tier3） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） | 未执行（本轮无真机） |
+
+测量方法沿用 §5：Xcode GPU Frame Capture + `CADisplayLink` 采样 60s，按 P95 帧时间折算帧率；判过线见 §2.3。
 
 ## 3. 帧时间分配
 

@@ -44,6 +44,8 @@ final class RenderDiagnostics: ObservableObject {
     @Published private(set) var lodLabel: String = "lod0"
     /// 是否为 LOD2 双面 billboard 占位（USDZ 替换槽位）。
     @Published private(set) var placeholderBillboard: Bool = false
+    /// 累计渲染帧数（只读）：供 3D 健康守卫首帧看门狗判活使用。
+    @Published private(set) var renderedFrameCount: Int = 0
 
     private var frameTimes: [Double] = []            // 最近 120 帧（ms）
     private let p95Window = 120
@@ -57,6 +59,8 @@ final class RenderDiagnostics: ObservableObject {
     // MARK: - 采样
 
     func frame(now: CFTimeInterval) {
+        // 累计渲染帧计数：健康守卫据此判断 3D 场景是否在 2.0s 内真正起帧。
+        renderedFrameCount += 1
         if lastFrame > 0 {
             let ms = (now - lastFrame) * 1000
             frameTimes.append(ms)

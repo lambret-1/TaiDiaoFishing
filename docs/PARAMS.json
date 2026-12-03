@@ -1,7 +1,7 @@
 {
   "schema": "taidiao-params",
-  "version": "1.3.0",
-  "updatedBy": "议题七 R3 鱼与动画",
+  "version": "1.4.0",
+  "updatedBy": "议题六 R4 美术与打磨",
   "note": "全项目唯一参数源。文档正文引用格式：`数值 [[参数id]]`；tools/check_docs.py 会逐条比对数值与本文档值，不一致即失败。代码侧同源文件：FishingGame/Resources/proportion.json（几何）、FishingGame/Game/VisualSpec.swift（表现常量）、FishingGame/Models/TuningSetup.swift（调钓系数）。",
   "params": {
     "ppu.base": {
@@ -1623,6 +1623,226 @@
       ],
       "default": 0.62,
       "source": "R3 议题七"
+    },
+    "scenery.shore.lengthM": {
+      "value": 4.0,
+      "unit": "m",
+      "range": [
+        3.0,
+        6.0
+      ],
+      "default": 4.0,
+      "source": "R4 议题六"
+    },
+    "scenery.shore.widthM": {
+      "value": 0.75,
+      "unit": "m",
+      "range": [
+        0.6,
+        0.9
+      ],
+      "default": 0.75,
+      "source": "R4 议题六"
+    },
+    "scenery.shore.edgeM": {
+      "value": 0.04,
+      "unit": "m",
+      "range": [
+        0.03,
+        0.05
+      ],
+      "default": 0.04,
+      "source": "R4 议题六"
+    },
+    "scenery.shore.trisBudget": {
+      "value": 8000,
+      "unit": "三角面",
+      "range": [
+        4000,
+        12000
+      ],
+      "default": 8000,
+      "source": "R4 议题六"
+    },
+    "scenery.vegetation.trisBudget": {
+      "value": 12000,
+      "unit": "三角面",
+      "range": [
+        6000,
+        18000
+      ],
+      "default": 12000,
+      "source": "R4 议题六"
+    },
+    "scenery.backdrop.trisBudget": {
+      "value": 2000,
+      "unit": "三角面",
+      "range": [
+        800,
+        3000
+      ],
+      "default": 2000,
+      "source": "R4 议题六"
+    },
+    "scenery.drawcallIncrement": {
+      "value": 20,
+      "unit": "draw call",
+      "range": [
+        8,
+        20
+      ],
+      "default": 20,
+      "source": "R4 议题六"
+    },
+    "scenery.reed.blades": {
+      "value": 7,
+      "unit": "片/束",
+      "range": [
+        5,
+        9
+      ],
+      "default": 7,
+      "source": "R4 议题六"
+    },
+    "scenery.reed.bundles": {
+      "value": 8,
+      "unit": "束",
+      "range": [
+        4,
+        12
+      ],
+      "default": 8,
+      "source": "R4 议题六"
+    },
+    "scenery.veg.heightMin": {
+      "value": 0.4,
+      "unit": "m",
+      "range": [
+        0.3,
+        0.6
+      ],
+      "default": 0.4,
+      "source": "R4 议题六"
+    },
+    "scenery.veg.heightMax": {
+      "value": 1.2,
+      "unit": "m",
+      "range": [
+        0.9,
+        1.5
+      ],
+      "default": 1.2,
+      "source": "R4 议题六"
+    },
+    "scenery.wind.amplitudeDeg": {
+      "value": 3.0,
+      "unit": "°",
+      "range": [
+        1.0,
+        3.0
+      ],
+      "default": 3.0,
+      "source": "R4 议题六"
+    },
+    "scenery.wind.hzMin": {
+      "value": 0.6,
+      "unit": "Hz",
+      "range": [
+        0.4,
+        0.8
+      ],
+      "default": 0.6,
+      "source": "R4 议题六"
+    },
+    "scenery.wind.hzMax": {
+      "value": 1.0,
+      "unit": "Hz",
+      "range": [
+        0.8,
+        1.2
+      ],
+      "default": 1.0,
+      "source": "R4 议题六"
+    },
+    "scenery.wetband.heightM": {
+      "value": 0.15,
+      "unit": "m",
+      "range": [
+        0.10,
+        0.20
+      ],
+      "default": 0.15,
+      "source": "R4 议题六"
+    },
+    "scenery.backdrop.parallax": {
+      "value": 0.2,
+      "unit": "比例",
+      "range": [
+        0.1,
+        0.3
+      ],
+      "default": 0.2,
+      "source": "R4 议题六"
+    },
+    "atmosphere.rain.count": {
+      "value": 600,
+      "unit": "条",
+      "range": [
+        200,
+        600
+      ],
+      "default": 600,
+      "source": "R4 议题六"
+    },
+    "atmosphere.rain.alpha": {
+      "value": 0.25,
+      "unit": "α",
+      "range": [
+        0.10,
+        0.25
+      ],
+      "default": 0.25,
+      "source": "R4 议题六"
+    },
+    "render.dof.nearM": {
+      "value": 8.0,
+      "unit": "m",
+      "range": [
+        6.0,
+        12.0
+      ],
+      "default": 8.0,
+      "source": "R4 议题六"
+    },
+    "render.dof.farM": {
+      "value": 20.0,
+      "unit": "m",
+      "range": [
+        14.0,
+        24.0
+      ],
+      "default": 20.0,
+      "source": "R4 议题六"
+    },
+    "render.dof.blurPt": {
+      "value": 3.0,
+      "unit": "pt",
+      "range": [
+        1.0,
+        3.0
+      ],
+      "default": 3.0,
+      "source": "R4 议题六"
+    },
+    "audio.bgm.crossfadeSec": {
+      "value": 0.8,
+      "unit": "s",
+      "range": [
+        0.8,
+        1.5
+      ],
+      "default": 0.8,
+      "source": "R4 议题六"
     }
   }
 }

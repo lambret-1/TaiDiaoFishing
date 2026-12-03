@@ -1,6 +1,6 @@
 # 渲染规范（DOC-RENDER）
 
-> 修订记录：第 3 版 / 依据议题五 R1/R2（3D 光照与后处理收口）/ 变更摘要：§3.1 三套光照补绝对色温（K）与太阳照度（lx）参数及预设切换时长；§3.3 后处理补 ACES 近似高光压缩系数、Bloom 阈值与强度口径，补后处理失败直通降级（不黑屏）。
+> 修订记录：第 4 版 / 依据议题六 R4 美术与打磨 / 变更摘要：§3.4 后处理定稿（R4）——Tonemap / Bloom / 轻 DOF 三项可单独关，关 DOF 复位景深参数；§3.5 场景美术锚点（R4）——岸线几何、芦苇/植被、风摆、浸润带与远景视差参数入库。
 >
 > 目的：定义 3D 画面的材质、色彩、光照与后处理口径，使不同人做出来的画面一致。
 > 适用范围：所有 3D 资产材质、场景光照、后处理；不含水面算法（见 [DOC-WATER](../WATER-SYSTEM.md)）。
@@ -66,6 +66,33 @@
 | 暗角 | 0.06 | 0–0.10 | —— |
 
 **后处理降级**：HDR/Bloom 后处理链初始化失败（`SCNTechnique` 不可用或编译失败）时，直通无后处理路径——Tonemap 与 Bloom 全部跳过，输出线性转 sRGB 的直出画面；禁止黑屏、禁止纯色兜底、禁止丢帧。降级必须写日志并本地计数，与 [DOC-WATER §10.6](../WATER-SYSTEM.md) 降级开关表合并执行。
+
+### 3.4 后处理定稿（R4）
+
+| 项 | 定稿口径 | 参数 |
+|---|---|---|
+| Tonemap | ACES 近似（Narkowicz 曲线），单调不偏色；曝光 1.0 [[render.tonemap.exposure]] EV | 高光压缩系数沿用 0.15 [[render.tonemap.accent]] |
+| Bloom | 阈值 0.8 [[render.bloom.threshold]]，强度 0.4 [[render.bloom.intensity]]；只作用于水线、太阳反射、漂尾等高光 | 过 0.60 视为过曝（沿用 §3.3） |
+| 轻 DOF | 仅作用于远景（天空与远岸），不压近景鱼体与浮漂；景深下限 8.0 [[render.dof.nearM]] m、上限 20.0 [[render.dof.farM]] m，模糊半径 ≤ 3.0 [[render.dof.blurPt]] pt | 焦距点仍为浮漂平面（沿用 §3.3） |
+
+- 三项（Tonemap / Bloom / DOF）可在设置中单独开关，互不连带。
+- **关闭 DOF 必须复位景深参数**：near / far 焦距与模糊半径回到默认值，禁止沿用上次开启时的残留参数继续参与采样。
+- DOF 关闭后近远景清晰度一致；不允许用 DOF 虚化替代模型面数不足（沿用 §4 第 4 条）。
+
+### 3.5 场景美术锚点（R4）
+
+| 部件 | 锚点 | 参数 |
+|---|---|---|
+| 岸线长度 | 4.0 [[scenery.shore.lengthM]] m | 覆盖钓手视角内可见水岸 |
+| 岸线宽度 | 0.75 [[scenery.shore.widthM]] m | 泥岸带横向宽度 |
+| 岸线边缘起伏 | 0.04 [[scenery.shore.edgeM]] m | 边缘不规则起伏幅度，禁止直线硬边 |
+| 芦苇 | 每束 7 [[scenery.reed.blades]] 片，共 8 [[scenery.reed.bundles]] 束 | 两侧错落排布，不压漂周清场带 |
+| 植被高度 | 0.4 [[scenery.veg.heightMin]] – 1.2 [[scenery.veg.heightMax]] m | 草叶/芦苇叶高度区间 |
+| 风摆 | 摆幅 3.0 [[scenery.wind.amplitudeDeg]] °，摆动频率 0.6 [[scenery.wind.hzMin]] – 1.0 [[scenery.wind.hzMax]] Hz | 只摆不变亮，禁止叶片闪烁 |
+| 水陆浸润带 | 高 0.15 [[scenery.wetband.heightM]] m | 贴水线上沿的暗色过渡带 |
+| 远景视差 | 0.2 [[scenery.backdrop.parallax]] 比例 | 远景剪影相对岸线的视差位移系数 |
+
+场景三角面与 draw call 预算见 [DOC-PERF §2.5](../PERFORMANCE-BUDGET.md)。
 
 ## 4. 后处理禁止项
 

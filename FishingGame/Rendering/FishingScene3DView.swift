@@ -134,7 +134,13 @@ struct FishingScene3DView: UIViewRepresentable {
         private var ambientLight: SCNLight?
         private var camera: SCNCamera?
         private var startTime = CACurrentMediaTime()
-        private var lastPreset: LightingRig.Preset?
+        // R4：后处理挂载点 / 氛围导演 / 植被风摆控制器 / 远景与雨丝节点。
+        private var postRig: PostProcessRig?
+        private var atmosphere: AtmosphereDirector?
+        private let windController = VegetationWindController()
+        private var backdropNode: SCNNode?
+        private var rainNode: RainNode?
+        private var lastQualityTier: QualityTier?
 
         init(viewModel: GameViewModel) {
             self.viewModel = viewModel
@@ -148,8 +154,8 @@ struct FishingScene3DView: UIViewRepresentable {
 
         func buildScene() -> SCNScene {
             let scene = SCNScene()
-            let quality = WaterQualityChoice.current.resolved
-            let tier = WaterFactory.tier(for: quality)
+            // 水面档位由画质档统一出口；旧 WaterQualityChoice 类型保留供迁移与设置页使用。
+            let quality = QualityTier.current.waterQuality
 
             // 相机：机位 1.2m、俯角 12°（DOC-SCALE）
             let cameraNode = SCNNode()
@@ -157,19 +163,17 @@ struct FishingScene3DView: UIViewRepresentable {
             cam.fieldOfView = 55
             cam.zNear = 0.05
             cam.zFar = 60
-            if tier.hdr {
-                cam.wantsHDR = true
-                cam.bloomThreshold = CGFloat(VisualSpec.Lighting3D.bloomThreshold)
-                cam.bloomIntensity = CGFloat(VisualSpec.Lighting3D.bloomIntensity)
-                cam.bloomBlurRadius = 8
-                cam.wantsExposureAdaptation = false
-                cam.exposureOffset = 0
-            }
             cameraNode.camera = cam
             cameraNode.position = SCNVector3(0, 1.2, 1.6)
             cameraNode.eulerAngles = SCNVector3(-12 * Float.pi / 180, 0, 0)
             scene.rootNode.addChildNode(cameraNode)
             camera = cam
+
+            // 后处理定稿：Tonemap / Bloom / DOF 由 PostProcessRig 按画质档独立开关，
+            // 场景不直接写相机 HDR / Bloom / 景深参数；切档时由每帧循环即时重放。
+            let postRig = PostProcessRig(camera: cam)
+            postRig.apply(QualityTier.current.post)
+            self.postRig = postRig
 
             // 光照：主光 + 环境（三套预设共用节点，只换颜色/强度）
             let sun = SCNLight()
@@ -230,6 +234,45 @@ struct FishingScene3DView: UIViewRepresentable {
             splashNode.root.renderingOrder = 12
             scene.rootNode.addChildNode(splashNode.root)
 
+            // R4 场景美术：岸线 / 芦苇 / 水草 / 远景剪影 / 雨丝。
+            // 工厂由 A 侧提供（契约 §3 冻结签名），这里只负责站位与挂载，不自行实现几何。
+            let shoreline = ShorelineFactory3D.makeShoreline()
+            // 岸线放在相机近侧（Z ≈ +1.2），不压漂位（Z=0）与鱼的演出站位。
+            shoreline.node.position = SCNVector3(0, 0, 1.2)
+            scene.rootNode.addChildNode(shoreline.node)
+
+            // 芦苇左右各一丛，落在岸线上；种子固定以保证两丛叶片错峰、形态稳定。
+            let reedsLeft = VegetationFactory3D.makeReeds(seed: 101, wind: windController)
+            reedsLeft.node.position = SCNVector3(-1.4, 0, 1.2)
+            scene.rootNode.addChildNode(reedsLeft.node)
+            let reedsRight = VegetationFactory3D.makeReeds(seed: 202, wind: windController)
+            reedsRight.node.position = SCNVector3(1.4, 0, 1.2)
+            scene.rootNode.addChildNode(reedsRight.node)
+
+            // 水草落在水陆交界浸润带，高度低于芦苇，不进入漂周净空。
+            let waterGrass = VegetationFactory3D.makeWaterGrass(seed: 303, wind: windController)
+            waterGrass.node.position = SCNVector3(0, 0, 0.9)
+            scene.rootNode.addChildNode(waterGrass.node)
+
+            // 远景剪影层（Z = -18），颜色随光照预设由氛围导演联动。
+            let backdrop = BackdropFactory3D.makeBackdrop(preset: .day)
+            backdrop.node.position = SCNVector3(0, 0, -Float(VisualSpec.Scenery3D.backdropDistanceM))
+            scene.rootNode.addChildNode(backdrop.node)
+            backdropNode = backdrop.node
+
+            // 雨丝层：默认隐藏，阴雨预设开启时由氛围导演显示。
+            let rain = RainNode()
+            scene.rootNode.addChildNode(rain.root)
+            rainNode = rain
+
+            // 氛围导演：串联光照 / 水面染色 / 雾 / 远景换色 / 雨丝开关，1.2s 过渡。
+            atmosphere = AtmosphereDirector(scene: scene,
+                                            sunLight: sun,
+                                            ambientLight: ambient,
+                                            waterMaterial: waterMaterial,
+                                            backdropNode: backdrop.node,
+                                            rainNode: rain)
+
             startTime = CACurrentMediaTime()
             return scene
         }
@@ -284,7 +327,23 @@ struct FishingScene3DView: UIViewRepresentable {
                 caustic.diffuse.contentsTransform = SCNMatrix4MakeTranslation(Float(c), Float(c * 0.7), 0)
             }
 
-            applyLighting()
+            // 氛围导演：读当前光照预设，变化时 1.2s 过渡联动水面 / 雾 / 环境光 / 远景 / 雨丝。
+            let rawPreset = UserDefaults.standard.string(forKey: "taidiao.lighting") ?? ""
+            let preset = LightingRig.Preset(rawValue: rawPreset) ?? .day
+            atmosphere?.refresh(preset: preset)
+
+            // 植被风摆、远景视差、雨丝下落；后处理按画质档切档即时生效。
+            windController.update(time: t)
+            if let backdrop = backdropNode {
+                BackdropFactory3D.updateParallax(node: backdrop, cameraPosition: cameraAnchor)
+            }
+            rainNode?.update(dt: dt, cameraPosition: cameraAnchor)
+
+            let qualityTier = QualityTier.current
+            if qualityTier != lastQualityTier {
+                lastQualityTier = qualityTier
+                postRig?.apply(qualityTier.post)
+            }
 
             // 浮漂：露目连续量 → 高度（目格 0.14m / 7 目）
             let eyes = CGFloat(viewModel.visibleEyes)
@@ -405,25 +464,6 @@ struct FishingScene3DView: UIViewRepresentable {
 
         private static func easeInQuad(_ k: Float) -> Float {
             k * k
-        }
-
-        /// 三套光照，切换 1.2s 过渡；预设取自设置（默认日光）
-        private func applyLighting() {
-            let raw = UserDefaults.standard.string(forKey: "taidiao.lighting") ?? ""
-            let preset = LightingRig.Preset(rawValue: raw) ?? .day
-            guard preset != lastPreset else { return }
-            lastPreset = preset
-            let color = LightingRig.color(kelvin: preset.kelvin)
-            let intensity = LightingRig.intensity(lux: preset.lux)
-            SCNTransaction.begin()
-            SCNTransaction.animationDuration = VisualSpec.Lighting3D.transitionSec
-            sunLight?.color = color
-            sunLight?.intensity = intensity
-            ambientLight?.color = preset.skyColor
-            ambientLight?.intensity = intensity * 0.35
-            camera?.bloomIntensity = CGFloat(VisualSpec.Lighting3D.bloomIntensity)
-            waterMaterial?.diffuse.contents = preset.waterTint
-            SCNTransaction.commit()
         }
 
         // MARK: - 输入

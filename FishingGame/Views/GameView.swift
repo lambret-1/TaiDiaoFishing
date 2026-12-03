@@ -34,9 +34,12 @@ struct GameView: View {
     @AppStorage("liftButton") private var keepLiftButton = false
     @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.spritekit
     @AppStorage("debugHUD") private var showDebugHUD = false
+    @StateObject private var healthGuard = Render3DHealthGuard.shared
     @State private var showQuitConfirm = false
     @State private var showOnboarding = OnboardingGate.shouldShow
     @State private var showGuide = false
+    /// 3D 不可用回落 2D 的一次性提示条：2.5s 自动淡出，不弹 alert、不拦截对局。
+    @State private var fallbackBannerVisible = false
 
     init(difficulty: Difficulty) {
         _viewModel = StateObject(wrappedValue: GameViewModel(difficulty: difficulty))
@@ -74,6 +77,8 @@ struct GameView: View {
         .onAppear {
             viewModel.start()
             if showOnboarding { viewModel.suspend() }
+            // R4：进入 3D 时做 Metal 判活 + 首帧看门狗；失败由守卫收口回落 2D。
+            healthGuard.evaluate()
         }
         .onDisappear {
             viewModel.stop()
@@ -93,6 +98,13 @@ struct GameView: View {
         .onChange(of: viewModel.banner) { banner in
             guard let banner else { return }
             UIAccessibility.post(notification: .announcement, argument: banner.text)
+        }
+        // 3D 出第一帧后撤销看门狗；守卫回落时弹出一次性非阻断提示条。
+        .onReceive(RenderDiagnostics.shared.$renderedFrameCount) { count in
+            if count > 0 { healthGuard.markAlive() }
+        }
+        .onChange(of: healthGuard.fallbackThisSession) { occurred in
+            if occurred { showFallbackBanner() }
         }
         .gesture(edgeSwipeToQuit)
         .overlay {
@@ -166,6 +178,8 @@ struct GameView: View {
             .padding(.horizontal, DS.Spacing.lg)
             .padding(.top, DS.Spacing.sm)
 
+            fallbackBanner
+
             bannerView
 
             Spacer(minLength: 0)
@@ -208,6 +222,41 @@ struct GameView: View {
             .padding(.horizontal, DS.Spacing.lg)
             .allowsHitTesting(false)
             .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    /// 3D 回落提示条：顶部一条、高度 44pt、不拦截点击，2.5s 后自动淡出。
+    @ViewBuilder
+    private var fallbackBanner: some View {
+        if fallbackBannerVisible {
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(DS.Palette.warn.swiftUI)
+                Text("3D 渲染不可用，已切回 2D")
+                    .font(DS.Typography.rounded(14, weight: .semibold))
+                    .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, DS.Spacing.md)
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
+            .background(
+                DS.Palette.surface.swiftUI.opacity(0.70),
+                in: RoundedRectangle(cornerRadius: DS.Radius.md)
+            )
+            .padding(.horizontal, DS.Spacing.lg)
+            .allowsHitTesting(false)
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    /// 提示条只展示一次：2.5s 后以动画收起；会话内不重复弹 alert。
+    private func showFallbackBanner() {
+        fallbackBannerVisible = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            withAnimation { fallbackBannerVisible = false }
         }
     }
 

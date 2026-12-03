@@ -2,6 +2,12 @@ import SwiftUI
 
 @main
 struct FishingGameApp: App {
+
+    init() {
+        // R4：首次启动把机型判定的默认渲染 / 画质档落盘（幂等，不覆盖用户既有选择）。
+        RenderPreference.migrateIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

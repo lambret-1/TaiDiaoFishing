@@ -1,4 +1,5 @@
 import AVFoundation
+import Darwin
 import Foundation
 
 /// 三层混音引擎（会二决议）：
@@ -31,6 +32,7 @@ final class AudioEngine: NSObject {
         static let decay: Double = 0.12           // 120ms
         static let fadeResume: Double = 0.2      // 中断恢复淡入
         static let ambientLoopSeconds: Double = 6
+        static let bgmGain: Float = 0.12         // BGM 稳态音量（低于事件音 ≥8dB）
     }
 
     // MARK: 节点
@@ -38,6 +40,9 @@ final class AudioEngine: NSObject {
     private let engine = AVAudioEngine()
     private let ambientPlayer = AVAudioPlayerNode()
     private let eventPlayer = AVAudioPlayerNode()
+    /// 双 BGM player：交叉淡化时一进一出，禁止瞬时切歌（契约 §6）
+    private let bgmPlayerA = AVAudioPlayerNode()
+    private let bgmPlayerB = AVAudioPlayerNode()
 
     // MARK: 缓冲（后台合成，M-05）
 
@@ -53,6 +58,22 @@ final class AudioEngine: NSObject {
     private let prepareQueue = DispatchQueue(label: "com.taidiao.audio.prepare", qos: .userInitiated)
 
     private var ambientLoopScheduled = false
+
+    // MARK: BGM 状态（R4）
+
+    /// 已合成的 BGM 缓冲缓存；旧曲淡出完成后释放对应条目
+    private var bgmBuffers: [BGMTrack: AVAudioPCMBuffer] = [:]
+    private var activeBGMPlayer: AVAudioPlayerNode?
+    private var activeBGMTrack: BGMTrack?
+    /// 上层请求的当前曲目；引擎未启动时先记下，启动后挂接
+    private var requestedBGM: BGMTrack?
+    /// BGM 淡变代次：与主混音 fadeToken 同理，作废在途 ramp 回调
+    private var bgmFadeToken = UUID()
+
+    // MARK: 卡点测量（R4）
+
+    /// 最近 50 条「触发 → 实际播放」时间差（ms），只追加、不阻塞播放链路
+    private var syncRecords: [(event: String, ms: Double)] = []
 
     // MARK: 状态
 
@@ -93,6 +114,8 @@ final class AudioEngine: NSObject {
             guard let self else { return }
             self.ambientPlayer.pause()
             self.eventPlayer.pause()
+            self.bgmPlayerA.pause()
+            self.bgmPlayerB.pause()
             self.engine.pause()
             self.isRunning = false
         }
@@ -148,6 +171,7 @@ final class AudioEngine: NSObject {
         }
         if !ambientPlayer.isPlaying { ambientPlayer.play() }
         if !eventPlayer.isPlaying { eventPlayer.play() }
+        resumeBGMAfterEngineStart()
         fadeMaster(to: soundOn ? 1 : 0, duration: fadeDuration)
     }
 
@@ -169,6 +193,156 @@ final class AudioEngine: NSObject {
     func playScare() {
         guard isRunning, soundOn, let buffers else { return }
         eventPlayer.scheduleBuffer(buffers.scare, at: nil, completionHandler: nil)
+    }
+
+    // MARK: BGM（R4：双 player 交叉淡化）
+
+    /// 当前请求 / 正在播放的 BGM 曲目；无 BGM 时为 nil。
+    var currentBGM: BGMTrack? { requestedBGM }
+
+    /// 切换 BGM：同一曲不重启；切换时新曲从 0 淡入、旧曲在
+    /// `VisualSpec.Audio3D.bgmCrossfadeSec` 内淡出后停止并释放缓冲。
+    /// 缓冲合成失败时降级为无 BGM，不影响环境音与事件音。
+    func setBGM(_ track: BGMTrack) {
+        guard requestedBGM != track else { return }   // 同一曲不打断循环缓冲
+        requestedBGM = track
+        guard isRunning else { return }                // 引擎起来后在 startEngine 挂接
+        transitionBGM(to: track)
+    }
+
+    // MARK: 卡点测量（R4）
+
+    /// 记录一次「事件触发 → 实际播放」的时间差。
+    /// - Parameters:
+    ///   - event: 事件标识（仅用于诊断归类，不参与播放决策）
+    ///   - hostTime: 触发时刻的主机时钟秒数，取 `Self.currentHostTimeSeconds()`。
+    /// 为什么用主机时钟：主机时钟（mach_absolute_time 同源）单调递增且与音频渲染
+    /// 时间轴一致，不会被系统时间回拨或调度抖动污染；本方法只做数组追加，
+    /// 不触碰播放链路，不构成阻塞。
+    func markAudioTrigger(_ event: String, at hostTime: CFTimeInterval) {
+        let now = Self.currentHostTimeSeconds()
+        var ms = (now - hostTime) * 1000.0
+        if ms < 0 { ms = 0 }   // 时钟同源单调，负值仅来自调度错位，钳到 0 避免污染统计
+        syncRecords.append((event, ms))
+        if syncRecords.count > 50 {
+            syncRecords.removeFirst(syncRecords.count - 50)
+        }
+    }
+
+    /// 最近一次卡点测量结果（ms）；尚无记录时为 0。
+    var lastSyncMs: Double { syncRecords.last?.ms ?? 0 }
+
+    /// 当前主机时钟秒数（AVAudioTime 主机时钟换算），供触发方在同一时间轴上取点。
+    static func currentHostTimeSeconds() -> CFTimeInterval {
+        AVAudioTime.seconds(forHostTime: mach_absolute_time())
+    }
+
+    // MARK: BGM 内部实现
+
+    /// 引擎启动 / 中断恢复后挂接 BGM：从未播放过则直接起播；已在播则恢复 player。
+    private func resumeBGMAfterEngineStart() {
+        guard let track = requestedBGM else { return }
+        guard let activeBGMPlayer else {
+            startBGMImmediately(track)
+            return
+        }
+        if !activeBGMPlayer.isPlaying { activeBGMPlayer.play() }
+    }
+
+    /// 取（并缓存）某首 BGM 的合成缓冲；合成失败返回 nil，上层降级为无 BGM。
+    private func bgmBuffer(for track: BGMTrack) -> AVAudioPCMBuffer? {
+        if let cached = bgmBuffers[track] { return cached }
+        guard let buffer = BGMLibrary.makeBuffer(for: track) else { return nil }
+        bgmBuffers[track] = buffer
+        return buffer
+    }
+
+    /// 直接起播指定曲目（用于引擎首次启动，无淡入对比对象）。
+    private func startBGMImmediately(_ track: BGMTrack) {
+        guard let buffer = bgmBuffer(for: track) else { return }
+        let player = bgmPlayerA
+        player.stop()
+        player.volume = 0
+        player.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
+        player.play()
+        activeBGMPlayer = player
+        activeBGMTrack = track
+        player.volume = Spec.bgmGain
+    }
+
+    /// 双 player 交叉淡化：新曲进空闲 player 从 0  ramp 到稳态音量，
+    /// 旧曲同时从稳态音量 ramp 到 0；ramp 结束后旧曲停止并释放缓冲。
+    /// 为什么用双 player + 音量 ramp 而不是 schedule 切换：单 player 换缓冲会在
+    /// 接缝处瞬时截断，听感是「切歌」；双 player 重叠播放 + 线性音量斜坡才是过渡。
+    private func transitionBGM(to track: BGMTrack) {
+        guard let newBuffer = bgmBuffer(for: track) else {
+            fadeOutActiveBGM()
+            return
+        }
+        let outPlayer = activeBGMPlayer
+        let oldTrack = activeBGMTrack
+        let inPlayer: AVAudioPlayerNode = (activeBGMPlayer === bgmPlayerA) ? bgmPlayerB : bgmPlayerA
+        inPlayer.stop()
+        inPlayer.volume = 0
+        inPlayer.scheduleBuffer(newBuffer, at: nil, options: .loops, completionHandler: nil)
+        inPlayer.play()
+        activeBGMPlayer = inPlayer
+        activeBGMTrack = track
+
+        let crossfade = VisualSpec.Audio3D.bgmCrossfadeSec
+        bgmFadeToken = UUID()
+        let token = bgmFadeToken
+        let steps = 10
+        let stepTime = max(crossfade / Double(steps), 0.01)
+        let target = Spec.bgmGain
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            for i in 1...steps {
+                Thread.sleep(forTimeInterval: stepTime)
+                let w = Float(i) / Float(steps)
+                DispatchQueue.main.async {
+                    guard let self, self.bgmFadeToken == token else { return }
+                    inPlayer.volume = target * w
+                    outPlayer?.volume = target * (1 - w)
+                }
+            }
+            DispatchQueue.main.async {
+                guard let self, self.bgmFadeToken == token else { return }
+                outPlayer?.stop()
+                outPlayer?.volume = 0
+                // 旧曲缓冲释放；新曲留在缓存便于后续回切
+                if let oldTrack, oldTrack != track {
+                    self.bgmBuffers[oldTrack] = nil
+                }
+            }
+        }
+    }
+
+    /// 合成失败 / 主动清场：旧曲在一个交叉淡化周期内淡出后停止，不挂新曲。
+    private func fadeOutActiveBGM() {
+        guard let outPlayer = activeBGMPlayer else { return }
+        bgmFadeToken = UUID()
+        let token = bgmFadeToken
+        let crossfade = VisualSpec.Audio3D.bgmCrossfadeSec
+        let steps = 10
+        let stepTime = max(crossfade / Double(steps), 0.01)
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            for i in 1...steps {
+                Thread.sleep(forTimeInterval: stepTime)
+                let w = Float(i) / Float(steps)
+                DispatchQueue.main.async {
+                    guard let self, self.bgmFadeToken == token else { return }
+                    outPlayer.volume = Spec.bgmGain * (1 - w)
+                }
+            }
+            DispatchQueue.main.async {
+                guard let self, self.bgmFadeToken == token else { return }
+                outPlayer.stop()
+                outPlayer.volume = 0
+                self.activeBGMPlayer = nil
+                self.activeBGMTrack = nil
+                self.bgmBuffers.removeAll()
+            }
+        }
     }
 
     // MARK: 静音开关（真静音：主混音归零 + 事件层停发）
@@ -253,11 +427,17 @@ final class AudioEngine: NSObject {
     private func connectGraph() {
         engine.attach(ambientPlayer)
         engine.attach(eventPlayer)
+        engine.attach(bgmPlayerA)
+        engine.attach(bgmPlayerB)
         let format = AudioEngine.format
         engine.connect(ambientPlayer, to: engine.mainMixerNode, format: format)
         engine.connect(eventPlayer, to: engine.mainMixerNode, format: format)
+        engine.connect(bgmPlayerA, to: engine.mainMixerNode, format: format)
+        engine.connect(bgmPlayerB, to: engine.mainMixerNode, format: format)
         ambientPlayer.volume = Spec.ambientGain
         eventPlayer.volume = 1
+        bgmPlayerA.volume = 0
+        bgmPlayerB.volume = 0
         engine.mainMixerNode.outputVolume = 0
     }
 

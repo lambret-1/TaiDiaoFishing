@@ -28,6 +28,9 @@
 
 | 参数 | 值 | 单位 | 允许区间 | 默认 | 来源条款 |
 |---|---|---|---|---|---|
+| `atmosphere.rain.alpha` | 0.25 [[atmosphere.rain.alpha]] | α | 0.1–0.25 | 0.25 | R4 议题六 |
+| `atmosphere.rain.count` | 600 [[atmosphere.rain.count]] | 条 | 200–600 | 600 | R4 议题六 |
+| `audio.bgm.crossfadeSec` | 0.8 [[audio.bgm.crossfadeSec]] | s | 0.8–1.5 | 0.8 | R4 议题六 |
 | `audio.syncFrames` | 2 [[audio.syncFrames]] | 帧 | 1–2 | 2 | DOC-AUDIO §5 |
 | `bite.fake.action.max` | 0.15 [[bite.fake.action.max]] | s | 0.12–0.18 | 0.15 | DOC-GD §4.3 |
 | `bite.fake.action.min` | 0.1 [[bite.fake.action.min]] | s | 0.08–0.15 | 0.1 | DOC-GD §4.3 |
@@ -115,6 +118,9 @@
 | `ppu.base` | 600 [[ppu.base]] | pt/m | 520–680 | 600 | DOC-SCALE §2.1 |
 | `render.bloom.intensity` | 0.4 [[render.bloom.intensity]] | 强度 | 0.05–0.6 | 0.4 | DOC-RENDER §3.3 |
 | `render.bloom.threshold` | 0.8 [[render.bloom.threshold]] | 亮度阈值 | 0.75–0.95 | 0.8 | DOC-RENDER §3.3 |
+| `render.dof.blurPt` | 3.0 [[render.dof.blurPt]] | pt | 1.0–3.0 | 3.0 | R4 议题六 |
+| `render.dof.farM` | 20.0 [[render.dof.farM]] | m | 14.0–24.0 | 20.0 | R4 议题六 |
+| `render.dof.nearM` | 8.0 [[render.dof.nearM]] | m | 6.0–12.0 | 8.0 | R4 议题六 |
 | `render.light.dayK` | 5600 [[render.light.dayK]] | K | 5000–6500 | 5600 | DOC-RENDER §3.1 |
 | `render.light.dayLux` | 10000 [[render.light.dayLux]] | lx | 8000–12000 | 10000 | DOC-RENDER §3.1 |
 | `render.light.duskK` | 3200 [[render.light.duskK]] | K | 2800–3600 | 3200 | DOC-RENDER §3.1 |
@@ -141,6 +147,22 @@
 | `scale.line.main` | 0.15 [[scale.line.main]] | mm | 0.1–0.2 | 0.15 | DOC-SCALE §3.4 |
 | `scale.line.minVisible` | 1.0 [[scale.line.minVisible]] | pt | 1.0–1.5 | 1.0 | DOC-SCALE §3.4 |
 | `scale.rod.length` | 4.5 [[scale.rod.length]] | m | 3.6–5.4 | 4.5 | DOC-SCALE §3.5 |
+| `scenery.backdrop.parallax` | 0.2 [[scenery.backdrop.parallax]] | 比例 | 0.1–0.3 | 0.2 | R4 议题六 |
+| `scenery.backdrop.trisBudget` | 2000 [[scenery.backdrop.trisBudget]] | 三角面 | 800–3000 | 2000 | R4 议题六 |
+| `scenery.drawcallIncrement` | 20 [[scenery.drawcallIncrement]] | draw call | 8–20 | 20 | R4 议题六 |
+| `scenery.reed.blades` | 7 [[scenery.reed.blades]] | 片/束 | 5–9 | 7 | R4 议题六 |
+| `scenery.reed.bundles` | 8 [[scenery.reed.bundles]] | 束 | 4–12 | 8 | R4 议题六 |
+| `scenery.shore.edgeM` | 0.04 [[scenery.shore.edgeM]] | m | 0.03–0.05 | 0.04 | R4 议题六 |
+| `scenery.shore.lengthM` | 4.0 [[scenery.shore.lengthM]] | m | 3.0–6.0 | 4.0 | R4 议题六 |
+| `scenery.shore.trisBudget` | 8000 [[scenery.shore.trisBudget]] | 三角面 | 4000–12000 | 8000 | R4 议题六 |
+| `scenery.shore.widthM` | 0.75 [[scenery.shore.widthM]] | m | 0.6–0.9 | 0.75 | R4 议题六 |
+| `scenery.veg.heightMax` | 1.2 [[scenery.veg.heightMax]] | m | 0.9–1.5 | 1.2 | R4 议题六 |
+| `scenery.veg.heightMin` | 0.4 [[scenery.veg.heightMin]] | m | 0.3–0.6 | 0.4 | R4 议题六 |
+| `scenery.vegetation.trisBudget` | 12000 [[scenery.vegetation.trisBudget]] | 三角面 | 6000–18000 | 12000 | R4 议题六 |
+| `scenery.wetband.heightM` | 0.15 [[scenery.wetband.heightM]] | m | 0.1–0.2 | 0.15 | R4 议题六 |
+| `scenery.wind.amplitudeDeg` | 3.0 [[scenery.wind.amplitudeDeg]] | ° | 1.0–3.0 | 3.0 | R4 议题六 |
+| `scenery.wind.hzMax` | 1.0 [[scenery.wind.hzMax]] | Hz | 0.8–1.2 | 1.0 | R4 议题六 |
+| `scenery.wind.hzMin` | 0.6 [[scenery.wind.hzMin]] | Hz | 0.4–0.8 | 0.6 | R4 议题六 |
 | `test.fpsShare` | 5 [[test.fpsShare]] | % | 5–5 | 5 | DOC-TEST §2 |
 | `tuning.amp.clampHi` | 1.2 [[tuning.amp.clampHi]] | 倍 | 1.15–1.3 | 1.2 | DOC-GD §5.2 |
 | `tuning.amp.clampLo` | 0.65 [[tuning.amp.clampLo]] | 倍 | 0.6–0.7 | 0.65 | DOC-GD §5.2 |

@@ -207,6 +207,70 @@ enum VisualSpec {
         static let shadowMinAlpha: CGFloat = 0.62       // PARAM:fish.shadow.alpha
     }
 
+    // MARK: - 3D 场景美术（R4：岸线 / 植被 / 远景）
+    //
+    // 同 `// PARAM:<id>` 约定：行尾标记与 docs/PARAMS.json 逐条比对，代码与参数表不得分叉。
+
+    enum Scenery3D {
+        static let shoreLengthM = 4.0                 // PARAM:scenery.shore.lengthM
+        static let shoreWidthM = 0.75                 // PARAM:scenery.shore.widthM
+        /// 岸线边缘不规则起伏幅度（3–5cm）
+        static let shoreEdgeM = 0.04                  // PARAM:scenery.shore.edgeM
+        static let shoreTrisBudget = 8000             // PARAM:scenery.shore.trisBudget
+        static let vegetationTrisBudget = 12000       // PARAM:scenery.vegetation.trisBudget
+        static let backdropTrisBudget = 2000          // PARAM:scenery.backdrop.trisBudget
+        /// 场景装饰启用后允许的 draw call 增量上限（合批后）
+        static let drawcallIncrementBudget = 20       // PARAM:scenery.drawcallIncrement
+        static let reedBlades = 7                     // PARAM:scenery.reed.blades
+        static let reedBundles = 8                    // PARAM:scenery.reed.bundles
+        static let vegHeightMinM = 0.4                // PARAM:scenery.veg.heightMin
+        static let vegHeightMaxM = 1.2                // PARAM:scenery.veg.heightMax
+        static let windAmplitudeDeg = 3.0             // PARAM:scenery.wind.amplitudeDeg
+        static let windHzMin = 0.6                    // PARAM:scenery.wind.hzMin
+        static let windHzMax = 1.0                    // PARAM:scenery.wind.hzMax
+        /// 水陆交界暗色浸润带高度
+        static let wetBandHeightM = 0.15              // PARAM:scenery.wetband.heightM
+        static let backdropParallax = 0.2             // PARAM:scenery.backdrop.parallax
+
+        // 结构性常量（不入 PARAMS：由网格规格直接决定，改动即换模型）
+        /// 单片草叶/芦苇叶宽度
+        static let bladeWidthM = 0.022
+        /// 叶片法线相对竖直方向偏 15°，避免正对相机时整片死黑
+        static let bladeTiltDeg = 15.0
+        /// 远景剪影与岸线的间距（米）
+        static let backdropDistanceM = 18.0
+    }
+
+    // MARK: - 氛围（R4：昼夜/阴雨 + 雨丝）
+
+    enum Atmosphere3D {
+        /// 雨丝条数上限
+        static let rainCount = 600                    // PARAM:atmosphere.rain.count
+        /// 雨丝透明度上限
+        static let rainAlpha = 0.25                   // PARAM:atmosphere.rain.alpha
+        /// 雨丝下落速度（m/s），视觉近似，不追求真实终端速度
+        static let rainFallSpeedMps = 6.0
+        /// 雨丝长度（米）
+        static let rainStreakM = 0.22
+    }
+
+    // MARK: - 后处理定稿（R4）
+
+    enum PostProcess3D {
+        /// 轻 DOF 只作用于远景，焦距下限 / 上限（米）
+        static let dofNearM = 8.0                     // PARAM:render.dof.nearM
+        static let dofFarM = 20.0                     // PARAM:render.dof.farM
+        /// 模糊半径上限（pt）
+        static let dofMaxBlurPt = 3.0                 // PARAM:render.dof.blurPt
+    }
+
+    // MARK: - 音频（R4：三套 BGM 交叉淡化）
+
+    enum Audio3D {
+        /// BGM 交叉淡化时长（≥0.8s，短于此会听出「切换」而不是「过渡」）
+        static let bgmCrossfadeSec = 0.8              // PARAM:audio.bgm.crossfadeSec
+    }
+
     // MARK: 岸线与场景（会五决议 4.2，T-P1-01）
 
     enum Shore {

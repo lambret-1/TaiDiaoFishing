@@ -1,6 +1,6 @@
 # 水面系统（DOC-WATER）
 
-> 修订记录：第 4 版 / 依据议题五 R1/R2（SceneKit 3D 水面收口）/ 变更摘要：新增 §10「SceneKit 水面实现（R2）」——网格分段、三组 Gerstner 波、双速可平铺法线、屏幕空间折射 UV 上限、反射探针→RT→关降级链、焦散强度与滚动速度、§10.6 降级开关表；保留 §1–§9 既有 2D/SpriteKit 口径不变。
+> 修订记录：第 5 版 / 依据议题六 R4 美术与打磨 / 变更摘要：新增 §11「氛围联动（R4）」——昼夜/阴雨三预设对水面色、雾、环境光与远景剪影的联动清单、切换过渡时长；雨丝条数与透明度上限，雨丝仅阴雨档出现、整层隐藏时零 draw call。
 >
 > 目的：把「水面」做成可实现的工程件：网格怎么建、顶点怎么动、折射怎么算、漂怎么贴水。
 > 上游：[ADR-002](ADR/ADR-002-water-rendering.md)（方案与阶梯）、[DOC-RENDER](../RENDER-SPEC.md)（色彩）。
@@ -239,3 +239,26 @@ refrCol  = sampleSceneColor(uv + uvOffset × step(useRefr))
 | 折射 UV 上限 | 片元断点/抓帧读 offset | 绝对值 ≤ 0.02 [[water.refract.maxUv]] |
 | 反射降级链 | 逐级屏蔽探针/RT 复现 | 每级切换有日志，画面不黑屏、不崩 |
 | 真机帧率与折射 | **未实测（本轮无真机）**：真机连跑 5 分钟，GPU Frame Capture + CADisplayLink 采样 | tier2 P95 ≥ 58 [[perf.tier2.targetFps]] fps；岸线不漏色、水线无闪烁 |
+
+## 11. 氛围联动（R4）
+
+### 11.1 三预设联动清单
+
+三套光照预设（正午 daylight / 黄昏 dusk / 阴雨 overcast，色温与照度见 [DOC-RENDER §3.1](../RENDER-SPEC.md)）切换时，以下水面与氛围要素必须同步过渡，不允许只有主光变色而水体/剪影留在旧预设：
+
+| 预设 | 水面色 | 雾 | 环境光 | 远景剪影 |
+|---|---|---|---|---|
+| 正午 daylight | 浅近岸 `waterShallow` → 深远水 `waterDeep`，对比清晰 | 轻薄，远景可辨 | 0.45 相对环境光 | 远景轮廓清楚，视差 0.2 [[scenery.backdrop.parallax]] |
+| 黄昏 dusk | 水面偏暖橙反射，深水区压暗 | 中厚，远景柔和 | 0.30 偏橙 | 远景剪影偏暗、边缘柔化 |
+| 阴雨 overcast | 水面低对比、灰蓝统一 | 厚雾，远景淡出 | 0.70 大面积柔光 | 远景剪影低对比，叠雨丝层 |
+
+切换过渡：色温、照度、水面色、雾与远景剪影在 1.2 [[render.light.transitionSec]] s 内线性插值，禁止跳变（沿用 [DOC-RENDER §3.1](../RENDER-SPEC.md)）。
+
+### 11.2 雨丝层
+
+| 项 | 口径 | 参数 |
+|---|---|---|
+| 雨丝条数 | ≤ 600 [[atmosphere.rain.count]] 条 | 同屏固定条数上限，单 draw call 线段雨幕 |
+| 雨丝透明度 | ≤ 0.25 [[atmosphere.rain.alpha]] α | 禁止压暗漂尾与鱼体辨识度 |
+| 出现条件 | 仅阴雨 overcast 预设出现；正午 / 黄昏预设整层隐藏 | —— |
+| 隐藏开销 | 雨丝整层隐藏（非阴雨档）时 `isHidden=true`，SceneKit 不为其派发 draw call，每帧推进也直接跳过 | —— |
