@@ -1,6 +1,6 @@
 # 水面系统（DOC-WATER）
 
-> 修订记录：第 3 版 / 依据议题四 U-01 真机截图反馈与审查意见 D-021 / 变更摘要：新增 §9「水下叠层与体积光」——光柱限 2 层软边、峰值 0.06、additive、线性衰减、渲染顺序；水体只允许一层垂直渐变；阴影软边约束。
+> 修订记录：第 4 版 / 依据议题五 R1/R2（SceneKit 3D 水面收口）/ 变更摘要：新增 §10「SceneKit 水面实现（R2）」——网格分段、三组 Gerstner 波、双速可平铺法线、屏幕空间折射 UV 上限、反射探针→RT→关降级链、焦散强度与滚动速度、§10.6 降级开关表；保留 §1–§9 既有 2D/SpriteKit 口径不变。
 >
 > 目的：把「水面」做成可实现的工程件：网格怎么建、顶点怎么动、折射怎么算、漂怎么贴水。
 > 上游：[ADR-002](ADR/ADR-002-water-rendering.md)（方案与阶梯）、[DOC-RENDER](../RENDER-SPEC.md)（色彩）。
@@ -139,3 +139,103 @@ refrCol = sampleSceneColor(uv + uvOffset × step(useRefr))
 | 光柱层数 | 代码检索光柱节点数 | ≤ 2，且 α 峰值 ≤ 0.06 |
 | 鱼不被盖 | 遛鱼期截图 | 鱼体像素未被任何半透明层压低对比 |
 | 水体无横带 | 截图画水平亮度曲线 | 无周期性横向起伏 |
+
+## 10. SceneKit 水面实现（R2）
+
+本章是 3D 路径（`renderer=scene3d`）的水面实现口径；§1–§9 的 2D/SpriteKit 表现与水下叠层约束继续有效，两者通过 [DOC-ROADMAP §1](../ROADMAP-3D.md) 的回退开关并存。
+
+### 10.1 网格与分段
+
+| 项 | 标准档（tier3 / 标准档） | 降级档（tier2） | 说明 |
+|---|---|---|---|
+| 水面边长 | 4 [[water.mesh.sizeM]] m（见方，Y-up） | 同左 | 覆盖钓手视角内可见水域，边界由岸线几何遮挡 |
+| 网格分段 | 96 [[water.mesh.segments.hi]] 段 | 64 [[water.mesh.segments.lo]] 段 | 每边分段数；分段只更新顶点缓冲，禁止每帧重建几何体（沿用 §7 第 1 条） |
+
+网格拓扑为均匀三角化平面；顶点位移只发生在 y 轴，禁止水平位移（沿用 §2 约束，避免撕裂 UV 与折射）。
+
+### 10.2 三组 Gerstner 波
+
+波面高度由三条 Gerstner 波叠加（解析式，CPU 顶点函数或 Metal 顶点阶段计算）：
+
+```
+h(p, t) = Σᵢ Aᵢ · sin(kᵢ · dot(Dᵢ, p) − ωᵢ · t)
+
+kᵢ = 2π / λᵢ
+Dᵢ = 单位方向向量（水平）
+ωᵢ = 由波速与波长折算的角频率
+```
+
+| 波 | 波长 λᵢ | 振幅 Aᵢ | 角色 |
+|---|---|---|---|
+| 波 1（短波碎浪） | 0.8 [[water.gerstner.wl1]] m | 0.008 [[water.gerstner.amp1]] m | 高频细波纹，贡献法线细节 |
+| 波 2（中波） | 1.6 [[water.gerstner.wl2]] m | 0.012 [[water.gerstner.amp2]] m | 中频起伏，主导水线滚动 |
+| 波 3（长波） | 3.2 [[water.gerstner.wl3]] m | 0.02 [[water.gerstner.amp3]] m | 低频涌浪，决定漂身随波俯仰 |
+
+方向约束：三组波的方向向量两两夹角 ≥ 35 [[water.gerstner.dirSpread]] °，禁止三波同向（同向会形成单向搓板纹，水线呈规则条带）。振幅按短波→长波递增，避免长波被短波掩盖。
+
+### 10.3 法线贴图与双速滚动
+
+| 项 | 值 | 说明 |
+|---|---|---|
+| 法线贴图尺寸 | 512 [[water.normal.sizePx]] px | 可平铺（seamless），线性过滤，双线性 |
+| 第一层滚动速度 | 0.02 [[water.normal.scroll1]] uv/s | 与短波对应，慢速层 |
+| 第二层滚动速度 | 0.035 [[water.normal.scroll2]] uv/s | 与中波对应，快速层；两层方向错开 |
+| 菲涅尔 F0 | 0.04 [[water.fresnel.f0]] | 固定值，不按场景调（沿用 §3 禁止项） |
+
+法线由两张法线切片异速滚动叠加得到，再与 §10.2 波面解析导数混合；禁止只用解析导数而不贴法线（远距离波纹会发平）。
+
+### 10.4 屏幕空间折射
+
+```
+uv       = fragCoord.xy / resolution
+uvOffset = normal.xz × k
+uvOffset = clamp(uvOffset, −maxUv, +maxUv)   // maxUv = 0.02 [[water.refract.maxUv]] 屏幕比例
+depthGap = depthAt(uv) − fragDepth
+useRefr  = depthGap > 0.02 m                  // 岸线/前景不折射，避免漏色（沿用 §4）
+refrCol  = sampleSceneColor(uv + uvOffset × step(useRefr))
+```
+
+约束：UV 偏移上限 0.02 [[water.refract.maxUv]] 屏幕比例，超出即钳制，禁止为「更明显的折射」放大偏移。
+
+**未实测项（本轮无真机）**：折射在真机上的无闪烁、无漏色表现尚未验证。判定方法：近岸放置参照物并录屏，逐帧检查岸线边缘不漏底色、水线处折射错位无帧间跳变；判过标准同 §8「折射深度修正」。模拟器与 CI 构建结果不计入真机验收。
+
+### 10.5 反射与焦散
+
+**反射降级链**（按优先级逐级取用，上一级不可用才降级，每次降级写日志，禁止静默）：
+
+| 级 | 实现 | 分辨率 | 强度 |
+|---|---|---|---|
+| 1 | 反射探针（IBL / 环境反射） | 场景烘焙 | 随 Fresnel |
+| 2 | 平面反射 RT（镜像 pass） | 512 [[water.reflect.rtPx]] px | 随 Fresnel |
+| 3 | 关闭反射，只留天空底色混合 | —— | —— |
+
+反射强度随 Fresnel 在 0.25 [[water.reflect.min]] – 0.45 [[water.reflect.max]] 之间取值：掠射角取上限，俯视接近垂直取下限；禁止把反射做成全屏镜面（沿用 §7 第 3 条）。
+
+**焦散**：
+
+| 项 | 值 | 说明 |
+|---|---|---|
+| 混合模式 | additive | 只加亮，不遮挡 |
+| 强度上限 | 0.15 [[water.caustic.strength]] | α/加色系数上限，禁止再提高（与 §7 第 4 条旧口径并存：2D 路径 α ≤ 0.06，3D 路径 additive ≤ 0.15） |
+| UV 滚动速度 | 0.05 [[water.caustic.speed]] uv/s | 可平铺噪声，慢速漂移 |
+
+### 10.6 R2 降级开关表
+
+| 开关 | 标准档 → 第一级降级 → 第二级降级 | 触发条件 | 关闭/降级后归属 |
+|---|---|---|---|
+| 水面网格 | 96 [[water.mesh.segments.hi]] 段 → 64 [[water.mesh.segments.lo]] 段 → 不再降（保持 64 段） | 连续 3s < 55fps | 省顶点更新与顶点阶段开销 |
+| 反射 | 反射探针 → 512 [[water.reflect.rtPx]] px 平面 RT → 关闭反射 | 探针不可用 / 连续 3s < 55fps / tier1 直接关 | 省反射 pass 2.5ms（沿用 §6） |
+| 焦散 | 开（强度 0.15 [[water.caustic.strength]]）→ 关 | 同上 | 省一张贴图采样与加色混合 |
+| 后处理 | 开（Tonemap + Bloom）→ 关后处理直通 | SCNTechnique 初始化失败 / 连续 5s < 50fps | 省 1.5ms（[DOC-PERF §3](../PERFORMANCE-BUDGET.md)），禁止黑屏兜底 |
+
+所有降级必须写日志并本地计数上报一次；降级链与 [DOC-PERF §4](../PERFORMANCE-BUDGET.md) 既有开关表合并执行，不允许两套口径。
+
+### 10.7 R2 验收方法
+
+| 条目 | 方法 | 判过 |
+|---|---|---|
+| 波面连续（3D） | 模拟器录屏逐帧看水线 | 无跳变、无撕裂、无单向搓板纹 |
+| 法线双速滚动 | 截取相隔 2s 的两帧法线投影 | 两层错开漂移，速度比符合 0.02 [[water.normal.scroll1]] : 0.035 [[water.normal.scroll2]] |
+| 折射 UV 上限 | 片元断点/抓帧读 offset | 绝对值 ≤ 0.02 [[water.refract.maxUv]] |
+| 反射降级链 | 逐级屏蔽探针/RT 复现 | 每级切换有日志，画面不黑屏、不崩 |
+| 真机帧率与折射 | **未实测（本轮无真机）**：真机连跑 5 分钟，GPU Frame Capture + CADisplayLink 采样 | tier2 P95 ≥ 58 [[perf.tier2.targetFps]] fps；岸线不漏色、水线无闪烁 |

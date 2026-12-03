@@ -1,6 +1,6 @@
 # 3D 迁移路线（DOC-ROADMAP）
 
-> 修订记录：第 2 版 / 依据审查意见 D-048（初版准出条件写成「效果满意」，不可判定）/ 变更摘要：每个阶段改为「可在当前仓库验证」的硬条件 + 回滚点。
+> 修订记录：第 3 版 / 依据议题五 R1/R2（灰盒收口与 3D 水面准出状态登记）/ 变更摘要：R1 四项、R2 三项准出标记「已落代码待真机验收」；登记未实测项 T-01 折射真机表现、T-02 真机帧率；补 Debug HUD 滑动窗口与长按参数。
 >
 > 目的：分阶段把 2D 表示层换成 3D，同时把判定内核当资产保护起来。
 > 上游：[ADR-001](ADR/ADR-001-3d-engine.md)、[DOC-PERF](../PERFORMANCE-BUDGET.md)、[DOC-TEST](../TEST-PLAN.md)。
@@ -19,7 +19,9 @@
 |---|---|
 | 交付 | `Rendering/FishingScene3D.swift`、`WaterSurface`（basic）、`FloatNode3D`（灰盒）、`HudOverlay` 复用、输入层接入 |
 | 技术 | SceneKit 场景 + 正交/透视相机（[DOC-SCALE §3.5](../SCALE-CAMERA.md)）+ 平面网格水面 + 判定内核只读接入 |
-| 准出 | ① `renderer=scene3d` 能完整玩 F-01–F-05；② `renderer=spritekit` 同样可玩；③ tier1 帧率 ≥55fps；④ 单测全绿 |
+| 准出条件 | ① `renderer=scene3d` 能完整玩 F-01–F-05；② `renderer=spritekit` 同样可玩；③ tier1 帧率 ≥55fps；④ 单测全绿 |
+| 准出状态（R1） | ① 双路径可玩（scene3d / spritekit）——已落代码，待真机验收；② Debug HUD（FPS / p95 帧时间 / 输入延迟）——已落代码，待真机验收；③ renderer 切换单测——已落代码，待单测与 CI 验收；④ 双路径编译通过——已落代码，待 CI 编译验收 |
+| Debug HUD 参数 | FPS 取 1.0 [[debug.hud.windowSec]] s 滑动均值；p95 帧时间统计窗口 120 [[debug.hud.p95Frames]] 帧；设置页长按版本号 1.0 [[debug.hud.longPressSec]] s 开启隐藏项 |
 | 可回滚点 | tag `v1.5.0-3d-graybox` |
 | 失败兜底 | 3D 场景起不来 → 默认回 spritekit，不阻塞发版 |
 
@@ -28,7 +30,9 @@
 | 项 | 内容 |
 |---|---|
 | 交付 | 水面 standard 级别（折射 + 法线 + 焦散）、三套光照、Tonemap/Bloom |
-| 准出 | ① T-01 通过（折射无闪烁、无漏色）；② tier2 帧率 ≥58fps；③ 曝光/死黑达标（[DOC-RENDER §6](../RENDER-SPEC.md)） |
+| 准出条件 | ① T-01 通过（折射无闪烁、无漏色）；② tier2 帧率 ≥58fps；③ 曝光/死黑达标（[DOC-RENDER §6](../RENDER-SPEC.md)） |
+| 准出状态（R2） | ① 水面标准档（Gerstner 波 + 双速法线 + 屏幕空间折射 + 反射降级链 + 焦散）——已落代码，待真机验收；② 三套光照预设（日光/黄昏/阴雨）——已落代码，待真机验收；③ HDR/Bloom 后处理——已落代码，待真机验收 |
+| 未实测项 | **T-01 折射真机表现**：无闪烁、无漏色，本轮无真机未实测；判定方法见 [DOC-WATER §10.7](../WATER-SYSTEM.md)。**T-02 真机帧率**：tier2 P95 ≥ 58 [[perf.tier2.targetFps]] fps，本轮无真机未实测；判定方法见 [DOC-PERF §2.3](../PERFORMANCE-BUDGET.md)。两项在真机验收前不得记为通过 |
 | 可回滚点 | tag `v1.6.0-3d-water` |
 | 失败兜底 | SCNTechnique 不稳 → 降 basic，水面效果降级但不回退引擎 |
 

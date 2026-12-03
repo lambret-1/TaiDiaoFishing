@@ -1,7 +1,7 @@
 {
   "schema": "taidiao-params",
-  "version": "1.1.0",
-  "updatedBy": "CR-3D-001 / 议题四 U-01~U-03",
+  "version": "1.2.0",
+  "updatedBy": "议题五 R1/R2（3D 水面与光照后处理参数收口）",
   "note": "全项目唯一参数源。文档正文引用格式：`数值 [[参数id]]`；tools/check_docs.py 会逐条比对数值与本文档值，不一致即失败。代码侧同源文件：FishingGame/Resources/proportion.json（几何）、FishingGame/Game/VisualSpec.swift（表现常量）、FishingGame/Models/TuningSetup.swift（调钓系数）。",
   "params": {
     "ppu.base": {
@@ -685,14 +685,14 @@
       "source": "DOC-RENDER §3"
     },
     "render.bloom.threshold": {
-      "value": 0.85,
+      "value": 0.8,
       "unit": "亮度阈值",
       "range": [
         0.75,
         0.95
       ],
-      "default": 0.85,
-      "source": "DOC-RENDER §4"
+      "default": 0.8,
+      "source": "DOC-RENDER §3.3"
     },
     "water.grid.resolution": {
       "value": 128,
@@ -1103,6 +1103,336 @@
       ],
       "default": 0.4,
       "source": "DOC-FISH §10.3"
+    },
+    "water.mesh.sizeM": {
+      "value": 4,
+      "unit": "m",
+      "range": [
+        4,
+        4
+      ],
+      "default": 4,
+      "source": "DOC-WATER §10.1"
+    },
+    "water.mesh.segments.hi": {
+      "value": 96,
+      "unit": "段",
+      "range": [
+        64,
+        128
+      ],
+      "default": 96,
+      "source": "DOC-WATER §10.1"
+    },
+    "water.mesh.segments.lo": {
+      "value": 64,
+      "unit": "段",
+      "range": [
+        32,
+        96
+      ],
+      "default": 64,
+      "source": "DOC-WATER §10.1"
+    },
+    "water.gerstner.wl1": {
+      "value": 0.8,
+      "unit": "m",
+      "range": [
+        0.6,
+        1.0
+      ],
+      "default": 0.8,
+      "source": "DOC-WATER §10.2"
+    },
+    "water.gerstner.wl2": {
+      "value": 1.6,
+      "unit": "m",
+      "range": [
+        1.2,
+        2.0
+      ],
+      "default": 1.6,
+      "source": "DOC-WATER §10.2"
+    },
+    "water.gerstner.wl3": {
+      "value": 3.2,
+      "unit": "m",
+      "range": [
+        2.4,
+        4.0
+      ],
+      "default": 3.2,
+      "source": "DOC-WATER §10.2"
+    },
+    "water.gerstner.amp1": {
+      "value": 0.008,
+      "unit": "m",
+      "range": [
+        0.004,
+        0.012
+      ],
+      "default": 0.008,
+      "source": "DOC-WATER §10.2"
+    },
+    "water.gerstner.amp2": {
+      "value": 0.012,
+      "unit": "m",
+      "range": [
+        0.008,
+        0.016
+      ],
+      "default": 0.012,
+      "source": "DOC-WATER §10.2"
+    },
+    "water.gerstner.amp3": {
+      "value": 0.02,
+      "unit": "m",
+      "range": [
+        0.012,
+        0.024
+      ],
+      "default": 0.02,
+      "source": "DOC-WATER §10.2"
+    },
+    "water.gerstner.dirSpread": {
+      "value": 35,
+      "unit": "°",
+      "range": [
+        35,
+        90
+      ],
+      "default": 35,
+      "source": "DOC-WATER §10.2"
+    },
+    "water.normal.sizePx": {
+      "value": 512,
+      "unit": "px",
+      "range": [
+        256,
+        1024
+      ],
+      "default": 512,
+      "source": "DOC-WATER §10.3"
+    },
+    "water.normal.scroll1": {
+      "value": 0.02,
+      "unit": "uv/s",
+      "range": [
+        0.01,
+        0.04
+      ],
+      "default": 0.02,
+      "source": "DOC-WATER §10.3"
+    },
+    "water.normal.scroll2": {
+      "value": 0.035,
+      "unit": "uv/s",
+      "range": [
+        0.02,
+        0.05
+      ],
+      "default": 0.035,
+      "source": "DOC-WATER §10.3"
+    },
+    "water.refract.maxUv": {
+      "value": 0.02,
+      "unit": "屏幕比例",
+      "range": [
+        0.01,
+        0.02
+      ],
+      "default": 0.02,
+      "source": "DOC-WATER §10.4"
+    },
+    "water.reflect.rtPx": {
+      "value": 512,
+      "unit": "px",
+      "range": [
+        256,
+        512
+      ],
+      "default": 512,
+      "source": "DOC-WATER §10.5"
+    },
+    "water.reflect.min": {
+      "value": 0.25,
+      "unit": "强度",
+      "range": [
+        0.15,
+        0.3
+      ],
+      "default": 0.25,
+      "source": "DOC-WATER §10.5"
+    },
+    "water.reflect.max": {
+      "value": 0.45,
+      "unit": "强度",
+      "range": [
+        0.3,
+        0.5
+      ],
+      "default": 0.45,
+      "source": "DOC-WATER §10.5"
+    },
+    "water.fresnel.f0": {
+      "value": 0.04,
+      "unit": "无量纲",
+      "range": [
+        0.02,
+        0.06
+      ],
+      "default": 0.04,
+      "source": "DOC-WATER §10.3"
+    },
+    "water.caustic.strength": {
+      "value": 0.15,
+      "unit": "additive",
+      "range": [
+        0,
+        0.15
+      ],
+      "default": 0.15,
+      "source": "DOC-WATER §10.5"
+    },
+    "water.caustic.speed": {
+      "value": 0.05,
+      "unit": "uv/s",
+      "range": [
+        0.02,
+        0.08
+      ],
+      "default": 0.05,
+      "source": "DOC-WATER §10.5"
+    },
+    "render.light.dayK": {
+      "value": 5600,
+      "unit": "K",
+      "range": [
+        5000,
+        6500
+      ],
+      "default": 5600,
+      "source": "DOC-RENDER §3.1"
+    },
+    "render.light.dayLux": {
+      "value": 10000,
+      "unit": "lx",
+      "range": [
+        8000,
+        12000
+      ],
+      "default": 10000,
+      "source": "DOC-RENDER §3.1"
+    },
+    "render.light.duskK": {
+      "value": 3200,
+      "unit": "K",
+      "range": [
+        2800,
+        3600
+      ],
+      "default": 3200,
+      "source": "DOC-RENDER §3.1"
+    },
+    "render.light.duskLux": {
+      "value": 3000,
+      "unit": "lx",
+      "range": [
+        2000,
+        4000
+      ],
+      "default": 3000,
+      "source": "DOC-RENDER §3.1"
+    },
+    "render.light.overcastK": {
+      "value": 7500,
+      "unit": "K",
+      "range": [
+        6500,
+        8000
+      ],
+      "default": 7500,
+      "source": "DOC-RENDER §3.1"
+    },
+    "render.light.overcastLux": {
+      "value": 5000,
+      "unit": "lx",
+      "range": [
+        3000,
+        6000
+      ],
+      "default": 5000,
+      "source": "DOC-RENDER §3.1"
+    },
+    "render.light.transitionSec": {
+      "value": 1.2,
+      "unit": "s",
+      "range": [
+        1.0,
+        2.0
+      ],
+      "default": 1.2,
+      "source": "DOC-RENDER §3.1"
+    },
+    "render.bloom.intensity": {
+      "value": 0.4,
+      "unit": "强度",
+      "range": [
+        0.05,
+        0.6
+      ],
+      "default": 0.4,
+      "source": "DOC-RENDER §3.3"
+    },
+    "render.tonemap.accent": {
+      "value": 0.15,
+      "unit": "无量纲",
+      "range": [
+        0.1,
+        0.2
+      ],
+      "default": 0.15,
+      "source": "DOC-RENDER §3.3"
+    },
+    "perf.tier2.targetFps": {
+      "value": 58,
+      "unit": "fps",
+      "range": [
+        55,
+        60
+      ],
+      "default": 58,
+      "source": "DOC-PERF §2.3"
+    },
+    "debug.hud.windowSec": {
+      "value": 1.0,
+      "unit": "s",
+      "range": [
+        0.5,
+        2.0
+      ],
+      "default": 1.0,
+      "source": "DOC-ROADMAP §1"
+    },
+    "debug.hud.p95Frames": {
+      "value": 120,
+      "unit": "帧",
+      "range": [
+        60,
+        240
+      ],
+      "default": 120,
+      "source": "DOC-ROADMAP §1"
+    },
+    "debug.hud.longPressSec": {
+      "value": 1.0,
+      "unit": "s",
+      "range": [
+        0.8,
+        1.5
+      ],
+      "default": 1.0,
+      "source": "DOC-ROADMAP §1"
     }
   }
 }

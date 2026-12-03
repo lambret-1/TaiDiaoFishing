@@ -1,6 +1,6 @@
 # 性能预算（DOC-PERF）
 
-> 修订记录：第 2 版 / 依据审查意见 D-033（初版三档数字无推导，属拍脑袋；且未说明降级开关与帧时间的关系）/ 变更摘要：补 §2.2 推导、§4 降级开关表、§5 测量方法。
+> 修订记录：第 3 版 / 依据议题五 R1/R2（3D 水面与后处理预算收口）/ 变更摘要：补 §2.3 3D 水面分档帧率目标（tier2 ≥58fps，真机未实测）与 §4.1 R2 水面降级开关链（网格/反射/焦散/后处理逐级降级）。
 >
 > 目的：把「稳定 60 帧」拆成可分配、可测量、可降级的数字。
 > 上游：[ADR-001](ADR/ADR-001-3d-engine.md)、[DOC-WATER](../WATER-SYSTEM.md)、[DOC-FISH](../FISH-SYSTEM.md)。
@@ -36,6 +36,16 @@
 3. **纹理显存**：单张 2048 ASTC 4×4 ≈ 4MB。预算构成：4 鱼 × 3 图 = 48MB，水面/焦散 16MB，UI 8MB，RT（512² ×4 + 1024² 阴影）≈ 8MB，帧缓冲 2×24MB，合计 ≈ 128MB；300MB 预算含 2.3× 余量（系统/驱动/碎片）。
 4. **帧时间**：render 9 [[perf.frame.render]] + physics 3 [[perf.frame.physics]] + logic 2 [[perf.frame.logic]] = 14ms，余 2.67ms 作为抖动缓冲（占总预算 16%）。
 
+### 2.3 3D 水面分档目标（R2）
+
+| 档 | 机型 | 水面级别 | 网格分段 | 帧率目标 | 实测状态 |
+|---|---|---|---|---|---|
+| tier1 | A12（XR/XS/SE2） | basic（无折射/反射/Bloom） | 64 [[water.mesh.segments.lo]] 段 | ≥55fps | 未实测（本轮无真机） |
+| tier2 | A13–A15（iPhone 11–13） | standard（折射 + 双速法线 + RT 反射 + 焦散） | 64 [[water.mesh.segments.lo]] 段 | ≥58 [[perf.tier2.targetFps]] fps | 未实测（本轮无真机） |
+| tier3 | A16+（iPhone 14 及以上） | high（探针反射 + 全后处理） | 96 [[water.mesh.segments.hi]] 段 | ≥60fps | 未实测（本轮无真机） |
+
+判定方法：Xcode GPU Frame Capture + `CADisplayLink` 采样 60s，按 P95 帧时间折算帧率；tier2 判过线为 58 [[perf.tier2.targetFps]] fps，波动 ≤ 5% [[test.fpsShare]]。本轮无真机，表内帧率均为设计目标，不得记为已通过；模拟器帧时间与 CI 构建产物不计入真机验收。
+
 ## 3. 帧时间分配
 
 | 项 | 预算 | 归属 |
@@ -60,6 +70,17 @@
 | 背景鱼 3→1 条 | 0.8ms | 同上 |
 
 降级必须**写日志 + 上报一次**（本地计数即可），不许静默。
+
+### 4.1 R2 3D 水面降级链
+
+| 开关 | 标准档 → 一级降级 → 二级降级 | 触发条件 | 关闭/降级后归属 |
+|---|---|---|---|
+| 水面网格 | 96 [[water.mesh.segments.hi]] 段 → 64 [[water.mesh.segments.lo]] 段 → 保持 64 段 | 连续 3s < 55fps | 省顶点更新与顶点阶段开销 |
+| 反射 | 反射探针 → 512 [[water.reflect.rtPx]] px 平面 RT → 关闭反射 | 探针不可用 / 连续 3s < 55fps / tier1 直接关 | 省反射 pass 2.5ms |
+| 焦散 | 开（0.15 [[water.caustic.strength]] additive，0.05 [[water.caustic.speed]] uv/s）→ 关 | 连续 3s < 55fps | 省贴图采样与加色混合 |
+| 后处理 | 开（Tonemap + Bloom）→ 关后处理直通 | 初始化失败 / 连续 5s < 50fps | 省 1.5ms，禁止黑屏兜底 |
+
+降级链与 [DOC-WATER §10.6](../WATER-SYSTEM.md) 同源，参数以 `docs/PARAMS.json` 为准。
 
 ## 5. 测量方法
 
