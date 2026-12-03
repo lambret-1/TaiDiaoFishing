@@ -126,15 +126,14 @@ enum ShorelineFactory3D {
         let uvSource = SCNGeometrySource(textureCoordinates: uvs)
 
         let grassElement = SCNGeometryElement(indices: grassIndices, primitiveType: .triangles)
-        grassElement.materialIndex = 0
         let earthElement = SCNGeometryElement(indices: earthIndices, primitiveType: .triangles)
-        earthElement.materialIndex = 1
         let wetElement = SCNGeometryElement(indices: wetIndices, primitiveType: .triangles)
-        wetElement.materialIndex = 2
 
         let geometry = SCNGeometry(
             sources: [positionSource, normalSource, uvSource],
             elements: [grassElement, earthElement, wetElement])
+        // SceneKit 按图元序号取同序号材质（材质数少于图元数时复用最后一个），
+        // 因此三组索引的顺序必须与材质顺序严格对齐，不能乱序。
         geometry.materials = [
             Self.grassMaterial(),
             Self.earthMaterial(),
@@ -148,7 +147,9 @@ enum ShorelineFactory3D {
         return SceneryBuild(
             node: node,
             triangleCount: triangleCount,
-            drawCallCount: 1)
+            // 草皮 / 土体 / 浸润带三组索引各用一种材质，即 3 次提交；
+            // 不再按「合并成 1 次」上报，避免预算表出现虚假数字。
+            drawCallCount: 3)
     }
 
     // MARK: - 边缘起伏

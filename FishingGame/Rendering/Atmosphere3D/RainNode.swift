@@ -4,6 +4,10 @@ import UIKit
 
 /// R4 雨丝层：单 draw call 的线段雨幕。竖直下落、出界回到顶部循环回收，
 /// 随相机平移跟随；阴雨预设关闭时整层隐藏，不产生任何 draw call。
+///
+/// 顶点数据每帧重写：SceneKit 的 `SCNGeometry.sources` 是只读属性，动态顶点只能
+/// 以整个 `SCNGeometry` 换新（索引与材质对象复用，不重复分配）。600 条雨丝即
+/// 1200 个顶点 / 14.4KB，单帧重写成本远低于一次材质状态切换。
 final class RainNode {
 
     let root = SCNNode()
@@ -28,7 +32,9 @@ final class RainNode {
     private let bottomY: Float = -0.4
 
     private var streaks: [Streak] = []
-    private var geometry: SCNGeometry?
+    /// 线段索引与材质整层复用；只有顶点源每帧替换。
+    private lazy var element = Self.lineElement(streakCount: count)
+    private lazy var material: SCNMaterial = Self.lineMaterial(alpha: alpha)
 
     init() {
         let spec = VisualSpec.Atmosphere3D.self
@@ -37,7 +43,11 @@ final class RainNode {
         fallSpeed = Float(spec.rainFallSpeedMps)
         streakLength = Float(spec.rainStreakM)
         alpha = CGFloat(spec.rainAlpha)
-        buildGeometry()
+        streaks = (0..<spec.rainCount).map { _ in
+            Streak(x: Float.random(in: -3.5...3.5),
+                   y: Float.random(in: -0.4...2.6),
+                   z: Float.random(in: -3.0...2.0))
+        }
         root.name = "rain"
         // 默认隐藏：只有阴雨预设开启时才显示，避免晴天白跑一套雨幕。
         root.isHidden = true
@@ -63,40 +73,23 @@ final class RainNode {
             }
             streaks[index] = streak
         }
-        refreshGeometry()
+        // 顶点换新；索引与材质复用，仍是一次 draw call。
+        root.geometry = Self.geometry(vertices: Self.vertices(for: streaks, length: streakLength),
+                                      element: element,
+                                      material: material)
         // 雨幕只跟随相机平移；不跟随俯仰（与远景视差同一原则，避免抬头时雨丝跟着漂移）。
         root.position = SCNVector3(cameraPosition.x, 0, cameraPosition.z)
     }
 
     // MARK: - 几何装配
 
-    private func buildGeometry() {
-        streaks = (0..<count).map { _ in
-            Streak(x: Float.random(in: -spreadX...spreadX),
-                   y: Float.random(in: bottomY...topY),
-                   z: Float.random(in: spreadZBack...spreadZFront))
-        }
-
-        let source = SCNGeometrySource(vertices: Self.vertices(for: streaks, length: streakLength))
-        let element = Self.lineElement(streakCount: count)
-
-        let material = SCNMaterial()
-        material.diffuse.contents = UIColor(white: 0.9, alpha: 1)
-        material.lightingModel = .constant
-        material.transparency = alpha
-        material.writesToDepthBuffer = false
-        material.isDoubleSided = true
-
+    private static func geometry(vertices: [SCNVector3],
+                                 element: SCNGeometryElement,
+                                 material: SCNMaterial) -> SCNGeometry {
+        let source = SCNGeometrySource(vertices: vertices)
         let geo = SCNGeometry(sources: [source], elements: [element])
         geo.materials = [material]
-        geometry = geo
-        root.geometry = geo
-    }
-
-    /// 每帧只重建顶点数据源，线段索引与材质保持不变，把分配压在 1200 个顶点以内。
-    private func refreshGeometry() {
-        guard let geo = geometry else { return }
-        geo.sources = [SCNGeometrySource(vertices: Self.vertices(for: streaks, length: streakLength))]
+        return geo
     }
 
     private static func vertices(for list: [Streak], length: Float) -> [SCNVector3] {
@@ -108,6 +101,16 @@ final class RainNode {
             vertices.append(SCNVector3(streak.x, streak.y - length, streak.z))
         }
         return vertices
+    }
+
+    private static func lineMaterial(alpha: CGFloat) -> SCNMaterial {
+        let material = SCNMaterial()
+        material.diffuse.contents = UIColor(white: 0.9, alpha: 1)
+        material.lightingModel = .constant
+        material.transparency = alpha
+        material.writesToDepthBuffer = false
+        material.isDoubleSided = true
+        return material
     }
 
     private static func lineElement(streakCount: Int) -> SCNGeometryElement {

@@ -50,10 +50,11 @@ final class AtmosphereDirector {
         // 水面染色沿用既有预设色板。
         waterMaterial?.diffuse.contents = preset.waterTint
 
-        // 雾：颜色随天光，浓度按预设档位——阴雨最厚、黄昏次之、日光最薄；
-        // 只做远景空气透视，不压住浮漂与近鱼。
+        // 雾：颜色随天光，衰减曲线按预设档位——阴雨最厚、黄昏次之、日光最薄；
+        // 只做远景空气透视，不压住浮漂与近鱼。SceneKit 没有「浓度」字段，
+        // 厚度由 fogDensityExponent（雾随距离增长的曲线指数）表达：指数越小雾越早变浓。
         scene?.fogColor = preset.skyColor
-        scene?.fogDensity = Self.fogDensity(for: preset)
+        scene?.fogDensityExponent = Self.fogExponent(for: preset)
         scene?.fogStartDistance = Self.fogStartDistance
         scene?.fogEndDistance = Self.fogEndDistance
 
@@ -74,11 +75,11 @@ final class AtmosphereDirector {
     private static let fogStartDistance: CGFloat = 6.0
     private static let fogEndDistance: CGFloat = 30.0
 
-    private static func fogDensity(for preset: LightingRig.Preset) -> CGFloat {
+    private static func fogExponent(for preset: LightingRig.Preset) -> CGFloat {
         switch preset {
-        case .day: return 0.006
-        case .dusk: return 0.010
-        case .overcast: return 0.014
+        case .day: return 2.0        // 曲线平缓：雾只吃住 20m 外的远景，天色通透
+        case .dusk: return 1.4       // 中等：中景开始发灰，黄昏空气感
+        case .overcast: return 0.8   // 曲线陡：6m 后迅速积雾，阴雨压抑感
         }
     }
 }

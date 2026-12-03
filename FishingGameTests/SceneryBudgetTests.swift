@@ -13,7 +13,9 @@ final class SceneryBudgetTests: XCTestCase {
         let build = ShorelineFactory3D.makeShoreline()
         XCTAssertGreaterThan(build.triangleCount, 0, "岸线必须有三角面")
         XCTAssertLessThanOrEqual(build.triangleCount, VisualSpec.Scenery3D.shoreTrisBudget)
-        XCTAssertEqual(build.drawCallCount, 1, "岸线合批为 1 次 draw call")
+        // 草皮 / 土体 / 浸润带三组索引三种材质，按图元数如实计 3 次提交。
+        XCTAssertEqual(build.drawCallCount, 3, "岸线三组材质的提交数")
+        XCTAssertLessThanOrEqual(build.drawCallCount, VisualSpec.Scenery3D.drawcallIncrementBudget)
     }
 
     // MARK: - ② 芦苇 / 水草预算
