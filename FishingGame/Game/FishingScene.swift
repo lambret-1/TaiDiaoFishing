@@ -191,8 +191,7 @@ final class FishingScene: SKScene {
         fogOverlay.strokeColor = .clear
         fogOverlay.alpha = 0
         fogOverlay.zPosition = 1.4
-        world.addChild(bottomOverlay)
-        world.addChild(fogOverlay)
+        // 这两个 overlay 在下方统一按 zPosition 顺序挂载，此处不得重复 addChild。
 
         skyWedge = SKShapeNode()
         skyWedge.fillColor = anchorColor("skyZenith", fallback: 0xBFE0F2)
