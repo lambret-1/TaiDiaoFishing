@@ -69,7 +69,6 @@ enum WaterFactory {
             // 平铺密度按 1.1m/格 折算：水面从 4m 铺到 44m 后，固定 6 格会糊成一块。
             let tiles = Float(max(sizeMeters / 1.1, 4))
             material.normal.contentsTransform = SCNMatrix4MakeScale(tiles, tiles, 1)
-            material.shaderModifiers = [.geometry: Self.geometryModifier]
         }
 
         // 材质必须真正挂到几何体上：SCNPlane 自带默认材质是 Blinn 白面，
@@ -102,6 +101,11 @@ enum WaterFactory {
     // MARK: - 着色器
 
     /// 顶点：3 组 Gerstner（GLSL，SceneKit shader modifier）
+    ///
+    /// **当前停用**：geometry 入口改写 `_geometry.position` 后，44m 水面在离屏快照里被
+    /// 拉成一个悬空多边形块（low 档无 shader 一向正常，正好对照定位），模拟器与快照两条
+    /// 渲染路径都复现。波形改由法线双速滚动承载（观感损失远小于水面变形），
+    /// 待真机验证 geometry modifier 行为后再开。
     private static let geometryModifier = """
     uniform float uTime;
     uniform float uAmp0;
