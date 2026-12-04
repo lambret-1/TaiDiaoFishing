@@ -81,6 +81,7 @@ final class Scene3DSnapshotTests: XCTestCase {
         guard let texture = view.texture(from: scene) else {
             throw XCTSkip("SKView 取不到纹理，2D 基线跳过")
         }
+        // SKTexture.cgImage() 在 iOS 上返回非可选 CGImage，不需要（也不允许）可选绑定。
         let cg = texture.cgImage()
         let upscaled = Self.upscale(cg, to: Self.pixelSize)
         let image = UIImage(cgImage: upscaled)
