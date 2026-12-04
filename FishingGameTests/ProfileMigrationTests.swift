@@ -136,7 +136,9 @@ final class ProfileMigrationTests: XCTestCase {
         var statsAfter = try XCTUnwrap(UserDefaults.standard.data(forKey: legacyStatsKey))
         XCTAssertEqual(statsAfter, statsBytes, "坏档回退过程中旧统计字节必须逐字节未变")
 
-        // 链路 3：备份也清掉 → 落默认档，旧统计字节依旧未变。
+        // 链路 3：备份恢复时主档会被就地自愈（写回 77），所以先把主档再次打成坏字节、
+        // 再清掉备份，才能逼出默认档分支；旧统计字节依旧逐字节未变。
+        UserDefaults.standard.set(garbage, forKey: mainKey)
         UserDefaults.standard.removeObject(forKey: backupKey)
         let third = ProfileStore()
         XCTAssertEqual(third.profile.coins, 0)
