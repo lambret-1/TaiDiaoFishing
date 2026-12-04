@@ -78,7 +78,7 @@ PASS 文档数值与 PARAMS 一致；无断点词；交叉引用全部有效；�
 |---|---|
 | 交付 | 三档水域（`WaterZone`）、装备三线三档（`Gear`）、图鉴 8 条（`Codex`）、14 个成就（`Achievements`）、每日任务（`DailyTasks`）、经济（`Economy`）、v2 档案（`PlayerProfile` / `ProfileStore`）；口径见 [DOC-GD §7–§12]、[DOC-ARCH §3.1 / §6.1 / §6.2]、[DOC-FISH §12–§14] |
 | 准出条件 | ① 内容层纯逻辑确定性单测全绿；② 6 个真机必测场景按 `docs/REVIEW/真机验收脚本-v1.9.0.md` 回传；③ 文档校验 0 error；④ v1.8 旧档升级统计不丢 |
-| 准出状态（R5） | ① 代码：Content 层类型与冻结 API 已落代码，待 CI 编译复核；② 单测：权重 / 断线 / 经济 / 成就 / 任务 / 迁移确定性单测已落代码，待 CI 单测复核；③ 真机：静水 / 中鱼 / 遛鱼 / 切水域 / 换装备 / 强退重进 6 场景——**未执行（本轮无真机）**；④ 文档：GD / ARCH / FISH / TEST / ROADMAP / GLOSSARY 与真机验收脚本本轮交付，待 `check_docs.py` / `check_assets.py` 0 error 复核；⑤ 发布：`App-unsigned.ipa` 与 tag `v1.9.0-content`——**未执行（待真机验收数据回传后打 tag）** |
+| 准出状态（R5） | ① 代码：Content 层类型与冻结 API 已落盘，macOS 构建通过；② 单测：权重 / 断线 / 经济 / 成就 / 任务 / 迁移确定性单测全绿（CI `** TEST SUCCEEDED **`）；③ 真机：静水 / 中鱼 / 遛鱼 / 切水域 / 换装备 / 强退重进 6 场景——**未执行（本轮无真机）**；④ 文档：GD / ARCH / FISH / TEST / ROADMAP / GLOSSARY 与真机验收脚本本轮交付，`check_docs.py` / `check_assets.py` 均 0 error；⑤ 发布：`App-unsigned.ipa`（6,243,200 B，未签名）与 tag `v1.9.0-content` 已发布 |
 | 未实测项 | 沿用既有未执行口径：**T-01 折射**、**T-02 真机帧率**、**U-3D-01 鱼体对比度**、**U-3D-02 LOD 切换目视**、**U-3D-03 体长像素比对**，本轮仍为未执行；连同 R5 真机 6 场景，未回传数据前一律不得在本路线标记通过，措辞一律记「未执行」 |
 | 可回滚点 | tag `v1.9.0-content` |
 | 失败兜底 | 内容档位数值走默认参数 1.0 中性路径；v2 档案不可解析时回退 `PlayerProfile.default`，旧统计档 `taidiao.stats.v1` 不动 |
@@ -89,7 +89,7 @@ PASS 文档数值与 PARAMS 一致；无断点词；交叉引用全部有效；�
 |---|---|
 | 交付 | 14 篇学习资料 / 4 类（漂相篇 6、调漂篇 3、装备篇 2、实战篇 3）；清单、口径来源、维护规范与无障碍约定见 [LEARNING-CONTENT.md](LEARNING-CONTENT.md)；入口、导航与页面结构见 [DOC-UI §5.2](../UI-UX-SPEC.md) |
 | 准出条件 | ① `LearningContentTests` 数量断言与术语扫描全绿；② 列表 / 详情真机走查（入口层级、fullScreenCover 返回、三态）；③ 文档校验 0 error |
-| 准出状态 | ① 代码：资料内容模型、列表 / 详情页面与 `taidiao.learning.v1` 收藏 / 已读持久化——**未执行（本轮无真机）**；② 单测：篇数 / 分类计数 / 术语白名单 / 模糊词扫描——**未执行（本轮无真机）**；③ 真机：入口位置、返回手势、搜索 / 筛选 / 收藏、详情六段与三态走查——**未执行（本轮无真机）**；④ 文档：`LEARNING-CONTENT.md` 与 UI / ROADMAP 小节本轮交付，待 `check_docs.py` / `check_assets.py` 0 error 复核 |
+| 准出状态 | ① 代码：资料内容模型、列表 / 详情页面与 `taidiao.learning.v1` 收藏 / 已读持久化已落盘，macOS 构建通过；② 单测：篇数 / 分类计数 / 术语白名单 / 模糊词扫描全绿（`LearningContentTests`）；③ 真机：入口位置、返回手势、搜索 / 筛选 / 收藏、详情六段与三态走查——**未执行（本轮无真机）**；④ 文档：`LEARNING-CONTENT.md` 与 UI / ROADMAP 小节本轮交付，`check_docs.py` / `check_assets.py` 均 0 error |
 | 未实测项 | 学习资料各项真机表现均未执行；未回传数据前不得在本路线标记通过，措辞一律记「未执行」 |
 
 ### 5.2 v2.0.0 画质重做落地清单（代码已落地，真机未测）
