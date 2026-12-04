@@ -12,9 +12,10 @@ final class Scene3DCompositionTests: XCTestCase {
 
         XCTAssertTrue(ratio.isFinite)
         XCTAssertTrue(anchor.isFinite)
-        // 水面占屏落在合理区间（基准 0.58–0.62，留容差给投影口径）。
-        XCTAssertGreaterThan(ratio, 0.3)
-        XCTAssertLessThan(ratio, 0.9)
+        // 水面从底边铺到水线；基准 0.58–0.62，投影口径留一档容差。
+        print("COMPOSITION waterRatio=\(ratio) floatAnchorY=\(anchor)")
+        XCTAssertGreaterThan(ratio, 0.5)
+        XCTAssertLessThan(ratio, 0.8)
         XCTAssertGreaterThan(anchor, 0)
         XCTAssertLessThan(anchor, 1)
     }

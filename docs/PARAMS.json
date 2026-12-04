@@ -2255,13 +2255,13 @@
       "source": "DOC-WATER §10.1"
     },
     "water.mesh.sizeM": {
-      "value": 4,
+      "value": 44,
       "unit": "m",
       "range": [
         4,
-        4
+        60
       ],
-      "default": 4,
+      "default": 44,
       "source": "DOC-WATER §10.1"
     },
     "water.normal.scroll1": {

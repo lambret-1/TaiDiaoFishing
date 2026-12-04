@@ -66,10 +66,15 @@ enum WaterFactory {
         if quality == .standard {
             material.normal.contents = normalTexture()
             material.normal.intensity = 0.85
-            // 兜底：即使自定义 uniform 不可用，法线也按固定频率平铺
-            material.normal.contentsTransform = SCNMatrix4MakeScale(6, 6, 1)
+            // 平铺密度按 1.1m/格 折算：水面从 4m 铺到 44m 后，固定 6 格会糊成一块。
+            let tiles = Float(max(sizeMeters / 1.1, 4))
+            material.normal.contentsTransform = SCNMatrix4MakeScale(tiles, tiles, 1)
             material.shaderModifiers = [.geometry: Self.geometryModifier]
         }
+
+        // 必须显式挂材质：SCNPlane 自带的默认材质是 Blinn 白面，
+        // 漏挂的话水面就是一块白板（离屏快照抓到的就是这个）。
+        plane.materials = [material]
 
         let node = SCNNode(geometry: plane)
         node.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
@@ -99,6 +104,9 @@ enum WaterFactory {
             let sheen = SCNPlane(width: sizeMeters * 0.98, height: sizeMeters * 0.98)
             let sheenMaterial = SCNMaterial()
             sheenMaterial.diffuse.contents = rippleTexture()
+            // 波纹层用一半密度，两层不同空间频率才有「水皮 + 波纹」的层次。
+            let sheenTiles = Float(max(sizeMeters / 2.2, 4))
+            sheenMaterial.diffuse.contentsTransform = SCNMatrix4MakeScale(sheenTiles, sheenTiles, 1)
             sheenMaterial.diffuse.wrapS = .repeat
             sheenMaterial.diffuse.wrapT = .repeat
             sheenMaterial.lightingModel = .constant

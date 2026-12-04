@@ -297,8 +297,11 @@ struct FishingScene3DView: UIViewRepresentable {
                 material.setValue(NSNumber(value: t), forKey: "uTime")
                 // 兜底层：法线按 0.02 uv/s 滚动（双速之一），保证任何机型都有流动感
                 let s1 = CGFloat(VisualSpec.Water3D.normalScroll1) * CGFloat(t)
+                // 平铺密度与 WaterFactory 的 1.1m/格 折算保持一致（44m 水面 ≈ 40 格）。
+                let normalTiles = Float(max(CGFloat(VisualSpec.Water3D.sizeM) / 1.1, 4))
                 material.normal.contentsTransform =
-                    SCNMatrix4Mult(SCNMatrix4MakeScale(6, 6, 1), SCNMatrix4MakeTranslation(Float(s1), Float(s1 * 0.62), 0))
+                    SCNMatrix4Mult(SCNMatrix4MakeScale(normalTiles, normalTiles, 1),
+                                   SCNMatrix4MakeTranslation(Float(s1), Float(s1 * 0.62), 0))
                 let s2 = CGFloat(VisualSpec.Water3D.normalScroll2) * CGFloat(t)
                 material.setValue(NSNumber(value: Double(s2)), forKey: "uScroll2")
             }
@@ -310,7 +313,9 @@ struct FishingScene3DView: UIViewRepresentable {
             if let sheenMaterial {
                 let s2 = CGFloat(VisualSpec.Water3D.normalScroll2) * CGFloat(t)
                 sheenMaterial.diffuse.contentsTransform =
-                    SCNMatrix4Mult(SCNMatrix4MakeScale(3, 3, 1), SCNMatrix4MakeTranslation(Float(s2), Float(s2 * 0.8), 0))
+                    SCNMatrix4Mult(SCNMatrix4MakeScale(Float(max(CGFloat(VisualSpec.Water3D.sizeM) / 2.2, 4)),
+                                                       Float(max(CGFloat(VisualSpec.Water3D.sizeM) / 2.2, 4)), 1),
+                                   SCNMatrix4MakeTranslation(Float(s2), Float(s2 * 0.8), 0))
             }
 
             // 氛围导演：读当前光照预设，变化时 1.2s 过渡联动水面 / 雾 / 环境光 / 远景 / 雨丝。

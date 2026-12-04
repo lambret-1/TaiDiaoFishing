@@ -1,0 +1,1000 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test -project FishingGame.xcodeproj -scheme FishingGame -destination "platform=iOS Simulator,id=7A2652BF-7906-405B-8874-BDCBE0DAEEE8" -configuration Release -derivedDataPath derived-data MARKETING_VERSION=1.9.0 CURRENT_PROJECT_VERSION=36 ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    CURRENT_PROJECT_VERSION = 36
+    ENABLE_TESTABILITY = YES
+    MARKETING_VERSION = 1.9.0
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'FishingGameTests' in project 'FishingGame'
+        ➜ Explicit dependency on target 'FishingGame' in project 'FishingGame'
+    Target 'FishingGame' in project 'FishingGame' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 2ddc7276146312b1b5dc540835f62ee7
+Build description path: /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/XCBuildData/2ddc7276146312b1b5dc540835f62ee7.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame.xcodeproj
+    builtin-create-build-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame-1e82b2b3187cba893b5e032a6c46b205-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame.xcodeproj
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame-1e82b2b3187cba893b5e032a6c46b205-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame.xcodeproj
+    builtin-create-build-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/empty-FishingGameTests.plist (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/empty-FishingGameTests.plist
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_const_extract_protocols.json (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftFileList (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftConstValuesFileList (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.LinkFileList (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-OutputFileMap.json (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.hmap (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.DependencyStaticMetadataFileList (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.DependencyMetadataFileList (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-project-headers.hmap (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-own-target-headers.hmap (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-generated-files.hmap (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-all-target-headers.hmap (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-all-non-framework-target-headers.hmap (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/empty-FishingGame.plist (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/empty-FishingGame.plist
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_const_extract_protocols.json (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftFileList (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftConstValuesFileList (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.LinkFileList (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-OutputFileMap.json (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.hmap (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.DependencyStaticMetadataFileList (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.DependencyMetadataFileList (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-project-headers.hmap (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-own-target-headers.hmap (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-generated-files.hmap (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-all-target-headers.hmap (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-all-non-framework-target-headers.hmap (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    write-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /bin/mkdir -p /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest
+
+MkDir /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /bin/mkdir -p /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns
+
+MkDir /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /bin/mkdir -p /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+MkDir /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /bin/mkdir -p /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app
+
+CpResource /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/proportion.json /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Resources/proportion.json (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Resources/proportion.json /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app
+
+MkDir /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/unthinned (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /bin/mkdir -p /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/thinned (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /bin/mkdir -p /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Assets.xcassets (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Assets.xcassets --compile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphonesimulator --bundle-identifier com.taidiao.fishinggame --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/libXCTestBundleInject.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/XCUnit.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/XCTestSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/XCTestCore.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/XCTest.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks/Testing.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks
+
+CompileAssetCatalogVariant thinned /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Assets.xcassets (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Assets.xcassets --compile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone18,1 --filter-for-device-os-version 26.2 --development-region en --target-device iphone --minimum-deployment-target 16.0 --platform iphonesimulator
+/* com.apple.actool.notices */
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Assets.xcassets: warning: Could not get trait set for device iPhone18,1 with version 26.2
+/* com.apple.actool.compilation-results */
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver FishingGame normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FishingGame -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -F /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-generated-files.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-own-target-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-project-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-Swift.h -working-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing -no-emit-module-separately-wmo
+
+SwiftCompile normal arm64 Compiling\ Achievements.swift,\ AchievementsView.swift,\ AtmosphereDirector.swift,\ AudioEngine.swift,\ BGMLibrary.swift,\ BackdropFactory3D.swift,\ BiteEngine.swift,\ Codex.swift,\ CodexView.swift,\ ContentSpec.swift,\ DailyTasks.swift,\ DesignSystem.swift,\ Economy.swift,\ EnvironmentTextureFactory.swift,\ Fish3DRig.swift,\ FishAppearanceDirector.swift,\ FishBodyNode.swift,\ FishLODPolicy.swift,\ FishMeshFactory.swift,\ FishMorphology.swift,\ FishShaderLibrary.swift,\ FishSplashNode.swift,\ FishSwimController.swift,\ FishTextureFactory.swift,\ FishingGameApp.swift,\ FishingScene.swift,\ FishingScene3DView.swift,\ FloatGuideView.swift,\ FloatNode.swift,\ FloatPhase.swift,\ GameStats.swift,\ GameView.swift,\ GameViewModel.swift,\ Gear.swift,\ Haptics.swift,\ HomeView.swift,\ LearningContent.swift,\ LearningDetailView.swift,\ LearningLibraryView.swift,\ LearningProgress.swift,\ MotionFilter.swift,\ OnboardingOverlay.swift,\ PlayerProfile.swift,\ PostProcessRig.swift,\ Proportion.swift,\ QualityTier.swift,\ RainNode.swift,\ Render3DHealthGuard.swift,\ RenderDiagnostics.swift,\ RenderPreference.swift,\ RigNode.swift,\ RodNode.swift,\ Scene3DBuilder.swift,\ Scene3DComposition.swift,\ Scene3DSnapshots.swift,\ SceneryBuild.swift,\ SettingsView.swift,\ ShopView.swift,\ ShorelineFactory3D.swift,\ ShorelineNode.swift,\ SkyFactory3D.swift,\ SpringSolver.swift,\ StyleChoicePreviewCard.swift,\ StyleChoiceView.swift,\ TasksView.swift,\ TuningSetup.swift,\ VegetationFactory3D.swift,\ VisualSpec.swift,\ WaterFactory.swift,\ WaterZone.swift,\ ZoneSelectView.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/Achievements.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/AchievementsView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Atmosphere3D/AtmosphereDirector.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Support/AudioEngine.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Support/BGMLibrary.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scenery/BackdropFactory3D.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/BiteEngine.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/Codex.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/CodexView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/ContentSpec.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/DailyTasks.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Support/DesignSystem.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/Economy.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/EnvironmentTextureFactory.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/Fish3DRig.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishAppearanceDirector.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/FishBodyNode.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishLODPolicy.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishMeshFactory.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishMorphology.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishShaderLibrary.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishSplashNode.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishSwimController.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Fish3D/FishTextureFactory.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/FishingGameApp.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/FishingScene.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/FishingScene3DView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/FloatGuideView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/FloatNode.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/FloatPhase.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Models/GameStats.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/GameView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/GameViewModel.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/Gear.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Support/Haptics.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/HomeView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/LearningContent.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/LearningDetailView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/LearningLibraryView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/LearningProgress.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/MotionFilter.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/OnboardingOverlay.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/PlayerProfile.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Atmosphere3D/PostProcessRig.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/Proportion.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Atmosphere3D/QualityTier.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Atmosphere3D/RainNode.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Render3DHealthGuard.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/RenderDiagnostics.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/RenderPreference.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/RigNode.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/RodNode.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scene3DBuilder.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scene3DComposition.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scene3DSnapshots.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scenery/SceneryBuild.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/SettingsView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/ShopView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scenery/ShorelineFactory3D.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/ShorelineNode.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/SkyFactory3D.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/SpringSolver.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/StyleChoicePreviewCard.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/StyleChoiceView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/TasksView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Models/TuningSetup.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scenery/VegetationFactory3D.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/VisualSpec.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/WaterFactory.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Content/WaterZone.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Views/ZoneSelectView.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'FishingGame' from project 'FishingGame')
+CompileSwift normal arm64 (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/FishingScene.swift:230:21: warning: immutable value 'spec' was never used; consider replacing with '_' or removing it
+        for (index, spec) in bgSpecs.enumerated() {
+                    ^~~~
+                    _
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Rendering/Scene3DComposition.swift:11:19: warning: value 'water' was defined but never used; consider replacing with boolean test
+        guard let water = Self.node(named: Scene3DBuilder.waterNodeName, in: scene) else { return 0 }
+              ~~~~^~~~~~~~
+                                                                                    != nil
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Game/ShorelineNode.swift:40:17: warning: immutable value 'index' was never used; consider replacing with '_' or removing it
+            for index in 0..<count {
+                ^~~~~
+                _
+
+SwiftDriver\ Compilation FishingGame normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FishingGame -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -F /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-generated-files.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-own-target-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-project-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-Swift.h -working-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing -no-emit-module-separately-wmo
+
+LinkAssetCatalog /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGame/Assets.xcassets (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-linkAssetCatalog --thinned /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app --plist-output /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/AppIcon60x60@2x.png (in target 'FishingGame' from project 'FishingGame')
+note: Emplaced /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/AppIcon76x76@2x~ipad.png (in target 'FishingGame' from project 'FishingGame')
+note: Emplaced /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Assets.car (in target 'FishingGame' from project 'FishingGame')
+
+ProcessInfoPlistFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Info.plist /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/empty-FishingGame.plist (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-infoPlistUtility /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/empty-FishingGame.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/assetcatalog_generated_info.plist -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Info.plist
+
+SwiftDriverJobDiscovery normal arm64 Compiling Achievements.swift, AchievementsView.swift, AtmosphereDirector.swift, AudioEngine.swift, BGMLibrary.swift, BackdropFactory3D.swift, BiteEngine.swift, Codex.swift, CodexView.swift, ContentSpec.swift, DailyTasks.swift, DesignSystem.swift, Economy.swift, EnvironmentTextureFactory.swift, Fish3DRig.swift, FishAppearanceDirector.swift, FishBodyNode.swift, FishLODPolicy.swift, FishMeshFactory.swift, FishMorphology.swift, FishShaderLibrary.swift, FishSplashNode.swift, FishSwimController.swift, FishTextureFactory.swift, FishingGameApp.swift, FishingScene.swift, FishingScene3DView.swift, FloatGuideView.swift, FloatNode.swift, FloatPhase.swift, GameStats.swift, GameView.swift, GameViewModel.swift, Gear.swift, Haptics.swift, HomeView.swift, LearningContent.swift, LearningDetailView.swift, LearningLibraryView.swift, LearningProgress.swift, MotionFilter.swift, OnboardingOverlay.swift, PlayerProfile.swift, PostProcessRig.swift, Proportion.swift, QualityTier.swift, RainNode.swift, Render3DHealthGuard.swift, RenderDiagnostics.swift, RenderPreference.swift, RigNode.swift, RodNode.swift, Scene3DBuilder.swift, Scene3DComposition.swift, Scene3DSnapshots.swift, SceneryBuild.swift, SettingsView.swift, ShopView.swift, ShorelineFactory3D.swift, ShorelineNode.swift, SkyFactory3D.swift, SpringSolver.swift, StyleChoicePreviewCard.swift, StyleChoiceView.swift, TasksView.swift, TuningSetup.swift, VegetationFactory3D.swift, VisualSpec.swift, WaterFactory.swift, WaterZone.swift, ZoneSelectView.swift, GeneratedAssetSymbols.swift (in target 'FishingGame' from project 'FishingGame')
+
+SwiftDriver\ Compilation\ Requirements FishingGame normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FishingGame -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -F /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-generated-files.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-own-target-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame-project-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-Swift.h -working-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/FishingGame-Swift.h /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-Swift.h (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame-Swift.h -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/DerivedSources/FishingGame-Swift.h
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftdoc (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftdoc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftmodule (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftmodule /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.abi.json (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.abi.json /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftsourceinfo (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftsourceinfo /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Ld /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/FishingGame normal (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -Os -L/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -L/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -F/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -F/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -filelist /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_lto.o -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.swiftmodule -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/FishingGame
+
+SwiftDriver FishingGameTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FishingGameTests -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftFileList -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-generated-files.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-own-target-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-project-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-Swift.h -working-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing -no-emit-module-separately-wmo
+
+SwiftCompile normal arm64 Compiling\ AudioMixTests.swift,\ BiteEngineTests.swift,\ ContentProgressTests.swift,\ EconomyTests.swift,\ Fish3DTests.swift,\ FishPresenceTests.swift,\ GearBalanceTests.swift,\ LearningContentTests.swift,\ ProfileMigrationTests.swift,\ ProportionAndTuningTests.swift,\ QualityPostProcessTests.swift,\ Render3DHealthGuardTests.swift,\ RenderPreferenceTests.swift,\ RendererModeTests.swift,\ SaveRestoreTests.swift,\ Scene3DCompositionTests.swift,\ Scene3DSnapshotTests.swift,\ SceneryBudgetTests.swift,\ StyleChoiceOnboardingTests.swift,\ WaterZoneTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/AudioMixTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/BiteEngineTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/ContentProgressTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/EconomyTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/Fish3DTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/FishPresenceTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/GearBalanceTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/LearningContentTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/ProfileMigrationTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/ProportionAndTuningTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/QualityPostProcessTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/Render3DHealthGuardTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/RenderPreferenceTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/RendererModeTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/SaveRestoreTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/Scene3DCompositionTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/Scene3DSnapshotTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/SceneryBudgetTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/StyleChoiceOnboardingTests.swift /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/WaterZoneTests.swift (in target 'FishingGameTests' from project 'FishingGame')
+CompileSwift normal arm64 (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    
+
+SwiftDriver\ Compilation FishingGameTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FishingGameTests -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftFileList -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-generated-files.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-own-target-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-project-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-Swift.h -working-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing -no-emit-module-separately-wmo
+
+GenerateDSYMFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app.dSYM /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/FishingGame (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/FishingGame -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app.dSYM
+
+ExtractAppIntentsMetadata (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name FishingGame --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.taidiao.fishinggame --output /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app --target-triple arm64-apple-ios16.0-simulator --binary-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/FishingGame --dependency-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame_dependency_info.dat --stringsdata-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftFileList --metadata-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/Objects-normal/arm64/FishingGame.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-04 01:57:56.188 appintentsmetadataprocessor[14179:41961] Starting appintentsmetadataprocessor export
+2026-12-04 01:57:56.223 appintentsmetadataprocessor[14179:41961] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/FishingGame --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/SystemExtensions --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Info.plist --temp-dir-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/ssu --bundle-id com.taidiao.fishinggame --product-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app --extracted-metadata-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/Metadata.appintents --metadata-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGame.build/FishingGame.DependencyMetadataFileList --archive-ssu-assets
+2026-12-04 01:57:56.443 appintentsnltrainingprocessor[14224:42068] Parsing options for appintentsnltrainingprocessor
+2026-12-04 01:57:56.444 appintentsnltrainingprocessor[14224:42068] No AppShortcuts found - Skipping.
+
+ProcessInfoPlistFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/Info.plist /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/empty-FishingGameTests.plist (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-infoPlistUtility /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/empty-FishingGameTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/Info.plist
+
+SwiftDriverJobDiscovery normal arm64 Compiling AudioMixTests.swift, BiteEngineTests.swift, ContentProgressTests.swift, EconomyTests.swift, Fish3DTests.swift, FishPresenceTests.swift, GearBalanceTests.swift, LearningContentTests.swift, ProfileMigrationTests.swift, ProportionAndTuningTests.swift, QualityPostProcessTests.swift, Render3DHealthGuardTests.swift, RenderPreferenceTests.swift, RendererModeTests.swift, SaveRestoreTests.swift, Scene3DCompositionTests.swift, Scene3DSnapshotTests.swift, SceneryBudgetTests.swift, StyleChoiceOnboardingTests.swift, WaterZoneTests.swift (in target 'FishingGameTests' from project 'FishingGame')
+
+SwiftDriver\ Compilation\ Requirements FishingGameTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FishingGameTests -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftFileList -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -swift-version 5 -I /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-generated-files.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-own-target-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests-project-headers.hmap -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-Swift.h -working-directory /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources/FishingGameTests-Swift.h /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-Swift.h (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests-Swift.h -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/DerivedSources/FishingGameTests-Swift.h
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftmodule (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftmodule /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftdoc (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftdoc /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.abi.json (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.abi.json /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftsourceinfo (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftsourceinfo /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGameTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Ld /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/FishingGameTests normal (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0-simulator -bundle -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -Os -L/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -L/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -F/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -bundle_loader /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/FishingGame -Xlinker -object_path_lto -Xlinker /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_lto.o -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.swiftmodule -framework XCTest -lXCTestSwiftSupport -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/FishingGameTests
+
+GenerateDSYMFile /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest.dSYM /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/FishingGameTests (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/FishingGameTests -o /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest.dSYM
+
+ExtractAppIntentsMetadata (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name FishingGameTests --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.taidiao.fishinggame.tests --output /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest --target-triple arm64-apple-ios16.0-simulator --binary-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/FishingGameTests --dependency-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests_dependency_info.dat --stringsdata-file /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftFileList --metadata-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/Objects-normal/arm64/FishingGameTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-04 01:58:24.900 appintentsmetadataprocessor[15243:44505] Starting appintentsmetadataprocessor export
+2026-12-04 01:58:24.912 appintentsmetadataprocessor[15243:44505] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/FishingGameTests --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/Frameworks --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/PlugIns --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/SystemExtensions --scan-folder /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/Info.plist --temp-dir-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/ssu --bundle-id com.taidiao.fishinggame.tests --product-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest --extracted-metadata-path /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Intermediates.noindex/FishingGame.build/Release-iphonesimulator/FishingGameTests.build/FishingGameTests.DependencyMetadataFileList --archive-ssu-assets
+2026-12-04 01:58:24.972 appintentsnltrainingprocessor[15244:44509] Parsing options for appintentsnltrainingprocessor
+2026-12-04 01:58:24.982 appintentsnltrainingprocessor[15244:44509] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-RegisterExecutionPolicyException /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest
+
+Touch /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest (in target 'FishingGameTests' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /usr/bin/touch -c /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app/PlugIns/FishingGameTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-RegisterExecutionPolicyException /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app
+
+Validate /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    builtin-validationUtility /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app (in target 'FishingGame' from project 'FishingGame')
+    cd /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing
+    /usr/bin/touch -c /Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Build/Products/Release-iphonesimulator/FishingGame.app
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'FishingGameTests' from project 'FishingGame')
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'FishingGame' from project 'FishingGame')
+2026-12-04 01:59:07.159904+0000 FishingGame[16727:48411] [stats] 无可用存档，按新档初始化
+2026-12-04 01:59:07.437569+0000 FishingGame[16727:48411] [Invalid Configuration] No symbol named 'coins' found in system symbol set
+2026-12-04 01:59:07.799734+0000 FishingGame[16727:48411] [Invalid Configuration] No symbol named 'coins' found in system symbol set
+2026-12-04 01:59:09.191297+0000 FishingGame[16727:48927] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x6000003c1a80> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-04 01:59:09.457562+0000 FishingGame[16727:48411] [UIFocus] SKView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-04 01:59:09.646133+0000 FishingGame[16727:48411] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-04 01:59:09.646291+0000 FishingGame[16727:48411] Errors found! Invalidating cache...
+Test Suite 'All tests' started at 2026-12-04 01:59:11.473.
+Test Suite 'FishingGameTests.xctest' started at 2026-12-04 01:59:11.475.
+Test Suite 'AudioMixTests' started at 2026-12-04 01:59:11.475.
+Test Case '-[FishingGameTests.AudioMixTests testBGMFormatAndDuration]' started.
+Test Case '-[FishingGameTests.AudioMixTests testBGMFormatAndDuration]' passed (0.080 seconds).
+Test Case '-[FishingGameTests.AudioMixTests testCrossfadeConstant]' started.
+Test Case '-[FishingGameTests.AudioMixTests testCrossfadeConstant]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.AudioMixTests testLoopSeamNoClick]' started.
+Test Case '-[FishingGameTests.AudioMixTests testLoopSeamNoClick]' passed (0.058 seconds).
+Test Case '-[FishingGameTests.AudioMixTests testSyncBudgetConstant]' started.
+Test Case '-[FishingGameTests.AudioMixTests testSyncBudgetConstant]' passed (0.001 seconds).
+Test Suite 'AudioMixTests' passed at 2026-12-04 01:59:11.617.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.140 (0.142) seconds
+Test Suite 'BiteEngineTests' started at 2026-12-04 01:59:11.617.
+Test Case '-[FishingGameTests.BiteEngineTests testDifficultyParametersAreSane]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testDifficultyParametersAreSane]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testFilterReachesBlackSlipPeak]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testFilterReachesBlackSlipPeak]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testFilterResetClearsState]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testFilterResetClearsState]' passed (0.036 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testFilterReturnOvershootWithinSpec]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testFilterReturnOvershootWithinSpec]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testFishEntersAfterIdle]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testFishEntersAfterIdle]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testInitialStateIsStill]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testInitialStateIsStill]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testLiftOnFakeScaresFish]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testLiftOnFakeScaresFish]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testLiftWhenIdleIsEmptyHook]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testLiftWhenIdleIsEmptyHook]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testOffsetStaysWithinDesignedRange]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testOffsetStaysWithinDesignedRange]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testResetClearsBigFishFlag]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testResetClearsBigFishFlag]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testScareCooldownReturnsToIdle]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testScareCooldownReturnsToIdle]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testSpringHandlesInvalidDelta]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testSpringHandlesInvalidDelta]' passed (0.051 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testSpringSettlesWithinSpec]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testSpringSettlesWithinSpec]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testTrueWindowLiftHooks]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testTrueWindowLiftHooks]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.BiteEngineTests testWindowTimeoutEmitsMissedWindowAndFishLeaves]' started.
+Test Case '-[FishingGameTests.BiteEngineTests testWindowTimeoutEmitsMissedWindowAndFishLeaves]' passed (0.001 seconds).
+Test Suite 'BiteEngineTests' passed at 2026-12-04 01:59:11.719.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.098 (0.102) seconds
+Test Suite 'ContentProgressTests' started at 2026-12-04 01:59:11.741.
+Test Case '-[FishingGameTests.ContentProgressTests testAchievementCoinsWithinRangeAndCopyReadable]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testAchievementCoinsWithinRangeAndCopyReadable]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testAchievementIDsUniqueAndMandatoryPresent]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testAchievementIDsUniqueAndMandatoryPresent]' passed (0.003 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testAdultRarity]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testAdultRarity]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testAlreadyUnlockedAchievementsAreNotReturnedAgain]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testAlreadyUnlockedAchievementsAreNotReturnedAgain]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testCatalogKeysFixedOrderAndUnique]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testCatalogKeysFixedOrderAndUnique]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testCatalogKeysUnrevealedByDefault]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testCatalogKeysUnrevealedByDefault]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateBigFishBoundary]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateBigFishBoundary]' passed (0.035 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateCodexBoundary]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateCodexBoundary]' passed (0.007 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateNoBreakBoundary]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateNoBreakBoundary]' passed (0.007 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluatePreservesCatalogOrder]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluatePreservesCatalogOrder]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateStreakBoundary]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateStreakBoundary]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateTotalFishBoundary]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testEvaluateTotalFishBoundary]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testJuvenileRarityDowngrades]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testJuvenileRarityDowngrades]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testKeyDisplayNames]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testKeyDisplayNames]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testRarityMultipliersReferenceSpec]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testRarityMultipliersReferenceSpec]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testRegisterFirstCaptureCreatesEntry]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testRegisterFirstCaptureCreatesEntry]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testRegisterKeepsFirstCatchTime]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testRegisterKeepsFirstCatchTime]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ContentProgressTests testRegisterTakesMaxLengthAndAccumulatesCount]' started.
+Test Case '-[FishingGameTests.ContentProgressTests testRegisterTakesMaxLengthAndAccumulatesCount]' passed (0.000 seconds).
+Test Suite 'ContentProgressTests' passed at 2026-12-04 01:59:11.842.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.062 (0.101) seconds
+Test Suite 'EconomyTests' started at 2026-12-04 01:59:11.842.
+Test Case '-[FishingGameTests.EconomyTests testCurveRedLinesAreModelEstimate]' started.
+Test Case '-[FishingGameTests.EconomyTests testCurveRedLinesAreModelEstimate]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.EconomyTests testDayKeySwitchesAtFourAM]' started.
+Test Case '-[FishingGameTests.EconomyTests testDayKeySwitchesAtFourAM]' passed (0.005 seconds).
+Test Case '-[FishingGameTests.EconomyTests testGenerateDiffersAcrossDays]' started.
+Test Case '-[FishingGameTests.EconomyTests testGenerateDiffersAcrossDays]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.EconomyTests testGenerateExactlyThreeTasksWithRewardsInRange]' started.
+Test Case '-[FishingGameTests.EconomyTests testGenerateExactlyThreeTasksWithRewardsInRange]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.EconomyTests testGenerateIsIdempotentForSameDayAndSeed]' started.
+Test Case '-[FishingGameTests.EconomyTests testGenerateIsIdempotentForSameDayAndSeed]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.EconomyTests testRoundsToAffordBoundary]' started.
+Test Case '-[FishingGameTests.EconomyTests testRoundsToAffordBoundary]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.EconomyTests testSellPriceMatrix]' started.
+Test Case '-[FishingGameTests.EconomyTests testSellPriceMatrix]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.EconomyTests testSellPriceZeroWeightReturnsFloorOne]' started.
+Test Case '-[FishingGameTests.EconomyTests testSellPriceZeroWeightReturnsFloorOne]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.EconomyTests testTaskIDsFollowDayKey]' started.
+Test Case '-[FishingGameTests.EconomyTests testTaskIDsFollowDayKey]' passed (0.000 seconds).
+Test Suite 'EconomyTests' passed at 2026-12-04 01:59:11.860.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.009 (0.018) seconds
+Test Suite 'Fish3DTests' started at 2026-12-04 01:59:11.860.
+Test Case '-[FishingGameTests.Fish3DTests testDepthRatiosMatchSpec]' started.
+Test Case '-[FishingGameTests.Fish3DTests testDepthRatiosMatchSpec]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.Fish3DTests testLOD0MeasuredLengthWithinTolerance]' started.
+Test Case '-[FishingGameTests.Fish3DTests testLOD0MeasuredLengthWithinTolerance]' passed (2.710 seconds).
+Test Case '-[FishingGameTests.Fish3DTests testLOD0MeshSpec]' started.
+Test Case '-[FishingGameTests.Fish3DTests testLOD0MeshSpec]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.Fish3DTests testLODPolicyThresholds]' started.
+Test Case '-[FishingGameTests.Fish3DTests testLODPolicyThresholds]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.Fish3DTests testWaveParametersInRange]' started.
+Test Case '-[FishingGameTests.Fish3DTests testWaveParametersInRange]' passed (0.002 seconds).
+Test Suite 'Fish3DTests' passed at 2026-12-04 01:59:14.585.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 2.715 (2.725) seconds
+Test Suite 'FishPresenceTests' started at 2026-12-04 01:59:14.585.
+Test Case '-[FishingGameTests.FishPresenceTests testDirectorResetAfterWindowCloses]' started.
+Test Case '-[FishingGameTests.FishPresenceTests testDirectorResetAfterWindowCloses]' passed (0.023 seconds).
+Test Case '-[FishingGameTests.FishPresenceTests testDirectorStaysHiddenWhenNotShowing]' started.
+Test Case '-[FishingGameTests.FishPresenceTests testDirectorStaysHiddenWhenNotShowing]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.FishPresenceTests testDirectorTimelineBreachUnderwaterShowcaseFinished]' started.
+Test Case '-[FishingGameTests.FishPresenceTests testDirectorTimelineBreachUnderwaterShowcaseFinished]' passed (0.006 seconds).
+Test Case '-[FishingGameTests.FishPresenceTests testHookedVisibleWithinRevealWindow]' started.
+Test Case '-[FishingGameTests.FishPresenceTests testHookedVisibleWithinRevealWindow]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.FishPresenceTests testNotHookedFishNodeCountAlwaysZero]' started.
+Test Case '-[FishingGameTests.FishPresenceTests testNotHookedFishNodeCountAlwaysZero]' passed (0.000 seconds).
+Test Suite 'FishPresenceTests' passed at 2026-12-04 01:59:14.617.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.030 (0.032) seconds
+Test Suite 'GearBalanceTests' started at 2026-12-04 01:59:14.617.
+Test Case '-[FishingGameTests.GearBalanceTests testBobberTierValuesMatchContentSpec]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testBobberTierValuesMatchContentSpec]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testBreakChanceFormulaAndCap]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testBreakChanceFormulaAndCap]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testBreakThresholdMonotonic]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testBreakThresholdMonotonic]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testCatalogAllItemIDs]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testCatalogAllItemIDs]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testLineTierValuesMatchContentSpec]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testLineTierValuesMatchContentSpec]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testNewbieLoadoutStableOnPondCrucian]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testNewbieLoadoutStableOnPondCrucian]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testPricesAndTotalGearCost]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testPricesAndTotalGearCost]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testReplacingGearByItemID]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testReplacingGearByItemID]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testRodTierValuesMatchContentSpec]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testRodTierValuesMatchContentSpec]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testRoundsToAfford]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testRoundsToAfford]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testTopLoadoutKeepsBreakChanceFloor]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testTopLoadoutKeepsBreakChanceFloor]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.GearBalanceTests testWindowScaleMonotonicAcrossCombos]' started.
+Test Case '-[FishingGameTests.GearBalanceTests testWindowScaleMonotonicAcrossCombos]' passed (0.000 seconds).
+Test Suite 'GearBalanceTests' passed at 2026-12-04 01:59:14.646.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.008 (0.029) seconds
+Test Suite 'LearningContentTests' started at 2026-12-04 01:59:14.646.
+Test Case '-[FishingGameTests.LearningContentTests testArticleFieldsAreNonEmptyAndWithinLengthBounds]' started.
+Test Case '-[FishingGameTests.LearningContentTests testArticleFieldsAreNonEmptyAndWithinLengthBounds]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testArticlesInCategoryKeepCatalogOrder]' started.
+Test Case '-[FishingGameTests.LearningContentTests testArticlesInCategoryKeepCatalogOrder]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testCatalogHasFourteenUniqueArticles]' started.
+Test Case '-[FishingGameTests.LearningContentTests testCatalogHasFourteenUniqueArticles]' passed (0.010 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testCategoryDistributionMatchesFixedCatalog]' started.
+Test Case '-[FishingGameTests.LearningContentTests testCategoryDistributionMatchesFixedCatalog]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testCorruptedArchiveLoadsEmptyProgressWithoutCrashing]' started.
+Test Case '-[FishingGameTests.LearningContentTests testCorruptedArchiveLoadsEmptyProgressWithoutCrashing]' passed (0.022 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testEmptyQueryReturnsAllArticles]' started.
+Test Case '-[FishingGameTests.LearningContentTests testEmptyQueryReturnsAllArticles]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testFakeBiteWindowDoesNotContainTrueBiteNames]' started.
+Test Case '-[FishingGameTests.LearningContentTests testFakeBiteWindowDoesNotContainTrueBiteNames]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testFloatCategoryCoversAllSevenBiteTypes]' started.
+Test Case '-[FishingGameTests.LearningContentTests testFloatCategoryCoversAllSevenBiteTypes]' passed (0.013 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testNoFuzzyHedgingWords]' started.
+Test Case '-[FishingGameTests.LearningContentTests testNoFuzzyHedgingWords]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testNoMatchReturnsEmpty]' started.
+Test Case '-[FishingGameTests.LearningContentTests testNoMatchReturnsEmpty]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testResetClearsProgressAndPersistsEmptyState]' started.
+Test Case '-[FishingGameTests.LearningContentTests testResetClearsProgressAndPersistsEmptyState]' passed (0.006 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testSearchHitsByKeyword]' started.
+Test Case '-[FishingGameTests.LearningContentTests testSearchHitsByKeyword]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testSearchIsCaseAndWhitespaceInsensitive]' started.
+Test Case '-[FishingGameTests.LearningContentTests testSearchIsCaseAndWhitespaceInsensitive]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testStoreDoesNotTouchLegacyStatsOrProfileKeys]' started.
+Test Case '-[FishingGameTests.LearningContentTests testStoreDoesNotTouchLegacyStatsOrProfileKeys]' passed (0.009 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testToggleFavoriteAndMarkReadRoundTripAfterReload]' started.
+Test Case '-[FishingGameTests.LearningContentTests testToggleFavoriteAndMarkReadRoundTripAfterReload]' passed (0.004 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testToggleFavoriteRemovesExistingFavorite]' started.
+Test Case '-[FishingGameTests.LearningContentTests testToggleFavoriteRemovesExistingFavorite]' passed (0.003 seconds).
+Test Case '-[FishingGameTests.LearningContentTests testTuningCategoryCoversRequiredTerms]' started.
+Test Case '-[FishingGameTests.LearningContentTests testTuningCategoryCoversRequiredTerms]' passed (0.001 seconds).
+Test Suite 'LearningContentTests' passed at 2026-12-04 01:59:14.731.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.081 (0.085) seconds
+Test Suite 'ProfileMigrationTests' started at 2026-12-04 01:59:14.745.
+Test Case '-[FishingGameTests.ProfileMigrationTests testBackupHoldsPreviousSnapshotAfterSecondSave]' started.
+Test Case '-[FishingGameTests.ProfileMigrationTests testBackupHoldsPreviousSnapshotAfterSecondSave]' passed (0.014 seconds).
+Test Case '-[FishingGameTests.ProfileMigrationTests testCorruptedMainFallsBackWithoutTouchingLegacyStats]' started.
+Test Case '-[FishingGameTests.ProfileMigrationTests testCorruptedMainFallsBackWithoutTouchingLegacyStats]' passed (0.012 seconds).
+Test Case '-[FishingGameTests.ProfileMigrationTests testEmptyDiskLoadsDefaultAndMarksMigrated]' started.
+Test Case '-[FishingGameTests.ProfileMigrationTests testEmptyDiskLoadsDefaultAndMarksMigrated]' passed (0.004 seconds).
+Test Case '-[FishingGameTests.ProfileMigrationTests testOldSchemaVersionIsUpgradedToTwo]' started.
+Test Case '-[FishingGameTests.ProfileMigrationTests testOldSchemaVersionIsUpgradedToTwo]' passed (0.020 seconds).
+Test Case '-[FishingGameTests.ProfileMigrationTests testPartialLegacyArchiveKeepsKnownFieldsAndDefaultsMissing]' started.
+Test Case '-[FishingGameTests.ProfileMigrationTests testPartialLegacyArchiveKeepsKnownFieldsAndDefaultsMissing]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ProfileMigrationTests testSaveReloadRoundTripPreservesFields]' started.
+Test Case '-[FishingGameTests.ProfileMigrationTests testSaveReloadRoundTripPreservesFields]' passed (0.007 seconds).
+Test Suite 'ProfileMigrationTests' passed at 2026-12-04 01:59:14.805.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.058 (0.060) seconds
+Test Suite 'ProportionAndTuningTests' started at 2026-12-04 01:59:14.805.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testDefaultTuningIsNeutral]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testDefaultTuningIsNeutral]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testEngineRespectsTuningWindow]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testEngineRespectsTuningWindow]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testEyeUnitStaysReadable]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testEyeUnitStaysReadable]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testFishLengthMeetsOnScreenMinimum]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testFishLengthMeetsOnScreenMinimum]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testHigherFishEyesReducesAmplitude]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testHigherFishEyesReducesAmplitude]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testHigherFloatEyesShortensWindow]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testHigherFloatEyesShortensWindow]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testProportionTableLoadsFromBundle]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testProportionTableLoadsFromBundle]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testRealisticFishTexturesExist]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testRealisticFishTexturesExist]' passed (0.108 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testScaleModelClampsOnSmallScreens]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testScaleModelClampsOnSmallScreens]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testScaleModelConvertsMetersToPoints]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testScaleModelConvertsMetersToPoints]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testTuningClampsInputRange]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testTuningClampsInputRange]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testVisibleEyesIsContinuous]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testVisibleEyesIsContinuous]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.ProportionAndTuningTests testWaterOccupiesDesignedShare]' started.
+Test Case '-[FishingGameTests.ProportionAndTuningTests testWaterOccupiesDesignedShare]' passed (0.002 seconds).
+Test Suite 'ProportionAndTuningTests' passed at 2026-12-04 01:59:14.944.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.115 (0.139) seconds
+Test Suite 'QualityPostProcessTests' started at 2026-12-04 01:59:14.947.
+Test Case '-[FishingGameTests.QualityPostProcessTests testInvalidRawValueFallsBackToMedium]' started.
+Test Case '-[FishingGameTests.QualityPostProcessTests testInvalidRawValueFallsBackToMedium]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.QualityPostProcessTests testPostProcessIndividualSwitches]' started.
+Test Case '-[FishingGameTests.QualityPostProcessTests testPostProcessIndividualSwitches]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.QualityPostProcessTests testTierPostProcessMapping]' started.
+Test Case '-[FishingGameTests.QualityPostProcessTests testTierPostProcessMapping]' passed (0.047 seconds).
+Test Case '-[FishingGameTests.QualityPostProcessTests testTierWaterQualityMapping]' started.
+Test Case '-[FishingGameTests.QualityPostProcessTests testTierWaterQualityMapping]' passed (0.000 seconds).
+Test Suite 'QualityPostProcessTests' passed at 2026-12-04 01:59:14.998.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.051 (0.051) seconds
+Test Suite 'Render3DHealthGuardTests' started at 2026-12-04 01:59:14.999.
+Test Case '-[FishingGameTests.Render3DHealthGuardTests testEvaluateSkipsWhenPersistedSpriteKit]' started.
+Test Case '-[FishingGameTests.Render3DHealthGuardTests testEvaluateSkipsWhenPersistedSpriteKit]' passed (0.003 seconds).
+Test Case '-[FishingGameTests.Render3DHealthGuardTests testGuardStartsWithoutFallback]' started.
+Test Case '-[FishingGameTests.Render3DHealthGuardTests testGuardStartsWithoutFallback]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.Render3DHealthGuardTests testMarkAliveIsSafeToCall]' started.
+Test Case '-[FishingGameTests.Render3DHealthGuardTests testMarkAliveIsSafeToCall]' passed (0.001 seconds).
+Test Suite 'Render3DHealthGuardTests' passed at 2026-12-04 01:59:15.005.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'RenderPreferenceTests' started at 2026-12-04 01:59:15.006.
+Test Case '-[FishingGameTests.RenderPreferenceTests testDefaultIsFixedScene3dAndMedium]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testDefaultIsFixedScene3dAndMedium]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testExplicitRendererChoiceSurvivesMigration]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testExplicitRendererChoiceSurvivesMigration]' passed (0.006 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testFallbackRecordsReasonWithoutRewritingPersistedPreference]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testFallbackRecordsReasonWithoutRewritingPersistedPreference]' passed (0.003 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testLegacyAutoMapsToMedium]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testLegacyAutoMapsToMedium]' passed (0.014 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testLegacyBasicMapsToLow]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testLegacyBasicMapsToLow]' passed (0.005 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testLegacyStandardMapsToMedium]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testLegacyStandardMapsToMedium]' passed (0.004 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testMigrationDoesNotTouchStyleGate]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testMigrationDoesNotTouchStyleGate]' passed (0.003 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testMigrationWritesDefaultsAndIsIdempotent]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testMigrationWritesDefaultsAndIsIdempotent]' passed (0.004 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testQualityTierCasesAndDisplayName]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testQualityTierCasesAndDisplayName]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.RenderPreferenceTests testQualityTierPersistsRoundTrip]' started.
+Test Case '-[FishingGameTests.RenderPreferenceTests testQualityTierPersistsRoundTrip]' passed (0.003 seconds).
+Test Suite 'RenderPreferenceTests' passed at 2026-12-04 01:59:15.060.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.044 (0.054) seconds
+Test Suite 'RendererModeTests' started at 2026-12-04 01:59:15.060.
+Test Case '-[FishingGameTests.RendererModeTests testBothRenderersDriveSameEngineInvariants]' started.
+Test Case '-[FishingGameTests.RendererModeTests testBothRenderersDriveSameEngineInvariants]' passed (0.015 seconds).
+Test Case '-[FishingGameTests.RendererModeTests testDiagnosticsExportContainsAllFields]' started.
+Test Case '-[FishingGameTests.RendererModeTests testDiagnosticsExportContainsAllFields]' passed (0.007 seconds).
+Test Case '-[FishingGameTests.RendererModeTests testDiagnosticsFrameSamplingProducesFps]' started.
+Test Case '-[FishingGameTests.RendererModeTests testDiagnosticsFrameSamplingProducesFps]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.RendererModeTests testRendererModeRoundTrip]' started.
+Test Case '-[FishingGameTests.RendererModeTests testRendererModeRoundTrip]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.RendererModeTests testStandardTierMeshAndFeatures]' started.
+Test Case '-[FishingGameTests.RendererModeTests testStandardTierMeshAndFeatures]' passed (0.000 seconds).
+Test Case '-[FishingGameTests.RendererModeTests testWaterQualityResolvesToConcreteTier]' started.
+Test Case '-[FishingGameTests.RendererModeTests testWaterQualityResolvesToConcreteTier]' passed (0.000 seconds).
+Test Suite 'RendererModeTests' passed at 2026-12-04 01:59:15.096.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.025 (0.036) seconds
+Test Suite 'SaveRestoreTests' started at 2026-12-04 01:59:15.096.
+Test Case '-[FishingGameTests.SaveRestoreTests testCorruptedMainArchiveKeepsValidBackup]' started.
+Test Case '-[FishingGameTests.SaveRestoreTests testCorruptedMainArchiveKeepsValidBackup]' passed (0.024 seconds).
+Test Case '-[FishingGameTests.SaveRestoreTests testEmptyArchiveLoadsZeroValues]' started.
+Test Case '-[FishingGameTests.SaveRestoreTests testEmptyArchiveLoadsZeroValues]' passed (0.007 seconds).
+Test Case '-[FishingGameTests.SaveRestoreTests testPartiallyCorruptedJsonPreservesParsableFields]' started.
+Test Case '-[FishingGameTests.SaveRestoreTests testPartiallyCorruptedJsonPreservesParsableFields]' passed (0.007 seconds).
+Test Case '-[FishingGameTests.SaveRestoreTests testRecordBatchThenPersistedArchiveRoundTrips]' started.
+Test Case '-[FishingGameTests.SaveRestoreTests testRecordBatchThenPersistedArchiveRoundTrips]' passed (0.010 seconds).
+Test Suite 'SaveRestoreTests' passed at 2026-12-04 01:59:15.146.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.049 (0.050) seconds
+Test Suite 'Scene3DCompositionTests' started at 2026-12-04 01:59:15.146.
+Test Case '-[FishingGameTests.Scene3DCompositionTests testCompositionRatiosFiniteForBuiltScene]' started.
+2026-12-04 01:59:20.767038+0000 FishingGame[16727:48923] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-04 01:59:20.767331+0000 FishingGame[16727:48923] Errors found! Invalidating cache...
+2026-12-04 01:59:21.663728+0000 FishingGame[16727:48923] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:21.664457+0000 FishingGame[16727:48923] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:21.664615+0000 FishingGame[16727:48923] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:21.664661+0000 FishingGame[16727:48923] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:21.664749+0000 FishingGame[16727:48923] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:21.664787+0000 FishingGame[16727:48923] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:21.879735+0000 FishingGame[16727:48923] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:21.879830+0000 FishingGame[16727:48923] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:22.126453+0000 FishingGame[16727:48923] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:22.126627+0000 FishingGame[16727:48923] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:22.127553+0000 FishingGame[16727:48923] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:22.127658+0000 FishingGame[16727:48923] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:22.600422+0000 FishingGame[16727:48923] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:22.600534+0000 FishingGame[16727:48923] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/Scene3DCompositionTests.swift:19: error: -[FishingGameTests.Scene3DCompositionTests testCompositionRatiosFiniteForBuiltScene] : XCTAssertLessThan failed: ("3.520189614144308") is not less than ("1.0")
+Test Case '-[FishingGameTests.Scene3DCompositionTests testCompositionRatiosFiniteForBuiltScene]' failed (10.813 seconds).
+Test Case '-[FishingGameTests.Scene3DCompositionTests testMissingNodesReturnZero]' started.
+Test Case '-[FishingGameTests.Scene3DCompositionTests testMissingNodesReturnZero]' passed (0.002 seconds).
+Test Suite 'Scene3DCompositionTests' failed at 2026-12-04 01:59:25.961.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 10.815 (10.815) seconds
+Test Suite 'Scene3DSnapshotTests' started at 2026-12-04 01:59:25.961.
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testCameraCompositionContract]' started.
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testCameraCompositionContract]' passed (0.038 seconds).
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testRender2DBaseline]' started.
+2026-12-04 01:59:26.009726+0000 FishingGame[16727:48411] [UIFocus] SKView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+SNAPSHOT_DIR=/Users/runner/Library/Developer/CoreSimulator/Devices/7A2652BF-7906-405B-8874-BDCBE0DAEEE8/data/Containers/Data/Application/B65CCF3F-3B47-4D14-BE30-53643B806AE8/tmp/3d-snapshots
+SNAPSHOT_FILE=2D-baseline.png
+SNAPSHOT_COUNT=1
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testRender2DBaseline]' passed (1.783 seconds).
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testRenderNineSnapshots]' started.
+2026-12-04 01:59:27.845874+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.846181+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.846416+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.846512+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.846696+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.846743+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.851174+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.851277+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.855251+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.855430+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.856063+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.856125+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.899344+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:27.899559+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.303613+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.303867+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.304052+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.304098+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.304197+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.304251+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.317184+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.317403+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.324555+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.324729+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.325218+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.325283+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.333491+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.333593+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.762627+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.762791+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.762956+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.763010+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.763143+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.763190+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.764344+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.764497+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.768393+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.768506+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.768962+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.769024+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.774598+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:28.774805+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.121584+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.121859+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.122066+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.122130+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.122246+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.122284+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.122930+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.123001+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.127182+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.127386+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.128018+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.128121+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.132027+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.132321+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.518988+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.519136+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.519281+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.519333+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.519434+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.519473+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.520105+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.520170+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.523090+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.523278+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.523728+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.523785+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.526760+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.526865+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.935675+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.935803+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.935935+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.935981+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.936095+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.936136+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.936872+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.936914+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.940176+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.940292+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.940769+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.940962+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.946306+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:29.946499+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.369304+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.369548+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.369825+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.369881+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.370029+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.370109+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.370941+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.371021+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.375988+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.376264+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.377480+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.377675+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.385166+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.385363+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.742683+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.742790+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.743036+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.743090+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.743201+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.743249+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.743933+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.744053+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.747158+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.747902+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.748391+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.748465+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.750876+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:30.750933+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.145438+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.145663+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.145848+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.145908+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.146020+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.146069+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.146881+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.146964+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.149878+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.149996+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.150396+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.150452+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.153363+0000 FishingGame[16727:48411] [SceneKit] Error: Invalid index size (8 bytes per index)
+2026-12-04 01:59:31.153466+0000 FishingGame[16727:48411] [SceneKit] Unreachable code: Invalid index size (8 bytes per index)
+SNAPSHOT_DIR=/Users/runner/Library/Developer/CoreSimulator/Devices/7A2652BF-7906-405B-8874-BDCBE0DAEEE8/data/Containers/Data/Application/B65CCF3F-3B47-4D14-BE30-53643B806AE8/tmp/3d-snapshots
+SNAPSHOT_FILE=3D-day-low.png
+SNAPSHOT_FILE=3D-day-medium.png
+SNAPSHOT_FILE=3D-day-high.png
+SNAPSHOT_FILE=3D-dusk-low.png
+SNAPSHOT_FILE=3D-dusk-medium.png
+SNAPSHOT_FILE=3D-dusk-high.png
+SNAPSHOT_FILE=3D-overcast-low.png
+SNAPSHOT_FILE=3D-overcast-medium.png
+SNAPSHOT_FILE=3D-overcast-high.png
+SNAPSHOT_COUNT=9
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testRenderNineSnapshots]' passed (3.772 seconds).
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testSkyAndBackdropPresent]' started.
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testSkyAndBackdropPresent]' passed (0.062 seconds).
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testWaterNodeExistsWithGeometry]' started.
+/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/FishingGameTests/Scene3DSnapshotTests.swift:123: error: -[FishingGameTests.Scene3DSnapshotTests testWaterNodeExistsWithGeometry] : XCTAssertEqual failed: ("Optional(__C.SCNLightingModel(_rawValue: SCNLightingModelBlinn))") is not equal to ("Optional(__C.SCNLightingModel(_rawValue: SCNLightingModelPhysicallyBased))") - 水面材质应为 physicallyBased
+Test Case '-[FishingGameTests.Scene3DSnapshotTests testWaterNodeExistsWithGeometry]' failed (0.053 seconds).
+Test Suite 'Scene3DSnapshotTests' failed at 2026-12-04 01:59:31.684.
+	 Executed 5 tests, with 1 failure (0 unexpected) in 5.709 (5.722) seconds
+Test Suite 'SceneryBudgetTests' started at 2026-12-04 01:59:31.684.
+Test Case '-[FishingGameTests.SceneryBudgetTests testBackdropBudget]' started.
+Test Case '-[FishingGameTests.SceneryBudgetTests testBackdropBudget]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.SceneryBudgetTests testReedsBudget]' started.
+Test Case '-[FishingGameTests.SceneryBudgetTests testReedsBudget]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.SceneryBudgetTests testShorelineBudget]' started.
+Test Case '-[FishingGameTests.SceneryBudgetTests testShorelineBudget]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.SceneryBudgetTests testTotalDrawCallIncrement]' started.
+Test Case '-[FishingGameTests.SceneryBudgetTests testTotalDrawCallIncrement]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.SceneryBudgetTests testWaterGrassBudget]' started.
+Test Case '-[FishingGameTests.SceneryBudgetTests testWaterGrassBudget]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.SceneryBudgetTests testWindControllerRegistrationAndAmplitude]' started.
+Test Case '-[FishingGameTests.SceneryBudgetTests testWindControllerRegistrationAndAmplitude]' passed (0.037 seconds).
+Test Suite 'SceneryBudgetTests' passed at 2026-12-04 01:59:31.728.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.043 (0.044) seconds
+Test Suite 'StyleChoiceOnboardingTests' started at 2026-12-04 01:59:31.728.
+Test Case '-[FishingGameTests.StyleChoiceOnboardingTests testPersistSelectionWritesRendererAndGate]' started.
+Test Case '-[FishingGameTests.StyleChoiceOnboardingTests testPersistSelectionWritesRendererAndGate]' passed (0.012 seconds).
+Test Case '-[FishingGameTests.StyleChoiceOnboardingTests testScene3dAlwaysSelectableWithoutHardwareGate]' started.
+Test Case '-[FishingGameTests.StyleChoiceOnboardingTests testScene3dAlwaysSelectableWithoutHardwareGate]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.StyleChoiceOnboardingTests testStyleGateAbsentIsNotOnboarded]' started.
+Test Case '-[FishingGameTests.StyleChoiceOnboardingTests testStyleGateAbsentIsNotOnboarded]' passed (0.001 seconds).
+Test Suite 'StyleChoiceOnboardingTests' passed at 2026-12-04 01:59:31.743.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'WaterZoneTests' started at 2026-12-04 01:59:31.743.
+Test Case '-[FishingGameTests.WaterZoneTests testApplyModifiersTakesEffectNextBite]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testApplyModifiersTakesEffectNextBite]' passed (0.013 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testDefaultModifiersKeepOriginalWindowBehavior]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testDefaultModifiersKeepOriginalWindowBehavior]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testEnvironmentMirrorsZone]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testEnvironmentMirrorsZone]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testFogAndLatencyWithinCaps]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testFogAndLatencyWithinCaps]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testGiantSpeciesBoundary]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testGiantSpeciesBoundary]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testIdleScaleCompressesFirstWait]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testIdleScaleCompressesFirstWait]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testNonPositiveIdleScaleTreatedAsOne]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testNonPositiveIdleScaleTreatedAsOne]' passed (0.002 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testPondSpeciesBoundary]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testPondSpeciesBoundary]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testReservoirSpeciesBoundary]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testReservoirSpeciesBoundary]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testSpeciesWeightsSumToOne]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testSpeciesWeightsSumToOne]' passed (0.004 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testWindowMultiplierScalesTrueWindow]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testWindowMultiplierScalesTrueWindow]' passed (0.001 seconds).
+Test Case '-[FishingGameTests.WaterZoneTests testZoneProfileMatchesContract]' started.
+Test Case '-[FishingGameTests.WaterZoneTests testZoneProfileMatchesContract]' passed (0.001 seconds).
+Test Suite 'WaterZoneTests' passed at 2026-12-04 01:59:31.773.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.027 (0.029) seconds
+Test Suite 'FishingGameTests.xctest' failed at 2026-12-04 01:59:31.773.
+	 Executed 159 tests, with 2 failures (0 unexpected) in 20.098 (20.298) seconds
+Test Suite 'All tests' failed at 2026-12-04 01:59:31.773.
+	 Executed 159 tests, with 2 failures (0 unexpected) in 20.098 (20.300) seconds
+2026-12-04 01:59:31.924643+0000 FishingGame[16727:48411] [Invalid Configuration] No symbol named 'coins' found in system symbol set
+2026-12-04 02:00:09.125 xcodebuild[8085:27719] [MT] IDETestOperationsObserverDebug: 103.216 elapsed -- Testing started completed.
+2026-12-04 02:00:09.125 xcodebuild[8085:27719] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-04 02:00:09.125 xcodebuild[8085:27719] [MT] IDETestOperationsObserverDebug: 103.216 sec, +103.216 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TaiDiaoFishing/TaiDiaoFishing/derived-data/Logs/Test/Test-FishingGame-2026.12.04_01-55-33-+0000.xcresult
+
+Failing tests:
+	Scene3DCompositionTests.testCompositionRatiosFiniteForBuiltScene()
+	Scene3DSnapshotTests.testWaterNodeExistsWithGeometry()
+
+** TEST FAILED **
+
+Testing started

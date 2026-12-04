@@ -433,7 +433,7 @@ extension VisualSpec {
 
     enum Water3D {
         /// 水面尺寸 4m × 4m
-        static let sizeM: CGFloat = 4
+        static let sizeM: CGFloat = 44
         /// 网格分段：标准档 96×96，降级 64×64
         static let segmentsHigh = 96
         static let segmentsLow = 64

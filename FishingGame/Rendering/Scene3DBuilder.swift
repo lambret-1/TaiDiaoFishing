@@ -98,23 +98,27 @@ enum Scene3DBuilder {
         floatNode.addChildNode(tipNode)
 
         // MARK: 场景美术：岸线 / 芦苇 / 水草 / 远景
+        // 机位 1.35m / 俯角 16° / FOV 60°：画面下边缘落在镜头前约 1.3m 处，
+        // 因此近岸必须放到 z≈0.25（距镜头 1.35m）才刚好压住构图底部，站在 1.2 会整体出画。
         let shoreline = ShorelineFactory3D.makeShoreline()
-        shoreline.node.position = SCNVector3(0, 0, 1.2)
+        shoreline.node.position = SCNVector3(0, 0, 0.25)
         shoreline.node.name = Self.shorelineNodeName
         scene.rootNode.addChildNode(shoreline.node)
 
         let windController = VegetationWindController()
         let reedsLeft = VegetationFactory3D.makeReeds(seed: 101, wind: windController)
-        reedsLeft.node.position = SCNVector3(-1.4, 0, 1.2)
+        // 芦苇放到 4m 外、横向 ±1.25m：这是该机位下画面左右边缘刚好能收进来的位置。
+        reedsLeft.node.position = SCNVector3(-1.25, 0, -2.2)
         reedsLeft.node.name = Self.reedsLeftNodeName
         scene.rootNode.addChildNode(reedsLeft.node)
         let reedsRight = VegetationFactory3D.makeReeds(seed: 202, wind: windController)
-        reedsRight.node.position = SCNVector3(1.4, 0, 1.2)
+        reedsRight.node.position = SCNVector3(1.25, 0, -2.2)
         reedsRight.node.name = Self.reedsRightNodeName
         scene.rootNode.addChildNode(reedsRight.node)
 
         let waterGrass = VegetationFactory3D.makeWaterGrass(seed: 303, wind: windController)
-        waterGrass.node.position = SCNVector3(0, 0, 0.9)
+        // 水草贴浮漂左侧的水陆过渡带，不进入漂周净空、也不挡浮漂。
+        waterGrass.node.position = SCNVector3(-0.95, 0, -0.75)
         waterGrass.node.name = Self.waterGrassNodeName
         scene.rootNode.addChildNode(waterGrass.node)
 

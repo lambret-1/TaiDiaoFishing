@@ -257,7 +257,7 @@
 | `water.grid.resolution` | 128 [[water.grid.resolution]] | 顶点/边 | 96–192 | 128 | DOC-WATER §2 |
 | `water.mesh.segments.hi` | 96 [[water.mesh.segments.hi]] | 段 | 64–128 | 96 | DOC-WATER §10.1 |
 | `water.mesh.segments.lo` | 64 [[water.mesh.segments.lo]] | 段 | 32–96 | 64 | DOC-WATER §10.1 |
-| `water.mesh.sizeM` | 4 [[water.mesh.sizeM]] | m | 4–4 | 4 | DOC-WATER §10.1 |
+| `water.mesh.sizeM` | 44 [[water.mesh.sizeM]] | m | 4–60 | 44 | DOC-WATER §10.1 |
 | `water.normal.scroll1` | 0.02 [[water.normal.scroll1]] | uv/s | 0.01–0.04 | 0.02 | DOC-WATER §10.3 |
 | `water.normal.scroll2` | 0.035 [[water.normal.scroll2]] | uv/s | 0.02–0.05 | 0.035 | DOC-WATER §10.3 |
 | `water.normal.sizePx` | 512 [[water.normal.sizePx]] | px | 256–1024 | 512 | DOC-WATER §10.3 |

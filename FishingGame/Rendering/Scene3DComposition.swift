@@ -6,16 +6,17 @@ import SceneKit
 /// - `floatScreenAnchorY`：浮漂锚点的屏幕纵向位置（基准：中心偏上 1/3）。
 enum Scene3DComposition {
 
-    /// 水面占屏比：取水面四角投影 y 的均值，水面位于水线以下，故占比 = 1 − 平均屏幕 y。
+    /// 水面占屏比：水面远端（水线）在画面的纵向位置，水面从底边一直铺到这条线。
+    /// 取水面网格远边中点做投影，不用四角平均——靠近相机的一角会落到视锥背后，投影无意义。
     static func waterScreenRatio(scene: SCNScene) -> CGFloat {
         guard let water = Self.node(named: Scene3DBuilder.waterNodeName, in: scene) else { return 0 }
-        let corners: [SCNVector3] = [
-            SCNVector3(-2, 0, 2), SCNVector3(2, 0, 2),
-            SCNVector3(-2, 0, -2), SCNVector3(2, 0, -2)
-        ]
-        let ys = corners.map { Self.project(scene: scene, world: $0).y }
-        let avgY = ys.reduce(0, +) / CGFloat(ys.count)
-        return 1 - avgY
+        let half = CGFloat(VisualSpec.Water3D.sizeM) / 2
+        let farEdge = Self.project(scene: scene, world: SCNVector3(0, 0, -Float(half)))
+        let nearEdge = Self.project(scene: scene, world: SCNVector3(0, 0, Float(half)))
+        // 远端必须能投影到画面内；近端落到画面外时按 0 处理，水面占比不受影响。
+        guard farEdge != .zero else { return 0 }
+        _ = nearEdge
+        return Swift.min(Swift.max(farEdge.y, 0), 1)
     }
 
     /// 浮漂锚点屏幕纵向位置（0 = 屏幕底，1 = 屏幕顶）。
@@ -39,10 +40,12 @@ enum Scene3DComposition {
         guard let cameraNode = node(named: Scene3DBuilder.cameraNodeName, in: scene),
               let camera = cameraNode.camera else { return .zero }
 
-        let inv = SCNMatrix4Invert(cameraNode.worldTransform)
-        let x = inv.m11 * world.x + inv.m12 * world.y + inv.m13 * world.z + inv.m14
-        let y = inv.m21 * world.x + inv.m22 * world.y + inv.m23 * world.z + inv.m24
-        let z = inv.m31 * world.x + inv.m32 * world.y + inv.m33 * world.z + inv.m34
+        // 用节点自带的坐标换算进相机局部空间：SCNMatrix4 的行/列约定容易写反，
+        // 交给 SceneKit 换算，投影只做「焦距 × y / 深度」这一步。
+        let local = cameraNode.convertPosition(world, from: nil)
+        let x = local.x
+        let y = local.y
+        let z = local.z
         // 相机看向自身 -z：z 必须为负才在画面内
         guard z < -1e-4 else { return .zero }
 
