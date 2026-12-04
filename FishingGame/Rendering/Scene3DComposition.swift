@@ -11,18 +11,15 @@ enum Scene3DComposition {
     static func waterScreenRatio(scene: SCNScene) -> CGFloat {
         guard let water = Self.node(named: Scene3DBuilder.waterNodeName, in: scene) else { return 0 }
         let half = CGFloat(VisualSpec.Water3D.sizeM) / 2
-        let farEdge = Self.project(scene: scene, world: SCNVector3(0, 0, -Float(half)))
-        let nearEdge = Self.project(scene: scene, world: SCNVector3(0, 0, Float(half)))
-        // 远端必须能投影到画面内；近端落到画面外时按 0 处理，水面占比不受影响。
-        guard farEdge != .zero else { return 0 }
-        _ = nearEdge
+        // 远端水线：水面从底边一直铺到这里，越过它才是天/远景剪影。
+        guard let farEdge = Self.project(scene: scene, world: SCNVector3(0, 0, -Float(half))) else { return 0 }
         return Swift.min(Swift.max(farEdge.y, 0), 1)
     }
 
     /// 浮漂锚点屏幕纵向位置（0 = 屏幕底，1 = 屏幕顶）。
     static func floatScreenAnchorY(scene: SCNScene) -> CGFloat {
         guard let float = Self.node(named: "float", in: scene) else { return 0 }
-        return Self.project(scene: scene, world: float.worldPosition).y
+        return Self.project(scene: scene, world: float.worldPosition)?.y ?? 0
     }
 
     // MARK: - 私有投影
@@ -31,29 +28,20 @@ enum Scene3DComposition {
         scene.rootNode.childNode(withName: name, recursively: true)
     }
 
-    /// 世界坐标 → 归一化屏幕坐标（x, y ∈ [0,1]，原点左下）。
-    /// 纯手算：相机世界矩阵求逆 → 视空间 → 透视投影，不依赖渲染器，也不依赖任何
-    /// 「需要开着渲染循环」才能用的 API（单测与离屏场景都能直接算）。
+    /// 世界坐标 → 归一化屏幕坐标（x, y ∈ [0,1]，原点左下）；相机背后返回 nil。
+    /// 用相机投影矩阵 × 世界→视空间矩阵求齐次裁剪坐标，比手写焦距除法更贴近真实渲染口径，
+    /// 也不会因为俯角/宽高比漏项把锚点算到画面外。
     private static func project(scene: SCNScene,
                                 world: SCNVector3,
-                                viewport: CGSize = CGSize(width: 1080, height: 1920)) -> CGPoint {
+                                viewport: CGSize = CGSize(width: 1080, height: 1920)) -> CGPoint? {
         guard let cameraNode = node(named: Scene3DBuilder.cameraNodeName, in: scene),
-              let camera = cameraNode.camera else { return .zero }
+              let camera = cameraNode.camera else { return nil }
 
-        // 用节点自带的坐标换算进相机局部空间：SCNMatrix4 的行/列约定容易写反，
-        // 交给 SceneKit 换算，投影只做「焦距 × y / 深度」这一步。
-        let local = cameraNode.convertPosition(world, from: nil)
-        let x = local.x
-        let y = local.y
-        let z = local.z
-        // 相机看向自身 -z：z 必须为负才在画面内
-        guard z < -1e-4 else { return .zero }
 
-        let fovY = CGFloat(camera.fieldOfView) * .pi / 180
-        let focal = 1 / tan(fovY / 2)
-        let aspect = viewport.width / viewport.height
-        let ndcX = CGFloat(x) * focal / aspect / CGFloat(-z)
-        let ndcY = CGFloat(y) * focal / CGFloat(-z)
-        return CGPoint(x: (ndcX + 1) / 2, y: (ndcY + 1) / 2)
+        let ndcX = clip.x / clip.w
+        let ndcY = clip.y / clip.w
+        guard ndcX.isFinite, ndcY.isFinite else { return nil }
+        return CGPoint(x: CGFloat((ndcX + 1) / 2), y: CGFloat((ndcY + 1) / 2))
     }
 }
+

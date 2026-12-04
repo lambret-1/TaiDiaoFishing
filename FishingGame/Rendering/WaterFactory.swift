@@ -72,8 +72,8 @@ enum WaterFactory {
             material.shaderModifiers = [.geometry: Self.geometryModifier]
         }
 
-        // 必须显式挂材质：SCNPlane 自带的默认材质是 Blinn 白面，
-        // 漏挂的话水面就是一块白板（离屏快照抓到的就是这个）。
+        // 材质必须真正挂到几何体上：SCNPlane 自带默认材质是 Blinn 白面，
+        // 漏挂则 PBR/透明度/法线全部失效，水面渲成一块白板（单测 testWaterNodeExistsWithGeometry 抓这个）。
         plane.materials = [material]
 
         let node = SCNNode(geometry: plane)
