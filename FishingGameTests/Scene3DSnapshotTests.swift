@@ -81,9 +81,8 @@ final class Scene3DSnapshotTests: XCTestCase {
         guard let texture = view.texture(from: scene) else {
             throw XCTSkip("SKView 取不到纹理，2D 基线跳过")
         }
-        guard let cg = texture.cgImage() else {
-            throw XCTSkip("SKTexture 转 CGImage 失败，2D 基线跳过")
-        }
+        // SKTexture.cgImage() 在 iOS 上返回非可选 CGImage，不需要（也不允许）可选绑定。
+        let cg = texture.cgImage()
         let upscaled = Self.upscale(cg, to: Self.pixelSize)
         let image = UIImage(cgImage: upscaled)
         try writePNG(image, name: "2D-baseline.png")
@@ -99,7 +98,7 @@ final class Scene3DSnapshotTests: XCTestCase {
             return XCTFail("场景缺少名为 \(Scene3DBuilder.cameraNodeName) 的相机节点")
         }
 
-        XCTAssertTrue(Self.fovRange.contains(camera.fieldOfView),
+        XCTAssertTrue(Self.fovRange.contains(Float(camera.fieldOfView)),
                       "FOV 应在 58–62°，实际 \(camera.fieldOfView)")
         XCTAssertEqual(cameraNode.position.y, Self.cameraHeightM, accuracy: 0.05,
                        "机位高应 1.35m，实际 \(cameraNode.position.y)")
