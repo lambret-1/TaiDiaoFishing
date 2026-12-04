@@ -118,15 +118,17 @@ enum WaterFactory {
     uniform float uDirZ2;
 
     #pragma body
+    // SCNPlane 在对象空间是 XY 面、法线为 +Z；节点绕 X 轴 -90° 后对象 +Z 才是世界 +Y。
+    // 原实现写的是 .y（沿水面平移）且除零保护缺失，快照里整片水面被拉成多边形浮块。
     vec3 p = _geometry.position.xyz;
-    float k0 = 6.2831853 / uLen0;
-    float k1 = 6.2831853 / uLen1;
-    float k2 = 6.2831853 / uLen2;
+    float k0 = 6.2831853 / max(uLen0, 0.1);
+    float k1 = 6.2831853 / max(uLen1, 0.1);
+    float k2 = 6.2831853 / max(uLen2, 0.1);
     float h = 0.0;
-    h += uAmp0 * sin(dot(vec2(uDirX0, uDirZ0), p.xz) * k0 - uTime * sqrt(9.81 * k0));
-    h += uAmp1 * sin(dot(vec2(uDirX1, uDirZ1), p.xz) * k1 - uTime * sqrt(9.81 * k1));
-    h += uAmp2 * sin(dot(vec2(uDirX2, uDirZ2), p.xz) * k2 - uTime * sqrt(9.81 * k2));
-    _geometry.position.y += h;
+    h += uAmp0 * sin(dot(vec2(uDirX0, uDirZ0), p.xy) * k0 - uTime * sqrt(9.81 * k0));
+    h += uAmp1 * sin(dot(vec2(uDirX1, uDirZ1), p.xy) * k1 - uTime * sqrt(9.81 * k1));
+    h += uAmp2 * sin(dot(vec2(uDirX2, uDirZ2), p.xy) * k2 - uTime * sqrt(9.81 * k2));
+    _geometry.position.z += h;
     """
 
     // MARK: - 程序化贴图（无 DCC 资产时的可替换槽位）

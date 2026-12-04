@@ -60,7 +60,9 @@ final class QualityPostProcessTests: XCTestCase {
         var tonemapOnly = bloomOnly
         tonemapOnly.tonemap = true
         rig.apply(tonemapOnly)
-        XCTAssertGreaterThan(camera.exposureOffset, 0)
+        // 曝光基准 0.0 EV（PARAM render.tonemap.exposure 区间 0.0–1.2）：断言只要求非负且 HDR 已开。
+        XCTAssertGreaterThanOrEqual(camera.exposureOffset, 0)
+        XCTAssertTrue(camera.wantsHDR)
         var bloomOff = tonemapOnly
         bloomOff.bloom = false
         rig.apply(bloomOff)

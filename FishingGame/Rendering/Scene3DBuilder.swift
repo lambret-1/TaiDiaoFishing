@@ -109,12 +109,12 @@ enum Scene3DBuilder {
         let reedsLeft = VegetationFactory3D.makeReeds(seed: 101, wind: windController)
         // 芦苇放到 4m 外、横向 ±1.25m：这是该机位下画面左右边缘刚好能收进来的位置。
         reedsLeft.node.position = SCNVector3(-1.15, 0, -3.0)
-        reedsLeft.node.scale = SCNVector3(1.3, 1.3, 1.3)
+        reedsLeft.node.scale = SCNVector3(1.8, 1.8, 1.8)
         reedsLeft.node.name = Self.reedsLeftNodeName
         scene.rootNode.addChildNode(reedsLeft.node)
         let reedsRight = VegetationFactory3D.makeReeds(seed: 202, wind: windController)
         reedsRight.node.position = SCNVector3(1.15, 0, -3.0)
-        reedsRight.node.scale = SCNVector3(1.3, 1.3, 1.3)
+        reedsRight.node.scale = SCNVector3(1.8, 1.8, 1.8)
         reedsRight.node.name = Self.reedsRightNodeName
         scene.rootNode.addChildNode(reedsRight.node)
 

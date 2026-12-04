@@ -106,8 +106,8 @@ enum BackdropFactory3D {
     private static func silhouetteColor(for preset: LightingRig.Preset) -> UIColor {
         let hex: UInt32
         switch preset {
-        case .day: hex = 0x7E93A0       // 白天：偏青灰
-        case .dusk: hex = 0x8A6A4A      // 黄昏：偏暖褐
+        case .day: hex = 0x5E7266       // 白天：偏青灰
+        case .dusk: hex = 0x6B4E3C      // 黄昏：偏暖褐
         case .overcast: hex = 0x8B969C  // 阴雨：偏冷灰
         }
         return VisualColor.ui(hex)
