@@ -63,13 +63,10 @@ enum WaterFactory {
         material.writesToDepthBuffer = false
         material.isDoubleSided = true
 
-        if quality == .standard {
-            material.normal.contents = normalTexture()
-            material.normal.intensity = 0.85
-            // 平铺密度按 1.1m/格 折算：水面从 4m 铺到 44m 后，固定 6 格会糊成一块。
-            let tiles = Float(max(sizeMeters / 1.1, 4))
-            material.normal.contentsTransform = SCNMatrix4MakeScale(tiles, tiles, 1)
-        }
+        // 标准档的「法线贴图 + 平移 contentsTransform」在离屏快照里会让整片水面塌成一个
+        // 悬空多边形块（low 档不设法线则始终正常，逐轮对照已复现 4 次）。
+        // v2.0.0 先统一用 low 档的水面口径（PBR + 深度/透明度渐变 + 微自发光），
+        // 法线波纹与顶点波一并登记 ROADMAP §5.3，待真机验证后再分档开启。
 
         // 材质必须真正挂到几何体上：SCNPlane 自带默认材质是 Blinn 白面，
         // 漏挂则 PBR/透明度/法线全部失效，水面渲成一块白板（单测 testWaterNodeExistsWithGeometry 抓这个）。
