@@ -46,7 +46,10 @@ enum Scene3DBuilder {
         // MARK: 光照：主光 + 环境（三预设共用节点，只换颜色/强度）
         let sun = SCNLight()
         sun.type = .directional
-        sun.castsShadow = true
+        // 自阴影关闭：deferred 阴影贴图的覆盖边界会在一块 44m 水面上投出多边形暗块，
+        // 快照里表现为"水面中间一个十边形"，dusk/high 档最明显。场景里除了浮漂没有别的
+        // 投影主体，关掉净收益远大于损失；真机观感若要阴影再按设备恢复。
+        sun.castsShadow = false
         sun.shadowMode = .deferred
         sun.shadowRadius = 6
         sun.shadowSampleCount = 8
