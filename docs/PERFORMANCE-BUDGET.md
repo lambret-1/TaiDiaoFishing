@@ -40,9 +40,9 @@
 
 | 档 | 机型 | 水面级别 | 网格分段 | 帧率目标 | 实测状态 |
 |---|---|---|---|---|---|
-| tier1 | A12（XR/XS/SE2） | basic（无折射/反射/Bloom） | 64 [[water.mesh.segments.lo]] 段 | ≥55fps | 未实测（本轮无真机） |
-| tier2 | A13–A15（iPhone 11–13） | standard（折射 + 双速法线 + RT 反射 + 焦散） | 64 [[water.mesh.segments.lo]] 段 | ≥58 [[perf.tier2.targetFps]] fps | 未实测（本轮无真机） |
-| tier3 | A16+（iPhone 14 及以上） | high（探针反射 + 全后处理） | 96 [[water.mesh.segments.hi]] 段 | ≥60fps | 未实测（本轮无真机） |
+| tier1 | A12（XR/XS/SE2） | basic（无法线滚动 / 反射 / 焦散 / Bloom） | 64 [[water.mesh.segments.lo]] 段 | ≥55fps | 未实测（本轮无真机） |
+| tier2 | A13–A15（iPhone 11–13） | standard（深度渐变 + 双速法线 + IBL 反射 + 焦散） | 64 [[water.mesh.segments.lo]] 段 | ≥58 [[perf.tier2.targetFps]] fps | 未实测（本轮无真机） |
+| tier3 | A16+（iPhone 14 及以上） | high（IBL 反射 + 全后处理） | 96 [[water.mesh.segments.hi]] 段 | ≥60fps | 未实测（本轮无真机） |
 
 判定方法：Xcode GPU Frame Capture + `CADisplayLink` 采样 60s，按 P95 帧时间折算帧率；tier2 判过线为 58 [[perf.tier2.targetFps]] fps，波动 ≤ 5% [[test.fpsShare]]。本轮无真机，表内帧率均为设计目标，不得记为已通过；模拟器帧时间与 CI 构建产物不计入真机验收。
 
@@ -71,9 +71,9 @@
 
 | 画质档 | 水面档位 | 后处理开关 | 反射 | 焦散 |
 |---|---|---|---|---|
-| 低 | basic（64 [[water.mesh.segments.lo]] 段，无折射 / 反射 / 焦散） | Tonemap / Bloom / DOF 全关 | 关 | 关 |
-| 中 | standard（96 [[water.mesh.segments.hi]] 段，折射 + 双速法线 + 反射探针 + 焦散） | Tonemap + Bloom；DOF 关 | 反射探针（不可用时按 [DOC-WATER §10.5](../WATER-SYSTEM.md) 降级到 512 [[water.reflect.rtPx]] px 平面 RT） | 开，强度 0.15 [[water.caustic.strength]] additive |
-| 高 | standard（96 [[water.mesh.segments.hi]] 段，能力同中档） | Tonemap + Bloom + 轻 DOF | 反射探针 | 开 |
+| 低 | basic（64 [[water.mesh.segments.lo]] 段，无法线滚动 / 反射 / 焦散） | Tonemap / Bloom / DOF 全关 | 关 | 关 |
+| 中 | standard（96 [[water.mesh.segments.hi]] 段，深度渐变 + 双速法线 + IBL 反射 + 焦散） | Tonemap + Bloom；DOF 关 | IBL 环境反射（降级链见 [DOC-WATER §10.5](../WATER-SYSTEM.md)） | 开，强度 0.15 [[water.caustic.strength]] additive |
+| 高 | standard（96 [[water.mesh.segments.hi]] 段，能力同中档） | Tonemap + Bloom + 轻 DOF | IBL 环境反射 | 开 |
 
 **三档机型帧率实测表**（本轮无真机，下列各格均未执行实测；模拟器帧时间与 CI 构建产物不计入真机验收，禁止把设计目标填进本表）：
 
@@ -90,7 +90,7 @@
 | 项 | 预算 | 归属 |
 |---|---|---|
 | 阴影 pass | 1.0ms | render |
-| 水面 pass（含折射） | 2.0–4.0ms | render |
+| 水面 pass（渐变贴图 + 双速法线 + 焦散） | 2.0–4.0ms | render |
 | 鱼（1 高模 + 3 中模） | 2.0ms | render |
 | 后处理（Bloom/DOF/Tonemap） | 1.5ms | render |
 | 场景其余 | 1.5ms | render |
@@ -101,8 +101,8 @@
 
 | 开关 | 关掉省 | 触发条件 |
 |---|---|---|
-| 水面折射 | 1.5ms | 连续 3s < 55fps |
-| 平面反射 | 2.5ms | tier1 直接关 |
+| 法线层 + 波纹高光层 | 1.5ms | 低画质档关闭 |
+| IBL 环境反射 | 2.5ms | 低画质档关闭 |
 | Bloom | 0.6ms | 同上 |
 | DOF | 0.5ms | 同上 |
 | 阴影 | 1.0ms | 极端（< 50fps 持续 5s） |
@@ -115,11 +115,11 @@
 | 开关 | 标准档 → 一级降级 → 二级降级 | 触发条件 | 关闭/降级后归属 |
 |---|---|---|---|
 | 水面网格 | 96 [[water.mesh.segments.hi]] 段 → 64 [[water.mesh.segments.lo]] 段 → 保持 64 段 | 连续 3s < 55fps | 省顶点更新与顶点阶段开销 |
-| 反射 | 反射探针 → 512 [[water.reflect.rtPx]] px 平面 RT → 关闭反射 | 探针不可用 / 连续 3s < 55fps / tier1 直接关 | 省反射 pass 2.5ms |
+| 反射 | IBL 环境图 → 512 [[water.reflect.rtPx]] px 平面 RT（预留口径）→ 关闭反射 | 低画质档关闭；探针不可用逐级降级 | 省反射 pass 2.5ms |
 | 焦散 | 开（0.15 [[water.caustic.strength]] additive，0.05 [[water.caustic.speed]] uv/s）→ 关 | 连续 3s < 55fps | 省贴图采样与加色混合 |
 | 后处理 | 开（Tonemap + Bloom）→ 关后处理直通 | 初始化失败 / 连续 5s < 50fps | 省 1.5ms，禁止黑屏兜底 |
 
-降级链与 [DOC-WATER §10.6](../WATER-SYSTEM.md) 同源，参数以 `docs/PARAMS.json` 为准。
+降级链与 [DOC-WATER §10.6](../WATER-SYSTEM.md) 同源，参数以 `docs/PARAMS.json` 为准。画质档由用户选择并持久化；运行时不在 3D 内部按帧率自动换档，3D 技术异常只做会话级 2D 回落（[DOC-ARCH §7.1](../ARCHITECTURE.md)）。
 
 ## 5. 测量方法
 

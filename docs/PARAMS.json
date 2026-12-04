@@ -224,6 +224,16 @@
       "default": 50,
       "source": "DOC-SCALE §4.2"
     },
+    "camera.fov": {
+      "value": 60,
+      "unit": "deg",
+      "range": [
+        58,
+        62
+      ],
+      "default": 60,
+      "source": "DOC-RENDER §2.1"
+    },
     "camera.pitch": {
       "value": 16,
       "unit": "deg",
@@ -1513,6 +1523,16 @@
       ],
       "default": 1.0,
       "source": "DOC-RENDER §3"
+    },
+    "render.watchdogSec": {
+      "value": 5.0,
+      "unit": "s",
+      "range": [
+        3.0,
+        10.0
+      ],
+      "default": 5.0,
+      "source": "DOC-ARCH §7.1"
     },
     "save.recoveryRate": {
       "value": 100,
