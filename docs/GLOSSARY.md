@@ -170,7 +170,7 @@
 | `perf.vram.tier2` | 500 [[perf.vram.tier2]] | MB | 384–600 | 500 | DOC-PERF §2 |
 | `perf.vram.tier3` | 800 [[perf.vram.tier3]] | MB | 600–1024 | 800 | DOC-PERF §2 |
 | `ppu.base` | 600 [[ppu.base]] | pt/m | 520–680 | 600 | DOC-SCALE §2.1 |
-| `render.bloom.intensity` | 0.4 [[render.bloom.intensity]] | 强度 | 0.05–0.6 | 0.4 | DOC-RENDER §3.3 |
+| `render.bloom.intensity` | 0.25 [[render.bloom.intensity]] | 强度 | 0.05–0.6 | 0.25 | DOC-RENDER §3.3 |
 | `render.bloom.threshold` | 0.8 [[render.bloom.threshold]] | 亮度阈值 | 0.75–0.95 | 0.8 | DOC-RENDER §3.3 |
 | `render.dof.blurPt` | 3.0 [[render.dof.blurPt]] | pt | 1.0–3.0 | 3.0 | R4 议题六 |
 | `render.dof.farM` | 20.0 [[render.dof.farM]] | m | 14.0–24.0 | 20.0 | R4 议题六 |
@@ -183,7 +183,7 @@
 | `render.light.overcastLux` | 5000 [[render.light.overcastLux]] | lx | 3000–6000 | 5000 | DOC-RENDER §3.1 |
 | `render.light.transitionSec` | 1.2 [[render.light.transitionSec]] | s | 1.0–2.0 | 1.2 | DOC-RENDER §3.1 |
 | `render.tonemap.accent` | 0.15 [[render.tonemap.accent]] | 无量纲 | 0.1–0.2 | 0.15 | DOC-RENDER §3.3 |
-| `render.tonemap.exposure` | 1.0 [[render.tonemap.exposure]] | EV | 0.8–1.2 | 1.0 | DOC-RENDER §3 |
+| `render.tonemap.exposure` | 0.0 [[render.tonemap.exposure]] | EV | 0.0–1.2 | 0.0 | DOC-RENDER §3 |
 | `render.watchdogSec` | 5.0 [[render.watchdogSec]] | s | 3.0–10.0 | 5.0 | DOC-ARCH §7.1 |
 | `save.recoveryRate` | 100 [[save.recoveryRate]] | % | 100–100 | 100 | DOC-TEST §3 |
 | `scale.fish.black.adult` | 0.8 [[scale.fish.black.adult]] | m | 0.6–1.0 | 0.8 | DOC-SCALE §3.2 |

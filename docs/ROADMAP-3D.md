@@ -101,7 +101,7 @@ PASS 文档数值与 PARAMS 一致；无断点词；交叉引用全部有效；�
 | 天穹 | 程序化渐变天空穹顶 + 三预设环境贴图（IBL） | 代码已落地；真机观感未测 |
 | 鱼体 | PBR albedo / normal / roughness 三槽位、鳞片法线、粗糙度三档、眼球高光节点、LOD 纯策略 | 代码已落地；真机观感未测 |
 | 光照 | 三预设色温 / 照度 / 环境光比例；deferred 软边阴影 | 代码已落地；真机观感未测 |
-| 后处理 | ACES 近似 Tonemap、Bloom（阈值 0.8 [[render.bloom.threshold]] / 强度 0.4 [[render.bloom.intensity]]）、远景轻 DOF | 代码已落地；真机观感未测 |
+| 后处理 | ACES 近似 Tonemap、Bloom（阈值 0.8 [[render.bloom.threshold]] / 强度 0.25 [[render.bloom.intensity]]）、远景轻 DOF | 代码已落地；真机观感未测 |
 | 离屏快照验收 | 3 光照 × 3 画质 9 张 3D + 2D 基线，1080×1920，CI artifact `render-snapshots` | 代码 / 单测已落地；人工逐张观感未执行 |
 
 ### 5.3 后续项（v2.0.0 之后）

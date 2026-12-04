@@ -17,9 +17,9 @@ final class PostProcessRig {
     private static let conservativeBladeCount = 6
     /// Bloom 柔化半径（pt）：保守取值，避免水线 / 漂尾高光糊成一片。
     private static let bloomBlurRadiusPt: CGFloat = 8.0
-    /// 曝光补偿 EV，镜像 render.tonemap.exposure（1.0 EV，允许区间 0.8–1.2；
+    /// 曝光补偿 EV，镜像 render.tonemap.exposure（0.0 EV，允许区间 0.0–1.2；
     /// VisualSpec.PostProcess3D 未单列该 EV 值，此处与 PARAMS 保持同一口径）。
-    private static let tonemapExposureEV: CGFloat = 1.0
+    private static let tonemapExposureEV: CGFloat = 0.0
 
     init(camera: SCNCamera) {
         self.camera = camera

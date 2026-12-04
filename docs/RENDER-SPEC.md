@@ -79,7 +79,7 @@
 
 | 预设 | 太阳色温 | 太阳照度(lx) | 天空环境光（相对） | 曝光 | 用途 |
 |---|---|---|---|---|---|
-| 正午 daylight | 5600 [[render.light.dayK]] K | 10000 [[render.light.dayLux]] lx | 0.45 | 1.0 [[render.tonemap.exposure]] | 默认 |
+| 正午 daylight | 5600 [[render.light.dayK]] K | 10000 [[render.light.dayLux]] lx | 0.45 | 0.0 [[render.tonemap.exposure]] | 默认 |
 | 黄昏 dusk | 3200 [[render.light.duskK]] K | 3000 [[render.light.duskLux]] lx | 0.30（偏橙） | 1.15 | 情绪场 |
 | 阴雨 overcast | 7500 [[render.light.overcastK]] K | 5000 [[render.light.overcastLux]] lx | 0.70（大面积柔光） | 1.05 | 低对比 |
 
@@ -98,9 +98,9 @@
 |---|---|---|---|
 | Tonemap | ACES 近似（Narkowicz 曲线） | —— | 单调、不偏色；为近似实现，非官方 ACES 原色变换 |
 | 高光压缩系数 | 0.15 [[render.tonemap.accent]] | 0.10–0.20 | ACES 近似曲线的高光压缩权重，仅作用于 >1.0 的 HDR 高光段 |
-| 曝光 | 1.0 [[render.tonemap.exposure]] EV | 0.8–1.2 | 单场景只允许 ±0.2 微调 |
+| 曝光 | 0.0 [[render.tonemap.exposure]] EV | 0.0–1.2 | 单场景只允许 ±0.2 微调；+1EV 会把天空/水面线性值推过 1.0 削顶成白（快照实测） |
 | Bloom 阈值 | 0.8 [[render.bloom.threshold]] | 0.75–0.95 | 只作用于高光（水线、太阳反射、漂尾） |
-| Bloom 强度 | 0.4 [[render.bloom.intensity]] | 0.05–0.60 | 过 0.60 视为过曝 |
+| Bloom 强度 | 0.25 [[render.bloom.intensity]] | 0.05–0.60 | 过 0.60 视为过曝 |
 | DOF | 焦点取近焦 8.0 [[render.dof.nearM]] m / 远焦 20.0 [[render.dof.farM]] m 中值，f/8 保守光圈、6 叶片，背景模糊半径 ≤ 3.0 [[render.dof.blurPt]] pt | 只压远景，不压近景鱼体与浮漂 | 只用于天空与远岸 |
 | 暗角 | 0.06 | 0–0.10 | —— |
 
@@ -110,8 +110,8 @@
 
 | 项 | 定稿口径 | 参数 |
 |---|---|---|
-| Tonemap | ACES 近似（Narkowicz 曲线），单调不偏色；曝光 1.0 [[render.tonemap.exposure]] EV | 高光压缩系数沿用 0.15 [[render.tonemap.accent]] |
-| Bloom | 阈值 0.8 [[render.bloom.threshold]]，强度 0.4 [[render.bloom.intensity]]；只作用于水线、太阳反射、漂尾等高光 | 过 0.60 视为过曝（沿用 §3.3） |
+| Tonemap | ACES 近似（Narkowicz 曲线），单调不偏色；曝光 0.0 [[render.tonemap.exposure]] EV | 高光压缩系数沿用 0.15 [[render.tonemap.accent]] |
+| Bloom | 阈值 0.8 [[render.bloom.threshold]]，强度 0.25 [[render.bloom.intensity]]；只作用于水线、太阳反射、漂尾等高光 | 过 0.60 视为过曝（沿用 §3.3） |
 | 轻 DOF | 仅作用于远景（天空与远岸），不压近景鱼体与浮漂；景深下限 8.0 [[render.dof.nearM]] m、上限 20.0 [[render.dof.farM]] m，焦点取二者中值，f/8 保守光圈、6 叶片，模糊半径 ≤ 3.0 [[render.dof.blurPt]] pt | 近景（漂、≤3m 鱼）自然落在焦内 |
 
 - 三项（Tonemap / Bloom / DOF）可在设置中单独开关，互不连带。

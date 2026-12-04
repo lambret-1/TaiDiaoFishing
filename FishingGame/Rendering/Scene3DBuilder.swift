@@ -79,9 +79,9 @@ enum Scene3DBuilder {
         let floatNode = SCNNode()
         let body = SCNCylinder(radius: 0.016, height: 0.35)
         let bodyMaterial = SCNMaterial()
-        bodyMaterial.diffuse.contents = UIColor(red: 0.886, green: 0.29, blue: 0.357, alpha: 1)
+        bodyMaterial.diffuse.contents = UIColor(red: 0.62, green: 0.10, blue: 0.20, alpha: 1)
         bodyMaterial.lightingModel = .physicallyBased
-        bodyMaterial.roughness.contents = 0.28
+        bodyMaterial.roughness.contents = 0.52
         body.materials = [bodyMaterial]
         floatNode.geometry = body
         floatNode.position = SCNVector3(0, -0.02, 0)
@@ -90,8 +90,8 @@ enum Scene3DBuilder {
 
         let tip = SCNCylinder(radius: 0.011, height: 0.16)
         let tipMaterial = SCNMaterial()
-        tipMaterial.diffuse.contents = UIColor(red: 1.0, green: 0.18, blue: 0.26, alpha: 1)
-        tipMaterial.emission.contents = UIColor(red: 0.30, green: 0.04, blue: 0.07, alpha: 1)
+        tipMaterial.diffuse.contents = UIColor(red: 0.95, green: 0.10, blue: 0.16, alpha: 1)
+        tipMaterial.emission.contents = UIColor(red: 0.42, green: 0.05, blue: 0.09, alpha: 1)
         tip.materials = [tipMaterial]
         let tipNode = SCNNode(geometry: tip)
         tipNode.position = SCNVector3(0, 0.245, 0)

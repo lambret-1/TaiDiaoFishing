@@ -477,7 +477,7 @@ extension VisualSpec {
         static let transitionSec: Double = 1.2
         /// 后处理：ACES 近似 + Bloom
         static let bloomThreshold: CGFloat = 0.8
-        static let bloomIntensity: CGFloat = 0.4
+        static let bloomIntensity: CGFloat = 0.25
         /// ACES 近似高光压缩系数
         static let tonemapAccent: CGFloat = 0.15
     }

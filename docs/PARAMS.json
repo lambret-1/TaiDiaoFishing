@@ -1385,13 +1385,13 @@
       "source": "DOC-SCALE §2.1"
     },
     "render.bloom.intensity": {
-      "value": 0.4,
+      "value": 0.25,
       "unit": "强度",
       "range": [
         0.05,
         0.6
       ],
-      "default": 0.4,
+      "default": 0.25,
       "source": "DOC-RENDER §3.3"
     },
     "render.bloom.threshold": {
@@ -1515,13 +1515,13 @@
       "source": "DOC-RENDER §3.3"
     },
     "render.tonemap.exposure": {
-      "value": 1.0,
+      "value": 0.0,
       "unit": "EV",
       "range": [
-        0.8,
+        0.0,
         1.2
       ],
-      "default": 1.0,
+      "default": 0.0,
       "source": "DOC-RENDER §3"
     },
     "render.watchdogSec": {

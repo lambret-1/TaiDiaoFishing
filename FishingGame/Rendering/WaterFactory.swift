@@ -85,29 +85,9 @@ enum WaterFactory {
         material.emission.contents = VisualColor.ui(0x08202C)
         material.emission.intensity = 0.35
 
-        // 双速水面：法线层 0.02 uv/s + 本波纹层 0.035 uv/s（additive 0.12），
-        // 两层不同速度叠加才有「水面在动」的层次，单层滚动会显得整片平移。
-        if quality == .standard {
-            let sheen = SCNPlane(width: sizeMeters * 0.98, height: sizeMeters * 0.98)
-            let sheenMaterial = SCNMaterial()
-            sheenMaterial.diffuse.contents = rippleTexture()
-            // 波纹层用一半密度，两层不同空间频率才有「水皮 + 波纹」的层次。
-            let sheenTiles = Float(max(sizeMeters / 2.2, 4))
-            sheenMaterial.diffuse.contentsTransform = SCNMatrix4MakeScale(sheenTiles, sheenTiles, 1)
-            sheenMaterial.diffuse.wrapS = .repeat
-            sheenMaterial.diffuse.wrapT = .repeat
-            sheenMaterial.lightingModel = .constant
-            sheenMaterial.blendMode = .add
-            sheenMaterial.transparency = 0.12
-            sheenMaterial.writesToDepthBuffer = false
-            sheenMaterial.isDoubleSided = true
-            sheen.materials = [sheenMaterial]
-            let sheenNode = SCNNode(geometry: sheen)
-            // 局部 +z 即世界 +y：贴着水面抬高 2mm，避免与水面 z-fighting。
-            sheenNode.position = SCNVector3(0, 0, 0.002)
-            sheenNode.name = "rippleSheen"
-            node.addChildNode(sheenNode)
-        }
+        // 原「波纹叠加层」已移除：它与水面仅差 2mm，掠射视角下 z-fighting 出白色多边形斑，
+        // 且 43m 平面边缘在快照里直接露矩形硬边。水面动感改为只依赖法线双速滚动。
+
         return node
     }
 
