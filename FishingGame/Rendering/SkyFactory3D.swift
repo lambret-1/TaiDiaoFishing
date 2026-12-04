@@ -18,10 +18,10 @@ enum SkyFactory3D {
         skyMaterial.lightingModel = .constant
         skyMaterial.isDoubleSided = false
         skyMaterial.cullMode = .front
-        skyMaterial.diffuse.contents = Self.zenithColor(preset: preset)
-        skyMaterial.shaderModifiers = [.fragment: Self.gradientModifier]
-        skyMaterial.setValue(Self.zenithColor(preset: preset).cgColor, forKey: "uZenith")
-        skyMaterial.setValue(Self.horizonColor(preset: preset).cgColor, forKey: "uHorizon")
+        // 天顶→地平线渐变烘进贴图：fragment 入口拿不到 _geometry，写 shader 会在运行时编译失败（已实测）。
+        skyMaterial.diffuse.contents = Self.gradientImage(preset: preset)
+        skyMaterial.diffuse.wrapS = .clamp
+        skyMaterial.diffuse.wrapT = .clamp
         sphere.materials = [skyMaterial]
 
         let dome = SCNNode(geometry: sphere)
@@ -42,14 +42,29 @@ enum SkyFactory3D {
         return root
     }
 
-    private static let gradientModifier = """
-    uniform vec3 uZenith;
-    uniform vec3 uHorizon;
-
-    #pragma body
-    float h = clamp(_geometry.position.y / 60.0 * 0.5 + 0.5, 0.0, 1.0);
-    _surface.diffuse.rgb = mix(uHorizon, uZenith, h);
-    """
+    /// 天穹纵向渐变贴图（2×256）：顶端天顶色，底端地平线色。
+    private static func gradientImage(preset: LightingRig.Preset) -> UIImage {
+        let top = zenithColor(preset: preset)
+        let bottom = horizonColor(preset: preset)
+        var tr: CGFloat = 0, tg: CGFloat = 0, tb: CGFloat = 0, ta: CGFloat = 0
+        top.getRed(&tr, green: &tg, blue: &tb, alpha: &ta)
+        var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0, ba: CGFloat = 0
+        bottom.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
+        let height = 256
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 2, height: height))
+        return renderer.image { context in
+            let cg = context.cgContext
+            for y in 0..<height {
+                let t = CGFloat(y) / CGFloat(height - 1)
+                let color = UIColor(red: tr + (br - tr) * t,
+                                    green: tg + (bg - tg) * t,
+                                    blue: tb + (bb - tb) * t,
+                                    alpha: 1)
+                cg.setFillColor(color.cgColor)
+                cg.fill(CGRect(x: 0, y: y, width: 2, height: 1))
+            }
+        }
+    }
 
     private static func zenithColor(preset: LightingRig.Preset) -> UIColor {
         switch preset {

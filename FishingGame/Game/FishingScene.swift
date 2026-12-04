@@ -46,6 +46,9 @@ final class FishingScene: SKScene {
         }
     }
 
+    /// 世界是否已搭好（didMove 可能被多次调用，防重复 addChild 崩溃）。
+    private var didBuildWorld = false
+
     private var particles: [SplashParticle] = []
     private let particleCap = 28
     private let gravity: Double = 980
@@ -161,6 +164,12 @@ final class FishingScene: SKScene {
     // MARK: - 世界搭建
 
     private func buildWorld() {
+        // 幂等闸门：SKScene.didMove 在「重新挂到另一个 SKView」时会被再次调用，
+        // 重复 addChild(world) 会抛 "SKNode which already has a parent" 直接崩溃；
+        // 首启预览卡与快照测试都会把场景挂进离屏 SKView，必须防重入。
+        guard !didBuildWorld else { return }
+        didBuildWorld = true
+
         scale = ScaleModel(size: size)
         addChild(world)
 
