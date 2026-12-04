@@ -1,5 +1,6 @@
 import Foundation
 import SceneKit
+import simd
 
 /// 构图可测量几何量：纯数学投影，纯函数、可单测；不读 GPU 帧缓冲。
 /// - `waterScreenRatio`：水面在竖屏画面中的占比（基准 0.58–0.62）。
@@ -37,6 +38,18 @@ enum Scene3DComposition {
         guard let cameraNode = node(named: Scene3DBuilder.cameraNodeName, in: scene),
               let camera = cameraNode.camera else { return nil }
 
+        // 组合矩阵 = 投影 × 视图（列向量约定），再用逐列搬进 simd 4x4 做矩阵乘向量，
+        // 避免依赖平台差异的 SCNMatrix4 ↔ simd 初始化器。
+        let view = SCNMatrix4Invert(cameraNode.worldTransform)
+        let projection = camera.projectionTransform(withViewportSize: viewport)
+        let combined = SCNMatrix4Mult(projection, view)
+        let matrix = simd_float4x4(columns: (SIMD4<Float>(combined.m11, combined.m12, combined.m13, combined.m14),
+                                           SIMD4<Float>(combined.m21, combined.m22, combined.m23, combined.m24),
+                                           SIMD4<Float>(combined.m31, combined.m32, combined.m33, combined.m34),
+                                           SIMD4<Float>(combined.m41, combined.m42, combined.m43, combined.m44)))
+        let clip = matrix * SIMD4<Float>(world.x, world.y, world.z, 1)
+        // w = -z_view：≤0 表示点在相机背后或与相机共面，投影无意义。
+        guard clip.w > 1e-4, clip.w.isFinite else { return nil }
 
         let projection = simd_float4x4(camera.projectionTransform(withViewportSize: viewport))
         let view = simd_inverse(cameraNode.simdWorldTransform)
