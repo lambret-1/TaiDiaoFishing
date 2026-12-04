@@ -28,6 +28,11 @@
 
 | 参数 | 值 | 单位 | 允许区间 | 默认 | 来源条款 |
 |---|---|---|---|---|---|
+| `ach.bigFish.kg` | 5 [[ach.bigFish.kg]] | kg | 5–5 | 5 | R5 议题七 内容与长线 |
+| `ach.night.endHour` | 5 [[ach.night.endHour]] | h | 5–5 | 5 | R5 议题七 内容与长线 |
+| `ach.night.startHour` | 20 [[ach.night.startHour]] | h | 20–20 | 20 | R5 议题七 内容与长线 |
+| `ach.noBreak.rounds` | 5 [[ach.noBreak.rounds]] | 局 | 5–5 | 5 | R5 议题七 内容与长线 |
+| `ach.streak.target` | 3 [[ach.streak.target]] | 尾 | 3–3 | 3 | R5 议题七 内容与长线 |
 | `atmosphere.rain.alpha` | 0.25 [[atmosphere.rain.alpha]] | α | 0.1–0.25 | 0.25 | R4 议题六 |
 | `atmosphere.rain.count` | 600 [[atmosphere.rain.count]] | 条 | 200–600 | 600 | R4 议题六 |
 | `audio.bgm.crossfadeSec` | 0.8 [[audio.bgm.crossfadeSec]] | s | 0.8–1.5 | 0.8 | R4 议题六 |
@@ -51,6 +56,17 @@
 | `debug.hud.longPressSec` | 1.0 [[debug.hud.longPressSec]] | s | 0.8–1.5 | 1.0 | DOC-ROADMAP §1 |
 | `debug.hud.p95Frames` | 120 [[debug.hud.p95Frames]] | 帧 | 60–240 | 120 | DOC-ROADMAP §1 |
 | `debug.hud.windowSec` | 1.0 [[debug.hud.windowSec]] | s | 0.5–2.0 | 1.0 | DOC-ROADMAP §1 |
+| `econ.balance.newbieCatches` | 3 [[econ.balance.newbieCatches]] | 尾 | 3–3 | 3 | R5 议题七 内容与长线 |
+| `econ.balance.topBreakChance` | 0.08 [[econ.balance.topBreakChance]] | 1 | 0.08–0.08 | 0.08 | R5 议题七 内容与长线 |
+| `econ.price.black` | 90 [[econ.price.black]] | 金币 | 90–90 | 90 | R5 议题七 内容与长线 |
+| `econ.price.carp` | 45 [[econ.price.carp]] | 金币 | 45–45 | 45 | R5 议题七 内容与长线 |
+| `econ.price.crucian` | 30 [[econ.price.crucian]] | 金币 | 30–30 | 30 | R5 议题七 内容与长线 |
+| `econ.price.grass` | 60 [[econ.price.grass]] | 金币 | 60–60 | 60 | R5 议题七 内容与长线 |
+| `econ.rarity.epic` | 1.35 [[econ.rarity.epic]] | × | 1.35–1.35 | 1.35 | R5 议题七 内容与长线 |
+| `econ.rarity.normal` | 1 [[econ.rarity.normal]] | × | 1–1 | 1 | R5 议题七 内容与长线 |
+| `econ.rarity.rare` | 1.15 [[econ.rarity.rare]] | × | 1.15–1.15 | 1.15 | R5 议题七 内容与长线 |
+| `econ.task.rewardMax` | 200 [[econ.task.rewardMax]] | 金币 | 200–200 | 200 | R5 议题七 内容与长线 |
+| `econ.task.rewardMin` | 80 [[econ.task.rewardMin]] | 金币 | 80–80 | 80 | R5 议题七 内容与长线 |
 | `fish.bones.carp` | 22 [[fish.bones.carp]] | 骨骼 | 18–28 | 22 | DOC-FISH §4 |
 | `fish.bones.crucian` | 18 [[fish.bones.crucian]] | 骨骼 | 14–24 | 18 | DOC-FISH §4 |
 | `fish.breach.fall.sec` | 0.38 [[fish.breach.fall.sec]] | s | 0.3–0.46 | 0.38 | R3 议题七 |
@@ -92,6 +108,39 @@
 | `fish3d.morph.widthRatio` | 0.52 [[fish3d.morph.widthRatio]] | ×体高 | 0.42–0.62 | 0.52 | R3 议题七 |
 | `fish3d.wave.ppHeadL` | 0.03 [[fish3d.wave.ppHeadL]] | ×体长 | 0.02–0.05 | 0.03 | R3 议题七 |
 | `fish3d.wave.ppTailL` | 0.18 [[fish3d.wave.ppTailL]] | ×体长 | 0.14–0.22 | 0.18 | R3 议题七 |
+| `gear.bobber.large.leadG` | 2.5 [[gear.bobber.large.leadG]] | g | 2.5–2.5 | 2.5 | R5 议题七 内容与长线 |
+| `gear.bobber.large.price` | 2800 [[gear.bobber.large.price]] | 金币 | 2800–2800 | 2800 | R5 议题七 内容与长线 |
+| `gear.bobber.large.sensitivity` | 0.85 [[gear.bobber.large.sensitivity]] | × | 0.85–0.85 | 0.85 | R5 议题七 内容与长线 |
+| `gear.bobber.large.windResist` | 1 [[gear.bobber.large.windResist]] | × | 1–1 | 1 | R5 议题七 内容与长线 |
+| `gear.bobber.mid.leadG` | 1.8 [[gear.bobber.mid.leadG]] | g | 1.8–1.8 | 1.8 | R5 议题七 内容与长线 |
+| `gear.bobber.mid.price` | 1500 [[gear.bobber.mid.price]] | 金币 | 1500–1500 | 1500 | R5 议题七 内容与长线 |
+| `gear.bobber.mid.sensitivity` | 1 [[gear.bobber.mid.sensitivity]] | × | 1–1 | 1 | R5 议题七 内容与长线 |
+| `gear.bobber.mid.windResist` | 0.8 [[gear.bobber.mid.windResist]] | × | 0.8–0.8 | 0.8 | R5 议题七 内容与长线 |
+| `gear.bobber.small.leadG` | 1.2 [[gear.bobber.small.leadG]] | g | 1.2–1.2 | 1.2 | R5 议题七 内容与长线 |
+| `gear.bobber.small.price` | 700 [[gear.bobber.small.price]] | 金币 | 700–700 | 700 | R5 议题七 内容与长线 |
+| `gear.bobber.small.sensitivity` | 1.15 [[gear.bobber.small.sensitivity]] | × | 1.15–1.15 | 1.15 | R5 议题七 内容与长线 |
+| `gear.bobber.small.windResist` | 0.6 [[gear.bobber.small.windResist]] | × | 0.6–0.6 | 0.6 | R5 议题七 内容与长线 |
+| `gear.line.heavy.price` | 2400 [[gear.line.heavy.price]] | 金币 | 2400–2400 | 2400 | R5 议题七 内容与长线 |
+| `gear.line.heavy.tensionKg` | 4.6 [[gear.line.heavy.tensionKg]] | kg | 4.6–4.6 | 4.6 | R5 议题七 内容与长线 |
+| `gear.line.heavy.windowScale` | 0.94 [[gear.line.heavy.windowScale]] | × | 0.94–0.94 | 0.94 | R5 议题七 内容与长线 |
+| `gear.line.light.price` | 600 [[gear.line.light.price]] | 金币 | 600–600 | 600 | R5 议题七 内容与长线 |
+| `gear.line.light.tensionKg` | 2.2 [[gear.line.light.tensionKg]] | kg | 2.2–2.2 | 2.2 | R5 议题七 内容与长线 |
+| `gear.line.light.windowScale` | 1.08 [[gear.line.light.windowScale]] | × | 1.08–1.08 | 1.08 | R5 议题七 内容与长线 |
+| `gear.line.normal.price` | 1200 [[gear.line.normal.price]] | 金币 | 1200–1200 | 1200 | R5 议题七 内容与长线 |
+| `gear.line.normal.tensionKg` | 3.4 [[gear.line.normal.tensionKg]] | kg | 3.4–3.4 | 3.4 | R5 议题七 内容与长线 |
+| `gear.line.normal.windowScale` | 1 [[gear.line.normal.windowScale]] | × | 1–1 | 1 | R5 议题七 内容与长线 |
+| `gear.rod.entry.breakKg` | 5 [[gear.rod.entry.breakKg]] | kg | 5–5 | 5 | R5 议题七 内容与长线 |
+| `gear.rod.entry.castM` | 8 [[gear.rod.entry.castM]] | m | 8–8 | 8 | R5 议题七 内容与长线 |
+| `gear.rod.entry.power` | 0.8 [[gear.rod.entry.power]] | × | 0.8–0.8 | 0.8 | R5 议题七 内容与长线 |
+| `gear.rod.entry.price` | 600 [[gear.rod.entry.price]] | 金币 | 600–600 | 600 | R5 议题七 内容与长线 |
+| `gear.rod.mid.breakKg` | 6.5 [[gear.rod.mid.breakKg]] | kg | 6.5–6.5 | 6.5 | R5 议题七 内容与长线 |
+| `gear.rod.mid.castM` | 11 [[gear.rod.mid.castM]] | m | 11–11 | 11 | R5 议题七 内容与长线 |
+| `gear.rod.mid.power` | 1 [[gear.rod.mid.power]] | × | 1–1 | 1 | R5 议题七 内容与长线 |
+| `gear.rod.mid.price` | 1600 [[gear.rod.mid.price]] | 金币 | 1600–1600 | 1600 | R5 议题七 内容与长线 |
+| `gear.rod.top.breakKg` | 8 [[gear.rod.top.breakKg]] | kg | 8–8 | 8 | R5 议题七 内容与长线 |
+| `gear.rod.top.castM` | 14 [[gear.rod.top.castM]] | m | 14–14 | 14 | R5 议题七 内容与长线 |
+| `gear.rod.top.power` | 1.25 [[gear.rod.top.power]] | × | 1.25–1.25 | 1.25 | R5 议题七 内容与长线 |
+| `gear.rod.top.price` | 3200 [[gear.rod.top.price]] | 金币 | 3200–3200 | 3200 | R5 议题七 内容与长线 |
 | `input.debounce` | 0.12 [[input.debounce]] | s | 0.1–0.15 | 0.12 | DOC-UI §3.2 |
 | `input.edgeZone` | 60 [[input.edgeZone]] | pt | 48–72 | 60 | DOC-UI §3.1 |
 | `input.latencyMax` | 0.05 [[input.latencyMax]] | s | 0.05–0.05 | 0.05 | DOC-UI §3.3 |
@@ -163,6 +212,12 @@
 | `scenery.wind.amplitudeDeg` | 3.0 [[scenery.wind.amplitudeDeg]] | ° | 1.0–3.0 | 3.0 | R4 议题六 |
 | `scenery.wind.hzMax` | 1.0 [[scenery.wind.hzMax]] | Hz | 0.8–1.2 | 1.0 | R4 议题六 |
 | `scenery.wind.hzMin` | 0.6 [[scenery.wind.hzMin]] | Hz | 0.4–0.8 | 0.6 | R4 议题六 |
+| `task.catch.count` | 5 [[task.catch.count]] | 条 | 5–5 | 5 | R5 议题七 内容与长线 |
+| `task.daily.count` | 3 [[task.daily.count]] | 条 | 3–3 | 3 | R5 议题七 内容与长线 |
+| `task.daily.resetHour` | 4 [[task.daily.resetHour]] | h | 4–4 | 4 | R5 议题七 内容与长线 |
+| `task.species.count` | 1 [[task.species.count]] | 条 | 1–1 | 1 | R5 议题七 内容与长线 |
+| `task.timed.count` | 3 [[task.timed.count]] | 条 | 3–3 | 3 | R5 议题七 内容与长线 |
+| `task.timed.seconds` | 90 [[task.timed.seconds]] | s | 90–90 | 90 | R5 议题七 内容与长线 |
 | `test.fpsShare` | 5 [[test.fpsShare]] | % | 5–5 | 5 | DOC-TEST §2 |
 | `tuning.amp.clampHi` | 1.2 [[tuning.amp.clampHi]] | 倍 | 1.15–1.3 | 1.2 | DOC-GD §5.2 |
 | `tuning.amp.clampLo` | 0.65 [[tuning.amp.clampLo]] | 倍 | 0.6–0.7 | 0.65 | DOC-GD §5.2 |
@@ -212,6 +267,34 @@
 | `water.shaft.peakAlpha` | 0.06 [[water.shaft.peakAlpha]] | α | 0–0.06 | 0.06 | DOC-WATER §9.2 |
 | `water.shaft.softEdge` | 0.45 [[water.shaft.softEdge]] | ×束宽 | 0.3–0.6 | 0.45 | DOC-WATER §9.2 |
 | `water.splash.budget` | 28 [[water.splash.budget]] | 粒子 | 24–40 | 28 | DOC-WATER §5 |
+| `zone.giant.biteRateScale` | 0.8 [[zone.giant.biteRateScale]] | × | 0.8–0.8 | 0.8 | R5 议题七 内容与长线 |
+| `zone.giant.depthM` | 4 [[zone.giant.depthM]] | m | 4–4 | 4 | R5 议题七 内容与长线 |
+| `zone.giant.fogDensity` | 0.25 [[zone.giant.fogDensity]] | 1 | 0.25–0.25 | 0.25 | R5 议题七 内容与长线 |
+| `zone.giant.latencyMs` | 80 [[zone.giant.latencyMs]] | ms | 80–80 | 80 | R5 议题七 内容与长线 |
+| `zone.giant.species.black` | 0.5 [[zone.giant.species.black]] | 1 | 0.5–0.5 | 0.5 | R5 议题七 内容与长线 |
+| `zone.giant.species.carp` | 0.2 [[zone.giant.species.carp]] | 1 | 0.2–0.2 | 0.2 | R5 议题七 内容与长线 |
+| `zone.giant.species.crucian` | 0 [[zone.giant.species.crucian]] | 1 | 0–0 | 0 | R5 议题七 内容与长线 |
+| `zone.giant.species.grass` | 0.3 [[zone.giant.species.grass]] | 1 | 0.3–0.3 | 0.3 | R5 议题七 内容与长线 |
+| `zone.giant.windowScale` | 0.85 [[zone.giant.windowScale]] | × | 0.85–0.85 | 0.85 | R5 议题七 内容与长线 |
+| `zone.pond.biteRateScale` | 1.2 [[zone.pond.biteRateScale]] | × | 1.2–1.2 | 1.2 | R5 议题七 内容与长线 |
+| `zone.pond.depthM` | 1.2 [[zone.pond.depthM]] | m | 1.2–1.2 | 1.2 | R5 议题七 内容与长线 |
+| `zone.pond.fogDensity` | 0.1 [[zone.pond.fogDensity]] | 1 | 0.1–0.1 | 0.1 | R5 议题七 内容与长线 |
+| `zone.pond.latencyMs` | 40 [[zone.pond.latencyMs]] | ms | 40–40 | 40 | R5 议题七 内容与长线 |
+| `zone.pond.species.black` | 0 [[zone.pond.species.black]] | 1 | 0–0 | 0 | R5 议题七 内容与长线 |
+| `zone.pond.species.carp` | 0.25 [[zone.pond.species.carp]] | 1 | 0.25–0.25 | 0.25 | R5 议题七 内容与长线 |
+| `zone.pond.species.crucian` | 0.7 [[zone.pond.species.crucian]] | 1 | 0.7–0.7 | 0.7 | R5 议题七 内容与长线 |
+| `zone.pond.species.grass` | 0.05 [[zone.pond.species.grass]] | 1 | 0.05–0.05 | 0.05 | R5 议题七 内容与长线 |
+| `zone.pond.windowScale` | 1.15 [[zone.pond.windowScale]] | × | 1.15–1.15 | 1.15 | R5 议题七 内容与长线 |
+| `zone.reservoir.biteRateScale` | 1 [[zone.reservoir.biteRateScale]] | × | 1–1 | 1 | R5 议题七 内容与长线 |
+| `zone.reservoir.chumIdleScale` | 0.7 [[zone.reservoir.chumIdleScale]] | × | 0.7–0.7 | 0.7 | R5 议题七 内容与长线 |
+| `zone.reservoir.depthM` | 3 [[zone.reservoir.depthM]] | m | 3–3 | 3 | R5 议题七 内容与长线 |
+| `zone.reservoir.fogDensity` | 0.18 [[zone.reservoir.fogDensity]] | 1 | 0.18–0.18 | 0.18 | R5 议题七 内容与长线 |
+| `zone.reservoir.latencyMs` | 60 [[zone.reservoir.latencyMs]] | ms | 60–60 | 60 | R5 议题七 内容与长线 |
+| `zone.reservoir.species.black` | 0.05 [[zone.reservoir.species.black]] | 1 | 0.05–0.05 | 0.05 | R5 议题七 内容与长线 |
+| `zone.reservoir.species.carp` | 0.45 [[zone.reservoir.species.carp]] | 1 | 0.45–0.45 | 0.45 | R5 议题七 内容与长线 |
+| `zone.reservoir.species.crucian` | 0.2 [[zone.reservoir.species.crucian]] | 1 | 0.2–0.2 | 0.2 | R5 议题七 内容与长线 |
+| `zone.reservoir.species.grass` | 0.3 [[zone.reservoir.species.grass]] | 1 | 0.3–0.3 | 0.3 | R5 议题七 内容与长线 |
+| `zone.reservoir.windowScale` | 1 [[zone.reservoir.windowScale]] | × | 1–1 | 1 | R5 议题七 内容与长线 |
 
 ## 3. 口径冲突处理
 

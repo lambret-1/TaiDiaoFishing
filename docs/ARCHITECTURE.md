@@ -1,6 +1,6 @@
 # 台钓·看漂 · 3D 版架构文档（DOC-ARCH）
 
-> 修订记录：第 3 版 / 依据议题六 R4 美术与打磨 / 变更摘要：补 §7.1 默认渲染策略与健康守卫——按机型分档默认后端/画质档、迁移幂等不覆盖显式选择、MTL 不可用或 2s 无首帧回落 2D 并记原因、仅提示一次。
+> 修订记录：第 4 版 / 依据 R5「内容与长线」（v1.9.0）/ 变更摘要：补 §3.1 内容层 `FishingGame/Content/*` 分层与依赖方向、§6.1 ProfileStore 存档链路与独立键空间、§6.2 切水域时序（清局 / 保留统计与图鉴）。
 >
 > 目的：给出可据此写代码的分层、模块边界、调用方向与帧循环。
 > 适用范围：客户端全部模块；文档不负责具体美术参数（见 [DOC-RENDER]）。
@@ -62,6 +62,22 @@
 | `FishNode3D` | Render | 鱼模型 + 骨骼动画 + 水下鱼影 | `Rendering/FishNode3D.swift` |
 | `HudOverlay` | UI | SwiftUI 叠加层（横幅、露目、尾数） | `Views/GameView.swift` |
 | `StatsStore` | Persistence | 主档/备份/降级恢复 | `Models/GameStats.swift` |
+| `WaterZone` | Content | 三档水域表现参数与鱼种权重（纯值类型） | `FishingGame/Content/WaterZone.swift` |
+| `Gear` / `GearLoadout` / `GearMath` | Content | 装备三线三档与断线概率、总价、购装局数估算 | `FishingGame/Content/Gear.swift` |
+| `CodexCatalog` / `CodexRules` | Content | 图鉴 8 条、稀有度、登记口径 | `FishingGame/Content/Codex.swift` |
+| `AchievementCatalog` / `AchievementEngine` | Content | 14 个成就定义与解锁评估 | `FishingGame/Content/Achievements.swift` |
+| `DailyTaskFactory` / `EconomyEngine` | Content | 每日任务生成与售价 / 奖励 / 负担能力 | `FishingGame/Content/DailyTasks.swift`、`Content/Economy.swift` |
+| `PlayerProfile` / `ProfileStore` | Persistence | v2 个人档案：金币 / 装备 / 图鉴 / 成就 / 任务 | `FishingGame/Content/PlayerProfile.swift` |
+
+### 3.1 内容层分层与依赖方向（R5）
+
+| 层 | 目录 | 职责 | 允许依赖 | 禁止 |
+|---|---|---|---|---|
+| Content | `FishingGame/Content/*` | 静态数值口径（水域 / 装备 / 图鉴 / 成就 / 任务 / 经济）、纯函数判定、`PlayerProfile` 模型 | Foundation、Combine、`Game/VisualSpec.swift` 枚举类型 | import UIKit / SpriteKit / SceneKit；持有渲染节点；读输入 |
+| Game | `FishingGame/Game/*` | 判定内核（`BiteEngine` / `FloatPhase` / `TuningSetup`）、`GameViewModel` 桥接 | Content（只读引用）、Models | 反向被 Content 依赖 |
+| Views | `FishingGame/Views/*` | SwiftUI 页面与 HUD | Game（@ObservedObject 只读）、Content（只读展示） | 承载判定逻辑 |
+
+依赖方向恒为单向：`Content → Game → Views`（Views 可只读引用 Content 类型）。**禁止反向**：Content 不得 import Game 或 Views，Game 不得持有 Views 类型；跨层只传值类型（struct / enum / Set / [String: …]），不传视图模型与渲染节点。Content 内纯逻辑（权重、断线概率、经济、成就评估）不依赖随机数，可在 `FishingGameTests` 确定性单测。
 
 ## 4. 数据结构（可直接落类型定义）
 
@@ -125,6 +141,32 @@ Touch.Began(x>60pt, y<=水面)
           → .scaredFish：SceneEvent.fishFlee → 逃窜 → 横幅
           → .emptyHook：横幅
 ```
+
+### 6.1 ProfileStore 存档链路（R5）
+
+`ProfileStore.shared` 负责 v2 个人档案（金币、已解锁水域、拥有 / 已装备装备、图鉴、成就、任务、连续无断线局数等），与既有 `StatsStore`（渔获统计）分属两条独立链路。
+
+| 环节 | 键 / 动作 | 说明 |
+|---|---|---|
+| 主档 | UserDefaults `taidiao.profile.v2` | 每次 `save()` 先把当前主档复制到备份档，再原子写入新主档 |
+| 备份档 | UserDefaults `taidiao.profile.v2.bak` | 主档解码失败时回退备份档；备份可用则不整档清零 |
+| 默认档 | `PlayerProfile.default` | 主档与备份均不可解析时返回安全默认值（仅初始水域 / 初始三件套 / 零进度） |
+| 迁移标记 | UserDefaults `taidiao.profile.migrated.v2` | `schemaVersion < 2` 或来自默认档时补写一次；重复加载幂等，不重复标记 |
+| 旧统计档 | UserDefaults `taidiao.stats.v1` | **由 `StatsStore` 独占**：ProfileStore 全程不读、不写、不重置该键；v1.8 旧档升级时既有渔获统计原样保留 |
+
+`decode(_:)` 缺字段补默认、坏字节返 `nil`；`resetProgress()` 只清 v2 档案，不动 `StatsStore`。两套键空间互不覆盖：切水域、换装备、图鉴解锁、成就入账、任务进度全部落 v2 档案；尾数 / 大鱼数 / 连竿最大 / 最近渔获列表仍落 `taidiao.stats.v1`。
+
+### 6.2 切水域时序（R5）
+
+```
+选择水域（ZoneSelectView）
+  → ProfileStore 记录 selectedZone / unlockedZones
+  → 清当前局：待口计时、漂相相位、中鱼 / 遛鱼状态、鱼影与鱼体节点全部复位
+  → 按新水域装配 ZoneEnvironment（水深 / 雾 / 延迟 / 底质色 / 植被密度）
+  → 保留：StatsStore 渔获统计、ProfileStore 图鉴、成就、任务进度、金币、拥有装备
+```
+
+切水域只清空「当前这一局」的对局状态，不清任何长线进度；三档水域的表现与鱼情参数口径见 [DOC-GD §7]，选种规则见 [DOC-FISH §12]。
 
 ## 7. 回退开关（迁移期必须有）
 

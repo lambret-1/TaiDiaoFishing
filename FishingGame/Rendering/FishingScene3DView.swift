@@ -90,6 +90,7 @@ struct FishingScene3DView: UIViewRepresentable {
             SCNView.Option.preferredRenderingAPI.rawValue: SCNRenderingAPI.metal.rawValue
         ])
         view.scene = context.coordinator.buildScene()
+        context.coordinator.apply(zone: viewModel.zone)
         view.delegate = context.coordinator
         view.allowsCameraControl = false
         view.autoenablesDefaultLighting = false
@@ -141,6 +142,13 @@ struct FishingScene3DView: UIViewRepresentable {
         private var backdropNode: SCNNode?
         private var rainNode: RainNode?
         private var lastQualityTier: QualityTier?
+        // R5：水域表现挂载点（只改颜色 / 缩放 / 雾曲线，不新增几何）。
+        private weak var zoneScene: SCNScene?
+        private var shorelineNode: SCNNode?
+        private var reedsLeftNode: SCNNode?
+        private var reedsRightNode: SCNNode?
+        private var waterGrassNode: SCNNode?
+        private var zoneFogExponent: CGFloat?
 
         init(viewModel: GameViewModel) {
             self.viewModel = viewModel
@@ -148,6 +156,52 @@ struct FishingScene3DView: UIViewRepresentable {
 
         func attach(view: SCNView) {
             self.view = view
+        }
+
+        // MARK: R5 水域表现
+
+        /// 浅水 / 深水雾指数两端（与 `AtmosphereDirector` 日光 / 阴雨档位同口径）：
+        /// 指数越小雾越早变浓；水深由浅到深线性插值，只复用既有 `fogDensityExponent`。
+        private static let shallowFogExponent: CGFloat = 2.0
+        private static let deepFogExponent: CGFloat = 0.8
+
+        /// 按水域表现参数刷新水面染色 / 岸线底质色 / 植被高度 / 雾曲线；
+        /// 不新增几何，draw call 与三角面增量为 0。
+        func apply(zone: WaterZone) {
+            let env = zone.environment
+            waterMaterial?.diffuse.contents = env.waterTint
+
+            // 岸线土体立面与浸润带染底质色；草皮顶面保留植被色不动。
+            if let shore = shorelineNode,
+               let materials = shore.geometry?.materials,
+               materials.count >= 2 {
+                materials[1].diffuse.contents = env.bottomColor
+                if materials.count >= 3 {
+                    materials[2].diffuse.contents = env.bottomColor
+                }
+            }
+
+            // 植被密度映射到束级 scale.y（0.55…1.0），叶片几何与合批不变。
+            let density = CGFloat(env.vegetationDensity)
+            reedsLeftNode?.scale = SCNVector3(1, density, 1)
+            reedsRightNode?.scale = SCNVector3(1, density, 1)
+            waterGrassNode?.scale = SCNVector3(1, density, 1)
+
+            zoneFogExponent = Self.fogExponent(depthM: env.depthM)
+            applyZoneFog()
+        }
+
+        private static func fogExponent(depthM: Double) -> CGFloat {
+            let minDepth = ContentSpec.Zone.pondDepthM
+            let maxDepth = ContentSpec.Zone.giantDepthM
+            let span = max(maxDepth - minDepth, 1e-6)
+            let fraction = Swift.min(1.0, Swift.max(0.0, (depthM - minDepth) / span))
+            return shallowFogExponent - (shallowFogExponent - deepFogExponent) * CGFloat(fraction)
+        }
+
+        private func applyZoneFog() {
+            guard let exponent = zoneFogExponent else { return }
+            zoneScene?.fogDensityExponent = exponent
         }
 
         // MARK: - 场景装配
@@ -240,19 +294,23 @@ struct FishingScene3DView: UIViewRepresentable {
             // 岸线放在相机近侧（Z ≈ +1.2），不压漂位（Z=0）与鱼的演出站位。
             shoreline.node.position = SCNVector3(0, 0, 1.2)
             scene.rootNode.addChildNode(shoreline.node)
+            shorelineNode = shoreline.node
 
             // 芦苇左右各一丛，落在岸线上；种子固定以保证两丛叶片错峰、形态稳定。
             let reedsLeft = VegetationFactory3D.makeReeds(seed: 101, wind: windController)
             reedsLeft.node.position = SCNVector3(-1.4, 0, 1.2)
             scene.rootNode.addChildNode(reedsLeft.node)
+            reedsLeftNode = reedsLeft.node
             let reedsRight = VegetationFactory3D.makeReeds(seed: 202, wind: windController)
             reedsRight.node.position = SCNVector3(1.4, 0, 1.2)
             scene.rootNode.addChildNode(reedsRight.node)
+            reedsRightNode = reedsRight.node
 
             // 水草落在水陆交界浸润带，高度低于芦苇，不进入漂周净空。
             let waterGrass = VegetationFactory3D.makeWaterGrass(seed: 303, wind: windController)
             waterGrass.node.position = SCNVector3(0, 0, 0.9)
             scene.rootNode.addChildNode(waterGrass.node)
+            waterGrassNode = waterGrass.node
 
             // 远景剪影层（Z = -18），颜色随光照预设由氛围导演联动。
             let backdrop = BackdropFactory3D.makeBackdrop(preset: .day)
@@ -272,6 +330,7 @@ struct FishingScene3DView: UIViewRepresentable {
                                             waterMaterial: waterMaterial,
                                             backdropNode: backdrop.node,
                                             rainNode: rain)
+            zoneScene = scene
 
             startTime = CACurrentMediaTime()
             return scene
@@ -331,6 +390,8 @@ struct FishingScene3DView: UIViewRepresentable {
             let rawPreset = UserDefaults.standard.string(forKey: "taidiao.lighting") ?? ""
             let preset = LightingRig.Preset(rawValue: rawPreset) ?? .day
             atmosphere?.refresh(preset: preset)
+            // 水域雾指数在氛围导演之后覆写：只改曲线指数，不动雾色与起止距离。
+            applyZoneFog()
 
             // 植被风摆、远景视差、雨丝下落；后处理按画质档切档即时生效。
             windController.update(time: t)

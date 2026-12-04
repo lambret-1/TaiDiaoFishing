@@ -1,6 +1,6 @@
 # 鱼系统（DOC-FISH）
 
-> 修订记录：第 4 版 / 依据议题七 R3 鱼与动画 / 变更摘要：新增 §11「3D 程序化鱼（R3）」——放样网格三档 LOD、四鱼形态系数、柱面 UV 槽位、3D 体波口径与 2D 贴图口径换算、出场时间轴与 R3 验收表。
+> 修订记录：第 5 版 / 依据 R5「内容与长线」（v1.9.0）/ 变更摘要：新增 §12 三水域鱼种权重与稀有度、§13 图鉴成体 / 幼体口径、§14 断线判定公式；既有 §1–§11 模型与动画口径不变。
 >
 > 目的：定义四种目标鱼的模型规格、动画层与表现流程。
 > 上游：[DOC-SCALE](../SCALE-CAMERA.md)（真实体长）、[ADR-003](ADR/ADR-003-asset-pipeline.md)（资产契约）、[DOC-PERF](../PERFORMANCE-BUDGET.md)（预算）。
@@ -222,3 +222,51 @@
 | 未中鱼鱼节点数 0 | `FishPresenceTests.testNotHookedFishNodeCountAlwaysZero` | CI 单测通过 |
 | 中鱼 0.3s 内可见 | `FishPresenceTests.testHookedVisibleWithinRevealWindow` | CI 单测通过 |
 | 出场时间轴（0.94s / 1.2s） | `FishPresenceTests.testDirectorTimelineBreachUnderwaterShowcaseFinished` | CI 单测通过 |
+
+## 12. 三水域鱼种权重与稀有度（R5）
+
+选种为确定性前缀累计：`species(forUnit:)` 按权重表前缀累计，`unit ∈ [0,1)` 落在哪段返回哪一档；`unit ≥ 累计和` 时返回最后一个非零权重鱼种；全零权重返回 `.crucian`。测试注入固定 unit 断言，不用随机数。
+
+| 水域 | 鲫鱼 crucian | 鲤鱼 carp | 草鱼 grass | 青鱼 black |
+|---|---|---|---|---|
+| 休闲塘 pond | 0.70 [[zone.pond.species.crucian]] | 0.25 [[zone.pond.species.carp]] | 0.05 [[zone.pond.species.grass]] | 0.00 [[zone.pond.species.black]] |
+| 水库 reservoir | 0.20 [[zone.reservoir.species.crucian]] | 0.45 [[zone.reservoir.species.carp]] | 0.30 [[zone.reservoir.species.grass]] | 0.05 [[zone.reservoir.species.black]] |
+| 巨物塘 giant | 0.00 [[zone.giant.species.crucian]] | 0.20 [[zone.giant.species.carp]] | 0.30 [[zone.giant.species.grass]] | 0.50 [[zone.giant.species.black]] |
+
+稀有度与售价倍率（口径同 [DOC-GD §9]）：
+
+| 鱼种 | 成体 | 幼体 | 普通 | 稀有 | 史诗 |
+|---|---|---|---|---|---|
+| 鲫 / 鲤 | 普通 | 普通 | 1.00 [[econ.rarity.normal]] | — | — |
+| 草 | 稀有 | 普通（降一档） | 1.00 [[econ.rarity.normal]] | 1.15 [[econ.rarity.rare]] | — |
+| 青 | 史诗 | 稀有（降一档） | — | 1.15 [[econ.rarity.rare]] | 1.35 [[econ.rarity.epic]] |
+
+## 13. 图鉴成体 / 幼体口径（R5）
+
+图鉴固定 8 条：鲫成、鲫幼、鲤成、鲤幼、草成、草幼、青成、青幼；条目键为 `"speciesKey.stageKey"`，阶段键 `adult`（成体）/ `juvenile`（幼体）。
+
+- 成体判据：`CaughtFish.isBig == true` 落入成体条目；幼体判据：`isBig == false` 落入幼体条目。
+- 每条快照记录：首获时间戳 `firstCaughtAt`、最大体长 `maxLengthM`、累计尾数 `count`；重复登记只更新最大值与计数，不重置首获时间。
+- 体长区间沿用 §1 表：幼体取各鱼种幼体下限–上限，成体取成体均值口径；条目未解锁前在图鉴页隐藏名称与数据。
+- 幼体稀有度在成体基础上降一档：史诗 → 稀有，稀有 → 普通，普通保持普通。
+
+## 14. 断线判定（R5）
+
+断线阈值由装备组合决定：
+
+```
+thresholdKg = min(竿.breakKg, 线.tensionKg)
+excess      = fishWeightKg − thresholdKg
+```
+
+断线概率（`GearMath.breakChance(fishWeightKg:thresholdKg:)`，唯一口径）：
+
+- `excess ≤ 0`（鱼重未超阈值）：基础风险 0.02（2%）；
+- `excess > 0`：`min(0.90, 0.02 + excess / thresholdKg × 1.5)`，即超出部分按比例线性放大，概率上限 0.90（90%）。
+
+| 装备项 | 参与阈值的字段 | 参数 |
+|---|---|---|
+| 竿 entry / mid / top | breakKg | 5.0 [[gear.rod.entry.breakKg]] / 6.5 [[gear.rod.mid.breakKg]] / 8.0 [[gear.rod.top.breakKg]] kg |
+| 线 light / normal / heavy | tensionKg | 2.2 [[gear.line.light.tensionKg]] / 3.4 [[gear.line.normal.tensionKg]] / 4.6 [[gear.line.heavy.tensionKg]] kg |
+
+竿的 `power`（0.80 [[gear.rod.entry.power]] / 1.00 [[gear.rod.mid.power]] / 1.25 [[gear.rod.top.power]]）只影响遛鱼控鱼表现，不进入断线阈值计算。平衡红线：顶级套装面对巨物塘 5 kg 以上鱼时，断线概率下限仍保留 0.08 [[econ.balance.topBreakChance]]（见 [DOC-GD §12.3]）。
