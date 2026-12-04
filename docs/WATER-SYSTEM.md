@@ -199,6 +199,19 @@ refrCol  = sampleSceneColor(uv + uvOffset × step(useRefr))
 
 **未实测项（本轮无真机）**：折射在真机上的无闪烁、无漏色表现尚未验证。判定方法：近岸放置参照物并录屏，逐帧检查岸线边缘不漏底色、水线处折射错位无帧间跳变；判过标准同 §8「折射深度修正」。模拟器与 CI 构建结果不计入真机验收。
 
+#### 10.4.1 折射等效实现（评审裁决：禁用 SCNTechnique）
+
+**为什么不走 technique**：SceneKit 的 `SCNTechnique` 需要 COLOR/DEPTH 多通道渲染并在自定义 shader 中采样场景颜色；本地无 macOS 与真机可做编译/运行验证，该多通道一旦在 iOS 16 上编译失败，结果是黑屏或零输出，排障代价不可接受。本轮施工**不使用** `SCNTechnique`，屏幕空间折射改由下列等效口径承担：
+
+| 子项 | 等效实现 | 基准值 |
+|---|---|---|
+| 深度修正 | 物理透明面：`blendMode = .alpha`、`writesToDepthBuffer = false`；透明度按视深两段渐变，越深越看不见 | 浅 0.55 → 深 0.92 |
+| 水体颜色 | fragment modifier 取 modelView 空间视深，在浅水 / 深水之间线性插值 | 浅 `#3E8FA8` → 深 `#0B2434` |
+| 折射扰动 | 法线双速滚动产生的 UV 偏移作为扰动口径，严格 ≤ 上限 | 0.02 [[water.refract.maxUv]] |
+| 反射 | IBL：程序化渐变天空 + 太阳光晕图赋 `scene.lightingEnvironment.contents`，PBR 自动出 Fresnel；`metalness 0.02`、`roughness 0.08` 收敛到基准区间 | 见 §10.5 |
+
+**退路实现**：若 fragment modifier 中视深取值在目标设备编译失败，退化为节点级纯色 + 雾染色（不采样场景颜色、不做片元插值），保证水面仍可渲染、不黑屏；片元插值路径作为高画质档可选增强。
+
 ### 10.5 反射与焦散
 
 **反射降级链**（按优先级逐级取用，上一级不可用才降级，每次降级写日志，禁止静默）：

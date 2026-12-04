@@ -11,6 +11,7 @@ final class Fish3DRig {
     private let finNode = SCNNode()
     private let billboardNode = SCNNode()
     private let shadowNode = SCNNode()
+    private let eyeNode = SCNNode()
 
     private var morphology: FishMorphology?
     private var controller: FishSwimController?
@@ -24,6 +25,7 @@ final class Fish3DRig {
         root.addChildNode(finNode)
         root.addChildNode(billboardNode)
         root.addChildNode(shadowNode)
+        bodyNode.addChildNode(eyeNode)
 
         // 远景 billboard 与剪影层绕 Y 轴对齐相机，避免侧看成一条线。
         let billboard = SCNBillboardConstraint()
@@ -50,6 +52,7 @@ final class Fish3DRig {
         }
         applyGeometry(for: lod)
         buildShadowPlane()
+        buildEyes()
     }
 
     /// 每帧调用：推进游动控制器、按相机距离切 LOD、刷新时间与摆频 uniform。
@@ -107,6 +110,7 @@ final class Fish3DRig {
         guard !root.isHidden else { return 0 }
         var calls = 0
         if !bodyNode.isHidden { calls += 1 }
+        if !eyeNode.isHidden, !eyeNode.childNodes.isEmpty { calls += 1 }
         if !finNode.isHidden, finNode.geometry != nil { calls += 1 }
         if !billboardNode.isHidden { calls += 1 }
         if !shadowNode.isHidden, shadowAlpha > 0 { calls += 1 }
@@ -129,6 +133,7 @@ final class Fish3DRig {
         finNode.geometry = nil
         billboardNode.geometry = nil
         shadowNode.geometry = nil
+        eyeNode.childNodes.forEach { $0.removeFromParentNode() }
     }
 
     // MARK: - 内部装配
@@ -175,6 +180,40 @@ final class Fish3DRig {
         shadowNode.geometry = plane
         shadowNode.renderingOrder = -1
         shadowNode.isHidden = shadowAlpha <= 0
+    }
+
+    /// 眼球：头侧左右各一深色瞳孔 + 左上受光高光小球，挂在 bodyNode 下跟随体波父节点。
+    private func buildEyes() {
+        eyeNode.childNodes.forEach { $0.removeFromParentNode() }
+        guard let morphology else { return }
+        let length = morphology.lengthMeters
+        let halfDepth = morphology.depthMeters / 2.0
+        let halfWidth = morphology.widthMeters / 2.0
+        let eyeRadius = CGFloat(max(length * 0.03, 0.004))
+        let eyeX = Float(length / 2.0 * 0.86)
+        let eyeY = Float(halfDepth * 0.35)
+        let eyeZ = Float(halfWidth * 0.8)
+
+        let pupilMaterial = SCNMaterial()
+        pupilMaterial.lightingModel = .constant
+        pupilMaterial.diffuse.contents = VisualColor.ui(0x0A1218)
+        let glintMaterial = SCNMaterial()
+        glintMaterial.lightingModel = .constant
+        glintMaterial.emission.contents = UIColor(white: 1, alpha: 0.9)
+
+        for sign in [Float(1.0), -1.0] {
+            let pupil = SCNSphere(radius: eyeRadius)
+            pupil.materials = [pupilMaterial]
+            let pupilNode = SCNNode(geometry: pupil)
+            pupilNode.position = SCNVector3(eyeX, eyeY, sign * eyeZ)
+            eyeNode.addChildNode(pupilNode)
+
+            let glint = SCNSphere(radius: eyeRadius * 0.35)
+            glint.materials = [glintMaterial]
+            let glintNode = SCNNode(geometry: glint)
+            glintNode.position = SCNVector3(eyeX + eyeRadius * 0.3, eyeY + eyeRadius * 0.3, sign * eyeZ)
+            eyeNode.addChildNode(glintNode)
+        }
     }
 
     private func worldDistance(_ a: SCNVector3, _ b: SCNVector3) -> Double {

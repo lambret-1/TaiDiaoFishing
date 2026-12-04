@@ -97,7 +97,7 @@ struct FishingScene3DView: UIViewRepresentable {
         private let viewModel: GameViewModel
         private weak var view: SCNView?
 
-        private let floatNode = SCNNode()
+        private var floatNode: SCNNode?
         private var fishRig: Fish3DRig?
         private let splashNode = FishSplashNode()
         private var director = FishAppearanceDirector()
@@ -106,7 +106,7 @@ struct FishingScene3DView: UIViewRepresentable {
         private var configuredSpecies: VisualSpec.FishSpecies?
         private var configuredLength: Double = 0
         /// 相机机位（与 buildScene 中 cameraNode.position 一致），供 rig 算 LOD 距离。
-        private let cameraAnchor = SCNVector3(0, 1.2, 1.6)
+        private var cameraAnchor = SCNVector3(0, Float(VisualSpec.Camera.eyeHeightMeters), 1.6)
         private var waterMaterial: SCNMaterial?
         private var causticMaterial: SCNMaterial?
         private var sunLight: SCNLight?
@@ -132,149 +132,77 @@ struct FishingScene3DView: UIViewRepresentable {
         // MARK: - 场景装配
 
         func buildScene() -> SCNScene {
-            let scene = SCNScene()
-            // 水面档位由画质档统一出口；旧 WaterQualityChoice 类型保留供迁移与设置页使用。
-            let quality = QualityTier.current.waterQuality
+            // 场景装配唯一入口：实时视图 / 首启预览 / 离屏快照共用 Scene3DBuilder。
+            let quality = QualityTier.current
+            let scene = Scene3DBuilder.makeScene(lighting: .day, quality: quality)
 
-            // 相机：机位 1.2m、俯角 12°（DOC-SCALE）
-            let cameraNode = SCNNode()
-            let cam = SCNCamera()
-            cam.fieldOfView = 55
-            cam.zNear = 0.05
-            cam.zFar = 60
-            cameraNode.camera = cam
-            cameraNode.position = SCNVector3(0, 1.2, 1.6)
-            cameraNode.eulerAngles = SCNVector3(-12 * Float.pi / 180, 0, 0)
-            scene.rootNode.addChildNode(cameraNode)
-            camera = cam
+            // 相机引用 + 机位（供 rig LOD 距离与远景视差）。
+            let cameraNode = scene.rootNode.childNode(withName: Scene3DBuilder.cameraNodeName,
+                                                      recursively: true)
+            camera = cameraNode?.camera
+            cameraAnchor = cameraNode?.position
+                ?? SCNVector3(0, Float(VisualSpec.Camera.eyeHeightMeters), 1.6)
 
-            // 后处理定稿：Tonemap / Bloom / DOF 由 PostProcessRig 按画质档独立开关，
-            // 场景不直接写相机 HDR / Bloom / 景深参数；切档时由每帧循环即时重放。
-            let postRig = PostProcessRig(camera: cam)
-            postRig.apply(QualityTier.current.post)
-            self.postRig = postRig
+            // 水面 / 焦散引用（每帧时间 uniform、法线滚动、焦散流动仍由本 Coordinator 驱动）。
+            let water = scene.rootNode.childNode(withName: Scene3DBuilder.waterNodeName, recursively: true)
+            waterMaterial = water?.geometry?.firstMaterial
+            causticMaterial = water?.childNode(withName: "caustic", recursively: false)?.geometry?.firstMaterial
 
-            // 光照：主光 + 环境（三套预设共用节点，只换颜色/强度）
-            let sun = SCNLight()
-            sun.type = .directional
-            sun.castsShadow = true
-            sun.shadowMode = .deferred
-            sun.shadowRadius = 6
-            sun.shadowSampleCount = 8
-            let sunNode = SCNNode()
-            sunNode.light = sun
-            sunNode.eulerAngles = SCNVector3(-72 * Float.pi / 180, 35 * Float.pi / 180, 0)
-            scene.rootNode.addChildNode(sunNode)
-            sunLight = sun
+            // 浮漂节点引用（builder 已装配默认姿态；每帧按露目量驱动高度与倾角）。
+            floatNode = scene.rootNode.childNode(withName: "float", recursively: true)
 
-            let ambient = SCNLight()
-            ambient.type = .ambient
-            let ambientNode = SCNNode()
-            ambientNode.light = ambient
-            scene.rootNode.addChildNode(ambientNode)
-            ambientLight = ambient
+            // 光照节点引用（氛围导演绑定）。
+            sunLight = scene.rootNode.childNode(withName: "sun", recursively: true)?.light
+            ambientLight = scene.rootNode.childNode(withName: "ambient", recursively: true)?.light
 
-            // 水面：渲染顺序 0（鱼影 10 < 鱼体 20），保证鱼体能透过水面被看到。
-            let water = WaterFactory.makeWater(quality: quality)
-            water.renderingOrder = 0
-            scene.rootNode.addChildNode(water)
-            waterMaterial = water.geometry?.firstMaterial
-            causticMaterial = water.childNode(withName: "caustic", recursively: false)?.geometry?.firstMaterial
-            applyUniforms(to: waterMaterial)
-
-            // 浮漂：真实 0.35m，漂身 + 漂尾
-            let body = SCNCylinder(radius: 0.006, height: 0.35)
-            let bodyMaterial = SCNMaterial()
-            bodyMaterial.diffuse.contents = UIColor(red: 0.886, green: 0.29, blue: 0.357, alpha: 1)
-            bodyMaterial.lightingModel = .physicallyBased
-            bodyMaterial.roughness.contents = 0.28
-            body.materials = [bodyMaterial]
-            floatNode.geometry = body
-            floatNode.position = SCNVector3(0, 0.02, 0)
-            scene.rootNode.addChildNode(floatNode)
-
-            let tip = SCNCylinder(radius: 0.0045, height: 0.14)
-            let tipMaterial = SCNMaterial()
-            tipMaterial.diffuse.contents = UIColor(red: 1.0, green: 0.18, blue: 0.26, alpha: 1)
-            tipMaterial.emission.contents = UIColor(red: 0.30, green: 0.04, blue: 0.07, alpha: 1)
-            tip.materials = [tipMaterial]
-            let tipNode = SCNNode(geometry: tip)
-            tipNode.position = SCNVector3(0, 0.245, 0)
-            floatNode.addChildNode(tipNode)
-
-            // 鱼：R3 程序化网格 rig。未中鱼时 reset + 隐藏，场景内鱼节点数为 0；
-            // 鱼体渲染顺序 20，永远在鱼影剪影层(10)与水面(0)之上。
+            // 鱼 rig + 水花（builder 场景不含鱼；未中鱼时 reset + 隐藏，节点数 0）。
             let rig = Fish3DRig()
             rig.root.renderingOrder = 20
             scene.rootNode.addChildNode(rig.root)
             fishRig = rig
-
-            // 水花颗粒层：独立于鱼体，落水瞬间可见，0.6s 内消散。
             splashNode.root.renderingOrder = 12
             scene.rootNode.addChildNode(splashNode.root)
 
-            // R4 场景美术：岸线 / 芦苇 / 水草 / 远景剪影 / 雨丝。
-            // 工厂由 A 侧提供（契约 §3 冻结签名），这里只负责站位与挂载，不自行实现几何。
-            let shoreline = ShorelineFactory3D.makeShoreline()
-            // 岸线放在相机近侧（Z ≈ +1.2），不压漂位（Z=0）与鱼的演出站位。
-            shoreline.node.position = SCNVector3(0, 0, 1.2)
-            scene.rootNode.addChildNode(shoreline.node)
+            // 植被枢轴登记到本 Coordinator 的风摆控制器。
+            registerVegetation(in: scene)
 
-            // 芦苇左右各一丛，落在岸线上；种子固定以保证两丛叶片错峰、形态稳定。
-            let reedsLeft = VegetationFactory3D.makeReeds(seed: 101, wind: windController)
-            reedsLeft.node.position = SCNVector3(-1.4, 0, 1.2)
-            scene.rootNode.addChildNode(reedsLeft.node)
-            let reedsRight = VegetationFactory3D.makeReeds(seed: 202, wind: windController)
-            reedsRight.node.position = SCNVector3(1.4, 0, 1.2)
-            scene.rootNode.addChildNode(reedsRight.node)
+            backdropNode = scene.rootNode.childNode(withName: Scene3DBuilder.backdropNodeName,
+                                                    recursively: true)
 
-            // 水草落在水陆交界浸润带，高度低于芦苇，不进入漂周净空。
-            let waterGrass = VegetationFactory3D.makeWaterGrass(seed: 303, wind: windController)
-            waterGrass.node.position = SCNVector3(0, 0, 0.9)
-            scene.rootNode.addChildNode(waterGrass.node)
-
-            // 远景剪影层（Z = -18），颜色随光照预设由氛围导演联动。
-            let backdrop = BackdropFactory3D.makeBackdrop(preset: .day)
-            backdrop.node.position = SCNVector3(0, 0, -Float(VisualSpec.Scenery3D.backdropDistanceM))
-            scene.rootNode.addChildNode(backdrop.node)
-            backdropNode = backdrop.node
-
-            // 雨丝层：默认隐藏，阴雨预设开启时由氛围导演显示。
+            // 雨丝层：默认隐藏，阴雨预设由氛围导演开启。
             let rain = RainNode()
             scene.rootNode.addChildNode(rain.root)
             rainNode = rain
 
-            // 氛围导演：串联光照 / 水面染色 / 雾 / 远景换色 / 雨丝开关，1.2s 过渡。
+            // 氛围导演：串联光照 / 雾 / 远景换色 / 雨丝开关，1.2s 过渡。
             atmosphere = AtmosphereDirector(scene: scene,
-                                            sunLight: sun,
-                                            ambientLight: ambient,
+                                            sunLight: sunLight,
+                                            ambientLight: ambientLight,
                                             waterMaterial: waterMaterial,
-                                            backdropNode: backdrop.node,
+                                            backdropNode: backdropNode,
                                             rainNode: rain)
+
+            // 后处理：builder 已按快照口径套过一次；这里重建挂载点供运行时切档重放。
+            if let camera {
+                let rig = PostProcessRig(camera: camera)
+                rig.apply(quality.post)
+                self.postRig = rig
+            }
 
             startTime = CACurrentMediaTime()
             return scene
         }
 
-        /// 自定义 uniform 通过 material KVC 传入 shader modifier（不支持时退化为平水面，不崩溃）
-        private func applyUniforms(to material: SCNMaterial?) {
-            guard let material else { return }
-            let spec = VisualSpec.Water3D.self
-            material.setValue(NSNumber(value: Double(spec.waveAmps[0])), forKey: "uAmp0")
-            material.setValue(NSNumber(value: Double(spec.waveAmps[1])), forKey: "uAmp1")
-            material.setValue(NSNumber(value: Double(spec.waveAmps[2])), forKey: "uAmp2")
-            material.setValue(NSNumber(value: Double(spec.waveLengths[0])), forKey: "uLen0")
-            material.setValue(NSNumber(value: Double(spec.waveLengths[1])), forKey: "uLen1")
-            material.setValue(NSNumber(value: Double(spec.waveLengths[2])), forKey: "uLen2")
-            // 三组方向差 ≥35°
-            let angles = [20.0, 55.0, 125.0].map { $0 * Double.pi / 180 }
-            for (index, angle) in angles.enumerated() {
-                material.setValue(NSNumber(value: cos(angle)), forKey: "uDirX\(index)")
-                material.setValue(NSNumber(value: sin(angle)), forKey: "uDirZ\(index)")
+        /// 把 builder 装配出的芦苇 / 水草枢轴节点登记到本 Coordinator 的风摆控制器。
+        private func registerVegetation(in scene: SCNScene) {
+            for rootName in ["reeds", "waterGrass"] {
+                guard let root = scene.rootNode.childNode(withName: rootName, recursively: true) else { continue }
+                let pivots = root.childNodes
+                let count = Double(max(pivots.count, 1))
+                pivots.enumerated().forEach { index, node in
+                    windController.register(node, phase: Double(index) / count)
+                }
             }
-            material.setValue(NSNumber(value: Double(VisualSpec.Water3D.reflectMin)), forKey: "uReflectMin")
-            material.setValue(NSNumber(value: Double(VisualSpec.Water3D.reflectMax)), forKey: "uReflectMax")
-            material.setValue(NSNumber(value: Double(VisualSpec.Water3D.refractMaxUv)), forKey: "uRefractMax")
         }
 
         // MARK: - 每帧
@@ -325,14 +253,16 @@ struct FishingScene3DView: UIViewRepresentable {
             }
 
             // 浮漂：露目连续量 → 高度（目格 0.14m / 7 目）
-            let eyes = CGFloat(viewModel.visibleEyes)
-            let eyeMeters = CGFloat(0.14 / 7)
-            let y = -0.10 + eyes * eyeMeters + CGFloat(viewModel.displayOffset) * eyeMeters
-            SCNTransaction.begin()
-            SCNTransaction.animationDuration = 0
-            floatNode.position = SCNVector3(0, Float(y), 0)
-            floatNode.eulerAngles = SCNVector3(Float(viewModel.displayTilt), 0, 0)
-            SCNTransaction.commit()
+            if let floatNode {
+                let eyes = CGFloat(viewModel.visibleEyes)
+                let eyeMeters = CGFloat(0.14 / 7)
+                let y = -0.10 + eyes * eyeMeters + CGFloat(viewModel.displayOffset) * eyeMeters
+                SCNTransaction.begin()
+                SCNTransaction.animationDuration = 0
+                floatNode.position = SCNVector3(0, Float(y), 0)
+                floatNode.eulerAngles = SCNVector3(Float(viewModel.displayTilt), 0, 0)
+                SCNTransaction.commit()
+            }
 
             // 鱼：按出场导演阶段写姿态；未中鱼时节点数为 0
             updateFish(dt: dt, time: t)

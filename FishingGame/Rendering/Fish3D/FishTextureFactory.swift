@@ -64,6 +64,35 @@ enum FishTextureFactory {
         SCNMatrix4MakeScale(Float(normalTileX), Float(normalTileY), 1.0)
     }
 
+    /// 程序化粗糙度贴图：鳞区 / 腹部 / 鳍根三档灰度（白=粗糙，黑=光滑）。
+    /// 128×128 平铺；无贴图槽位时调用方回退 `roughnessConstant`。
+    static func roughnessTexture() -> UIImage {
+        if let cached = TextureCache.roughness { return cached }
+        let size = 128
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
+        let image = renderer.image { context in
+            let cg = context.cgContext
+            for y in 0..<size {
+                for x in 0..<size {
+                    let u = CGFloat(x) / CGFloat(size)
+                    let v = CGFloat(y) / CGFloat(size)
+                    // 三档：腹部（v 低）偏粗糙 0.70；鳞区中段 0.55；鳍根（u 高，近头）偏光滑 0.35。
+                    var roughness: CGFloat = 0.55
+                    if v < 0.35 { roughness = 0.70 }
+                    if u > 0.78 { roughness = 0.35 }
+                    // 细微波纹扰动，避免大面积平整色块。
+                    let noise = 0.04 * sin(u * 12.0 * .pi) * cos(v * 9.0 * .pi)
+                    roughness = Swift.min(0.9, Swift.max(0.2, roughness + noise))
+                    let gray = roughness * 255
+                    cg.setFillColor(UIColor(white: gray / 255, alpha: 1).cgColor)
+                    cg.fill(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+        }
+        TextureCache.roughness = image
+        return image
+    }
+
     /// 贴图缺失时的兜底纯色（水下染色基准色），保证 PBR 材质仍有合法漫反射。
     static func fallbackBodyColor() -> UIColor {
         VisualColor.ui(VisualSpec.Light.anchors["submerged"] ?? 0x123F63)
@@ -71,5 +100,6 @@ enum FishTextureFactory {
 
     private enum TextureCache {
         static var normal: UIImage?
+        static var roughness: UIImage?
     }
 }

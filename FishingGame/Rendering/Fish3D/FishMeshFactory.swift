@@ -128,7 +128,7 @@ enum FishMeshFactory {
         } else {
             material.diffuse.contents = FishTextureFactory.fallbackBodyColor()
         }
-        material.roughness.contents = FishTextureFactory.roughnessConstant
+        material.roughness.contents = FishTextureFactory.roughnessTexture()
         material.metalness.contents = 0.0
         material.normal.contents = FishTextureFactory.scaleNormalTexture()
         material.normal.intensity = FishTextureFactory.normalIntensity
