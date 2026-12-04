@@ -2,7 +2,8 @@ import XCTest
 import Foundation
 @testable import FishingGame
 
-/// R4：默认渲染分档、首次启动幂等迁移、旧水面档位映射、3D 回落 2D 的持久化与原因记录。
+/// 去设备化后的偏好层：固定默认值、首次启动幂等迁移、旧水面档位映射、
+/// 3D 会话回落 2D（持久偏好不被改写）、画质档持久化往返。
 /// 用例前后清理相关键，避免污染标准 UserDefaults。
 final class RenderPreferenceTests: XCTestCase {
 
@@ -11,86 +12,95 @@ final class RenderPreferenceTests: XCTestCase {
          QualityTier.storageKey,
          RenderPreference.migratedKey,
          RenderPreference.fallbackReasonKey,
+         RenderPreference.styleOnboardingKey,
          "taidiao.waterQuality"]
     }
 
     override func setUp() {
         super.setUp()
         cleanupKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        RenderPreference.resetSessionFallback()
     }
 
     override func tearDown() {
         cleanupKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        RenderPreference.resetSessionFallback()
         super.tearDown()
     }
 
-    // MARK: - 机型分档
+    // MARK: - 固定默认值（无机型参数）
 
-    func testDefaultRendererByHardwareModel() {
-        // A14（iPhone13,x 即 iPhone 12 系列）→ 2D
-        XCTAssertEqual(RenderPreference.defaultRenderer(forHardware: "iPhone13,2"), .spritekit)
-        // A15（iPhone14,x 即 iPhone 13 系列，含 SE3）起 → 3D
-        XCTAssertEqual(RenderPreference.defaultRenderer(forHardware: "iPhone14,5"), .scene3d)
-        XCTAssertEqual(RenderPreference.defaultRenderer(forHardware: "iPhone16,1"), .scene3d)
-        // 未知架构串 / 无法识别的机型 → 保守回落 2D
-        XCTAssertEqual(RenderPreference.defaultRenderer(forHardware: "x86_64"), .spritekit)
-        XCTAssertEqual(RenderPreference.defaultRenderer(forHardware: "UnknownDevice"), .spritekit)
-        // 模拟器按 3D 处理，方便验收 3D 路径
-        XCTAssertEqual(RenderPreference.defaultRenderer(forHardware: "iPhone Simulator"), .scene3d)
-    }
-
-    func testDefaultQualityFollowsRenderer() {
-        XCTAssertEqual(RenderPreference.defaultQuality(forHardware: "iPhone14,5"), .medium)
-        XCTAssertEqual(RenderPreference.defaultQuality(forHardware: "iPhone16,1"), .medium)
-        XCTAssertEqual(RenderPreference.defaultQuality(forHardware: "iPhone Simulator"), .medium)
-        XCTAssertEqual(RenderPreference.defaultQuality(forHardware: "iPhone13,2"), .low)
-        XCTAssertEqual(RenderPreference.defaultQuality(forHardware: "x86_64"), .low)
+    func testDefaultIsFixedScene3dAndMedium() {
+        XCTAssertEqual(RenderPreference.defaultRenderer, .scene3d)
+        XCTAssertEqual(RenderPreference.defaultQuality, .medium)
     }
 
     // MARK: - 持久化与迁移幂等
 
     func testMigrationWritesDefaultsAndIsIdempotent() {
         RenderPreference.migrateIfNeeded()
-        guard let renderer = UserDefaults.standard.string(forKey: RendererMode.storageKey),
-              let quality = UserDefaults.standard.string(forKey: QualityTier.storageKey) else {
-            XCTFail("迁移后渲染后端与画质档必须落盘")
-            return
-        }
-        XCTAssertFalse(renderer.isEmpty)
-        XCTAssertFalse(quality.isEmpty)
+
+        XCTAssertEqual(RendererMode.current, .scene3d)
+        XCTAssertEqual(QualityTier.current, .medium)
         XCTAssertTrue(UserDefaults.standard.bool(forKey: RenderPreference.migratedKey))
 
         // 二次调用：已落盘的值不被覆盖，迁移标记保持。
+        let renderer = UserDefaults.standard.string(forKey: RendererMode.storageKey)
+        let quality = UserDefaults.standard.string(forKey: QualityTier.storageKey)
         RenderPreference.migrateIfNeeded()
         XCTAssertEqual(UserDefaults.standard.string(forKey: RendererMode.storageKey), renderer)
         XCTAssertEqual(UserDefaults.standard.string(forKey: QualityTier.storageKey), quality)
     }
 
-    func testExplicitUserChoiceSurvivesMigration() {
+    func testExplicitRendererChoiceSurvivesMigration() {
+        // 显式 2D + 高画质：迁移后原样保留。
         UserDefaults.standard.set(RendererMode.spritekit.rawValue, forKey: RendererMode.storageKey)
         UserDefaults.standard.set(QualityTier.high.rawValue, forKey: QualityTier.storageKey)
         RenderPreference.migrateIfNeeded()
         XCTAssertEqual(RendererMode.current, .spritekit)
         XCTAssertEqual(QualityTier.current, .high)
+
+        // 显式 3D + 低画质：同样保留，不被固定默认冲刷。
+        UserDefaults.standard.removeObject(forKey: RendererMode.storageKey)
+        UserDefaults.standard.removeObject(forKey: QualityTier.storageKey)
+        UserDefaults.standard.removeObject(forKey: RenderPreference.migratedKey)
+        UserDefaults.standard.set(RendererMode.scene3d.rawValue, forKey: RendererMode.storageKey)
+        UserDefaults.standard.set(QualityTier.low.rawValue, forKey: QualityTier.storageKey)
+        RenderPreference.migrateIfNeeded()
+        XCTAssertEqual(RendererMode.current, .scene3d)
+        XCTAssertEqual(QualityTier.current, .low)
     }
+
+    // MARK: - 旧水面档位映射
 
     func testLegacyBasicMapsToLow() {
         UserDefaults.standard.set(RendererMode.scene3d.rawValue, forKey: RendererMode.storageKey)
         UserDefaults.standard.set("basic", forKey: "taidiao.waterQuality")
         RenderPreference.migrateIfNeeded()
-        let tier = QualityTier(rawValue: UserDefaults.standard.string(forKey: QualityTier.storageKey) ?? "")
-        XCTAssertEqual(tier, .low)
+        XCTAssertEqual(QualityTier.current, .low)
     }
 
     func testLegacyStandardMapsToMedium() {
         UserDefaults.standard.set(RendererMode.scene3d.rawValue, forKey: RendererMode.storageKey)
         UserDefaults.standard.set("standard", forKey: "taidiao.waterQuality")
         RenderPreference.migrateIfNeeded()
-        let tier = QualityTier(rawValue: UserDefaults.standard.string(forKey: QualityTier.storageKey) ?? "")
-        XCTAssertEqual(tier, .medium)
+        XCTAssertEqual(QualityTier.current, .medium)
     }
 
-    // MARK: - 画质档枚举（设置页 Picker 数据源）
+    func testLegacyAutoMapsToMedium() {
+        // 去设备化后 auto 不再按机型分档，迁移期固定取中画质。
+        UserDefaults.standard.set(RendererMode.scene3d.rawValue, forKey: RendererMode.storageKey)
+        UserDefaults.standard.set("auto", forKey: "taidiao.waterQuality")
+        RenderPreference.migrateIfNeeded()
+        XCTAssertEqual(QualityTier.current, .medium)
+    }
+
+    func testMigrationDoesNotTouchStyleGate() {
+        RenderPreference.migrateIfNeeded()
+        XCTAssertFalse(UserDefaults.standard.bool(forKey: RenderPreference.styleOnboardingKey))
+    }
+
+    // MARK: - 画质档枚举与持久化往返
 
     func testQualityTierCasesAndDisplayName() {
         XCTAssertEqual(QualityTier.allCases.count, 3)
@@ -99,20 +109,47 @@ final class RenderPreferenceTests: XCTestCase {
         XCTAssertEqual(QualityTier.high.displayName, "高")
     }
 
-    // MARK: - 回落 2D
+    func testQualityTierPersistsRoundTrip() {
+        UserDefaults.standard.set(QualityTier.low.rawValue, forKey: QualityTier.storageKey)
+        XCTAssertEqual(QualityTier.current, .low)
 
-    func testFallbackRecordsReasonOnce() {
-        RenderPreference.fallbackToSpriteKit(reason: "first-frame-timeout")
-        XCTAssertEqual(RendererMode.current, .spritekit)
+        UserDefaults.standard.set(QualityTier.high.rawValue, forKey: QualityTier.storageKey)
+        XCTAssertEqual(QualityTier.current, .high)
+
+        // 非法字符串回落 medium。
+        UserDefaults.standard.set("not-a-tier", forKey: QualityTier.storageKey)
+        XCTAssertEqual(QualityTier.current, .medium)
+    }
+
+    // MARK: - 3D 会话回落：不改写持久偏好
+
+    func testFallbackRecordsReasonWithoutRewritingPersistedPreference() {
+        // 用户持久选择 3D。
+        UserDefaults.standard.set(RendererMode.scene3d.rawValue, forKey: RendererMode.storageKey)
+
+        RenderPreference.recordSessionFallback(reason: "first-frame-timeout")
+
+        // 会话内以 2D 装配，但持久 rendererKey 仍是 3D，不被回落改写。
+        XCTAssertTrue(RenderPreference.sessionPrefersSpriteKit)
+        XCTAssertEqual(RendererMode.current, .scene3d)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: RendererMode.storageKey),
+                       RendererMode.scene3d.rawValue)
         XCTAssertTrue(RenderPreference.hasFallenBack)
+
         guard let firstReason = UserDefaults.standard.string(forKey: RenderPreference.fallbackReasonKey),
               !firstReason.isEmpty else {
             XCTFail("回落原因必须非空")
             return
         }
-        // 重复回落：渲染后端保持 2D，原因保留首条，不被第二次调用覆盖。
-        RenderPreference.fallbackToSpriteKit(reason: "no-metal-device")
+
+        // 重复回落：持久偏好保持 3D，原因保留首条，不被第二次调用覆盖。
+        RenderPreference.recordSessionFallback(reason: "no-metal-device")
         XCTAssertEqual(UserDefaults.standard.string(forKey: RenderPreference.fallbackReasonKey), firstReason)
-        XCTAssertEqual(RendererMode.current, .spritekit)
+        XCTAssertEqual(RendererMode.current, .scene3d)
+
+        // 重置会话覆盖后，有效后端回到持久偏好。
+        RenderPreference.resetSessionFallback()
+        XCTAssertFalse(RenderPreference.sessionPrefersSpriteKit)
+        XCTAssertEqual(RenderPreference.effectiveRenderer, .scene3d)
     }
 }

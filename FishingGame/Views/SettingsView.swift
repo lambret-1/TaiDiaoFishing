@@ -9,7 +9,7 @@ struct SettingsView: View {
     @AppStorage("soundOn") private var soundOn = true
     @AppStorage("hapticsOn") private var hapticsOn = true
     @AppStorage("liftButton") private var keepLiftButton = false
-    @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.spritekit
+    @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.scene3d
     @AppStorage(QualityTier.storageKey) private var qualityTier = QualityTier.medium
     @AppStorage("taidiao.lighting") private var lightingPreset = "day"
     @ObservedObject private var diagnostics = RenderDiagnostics.shared
@@ -73,21 +73,19 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    if rendererMode == .scene3d {
-                        // R4：水面三档能力由 QualityTier.waterQuality 承接，切档即时写入并即时生效。
-                        Picker("画质档", selection: $qualityTier) {
-                            ForEach(QualityTier.allCases) { tier in
-                                Text(tier.displayName).tag(tier)
-                            }
+                    // 画质三档始终可见可选：2D 路径不消费后处理，已存档位保留，切回 3D 继续生效。
+                    Picker("画质档", selection: $qualityTier) {
+                        ForEach(QualityTier.allCases) { tier in
+                            Text(tier.displayName).tag(tier)
                         }
+                    }
+                    if rendererMode == .scene3d {
                         Picker("光照预设", selection: $lightingPreset) {
                             ForEach(LightingRig.Preset.allCases) { preset in
                                 Text(preset.displayName).tag(preset.rawValue)
                             }
                         }
                     }
-                    // 只读行：展示当前机型由默认策略判定出的渲染后端与画质档，不提供修改。
-                    LabeledContent("默认渲染策略", value: strategyDescription)
                     if showDebugHUD {
                         // 复用既有输入延迟采样，不新增采集；预算 50ms 对应 input.latencyMax。
                         LabeledContent("实测输入延迟",
@@ -97,7 +95,7 @@ struct SettingsView: View {
                 } header: {
                     Text("画面")
                 } footer: {
-                    Text("低：无后处理 / 无反射 / 焦散关；中：Tonemap + Bloom + 反射；高：全开含 DOF。3D 为 CR-3D-001 路径；2D 为已验收表现层，3D 不可用时自动回落 2D。")
+                    Text("低：无后处理 / 无反射 / 焦散关；中：Tonemap + Bloom + 反射；高：全开含 DOF。画质档在 3D 路径生效；3D 技术异常时仅本次会话回落 2D，下次启动按你的选择重试。")
                 }
 
                 Section("反馈") {
@@ -139,15 +137,6 @@ struct SettingsView: View {
             }
         }
         .gesture(edgeSwipeToDismiss)
-    }
-
-    /// 当前机型的默认策略文案：如「A15 及以上 → 3D 中画质」。
-    private var strategyDescription: String {
-        let model = DeviceTier.hardwareModel
-        let renderer = RenderPreference.defaultRenderer(forHardware: model)
-        let quality = RenderPreference.defaultQuality(forHardware: model)
-        let rendererText = renderer == .scene3d ? "3D" : "2D"
-        return "\(RenderPreference.hardwareClass(forHardware: model)) → \(rendererText) \(quality.displayName)画质"
     }
 
     private var recommendationText: String {
