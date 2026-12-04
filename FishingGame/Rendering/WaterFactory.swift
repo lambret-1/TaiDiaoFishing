@@ -71,6 +71,10 @@ enum WaterFactory {
             material.shaderModifiers = [.geometry: Self.geometryModifier]
         }
 
+        // 材质必须真正挂到几何体上：此前只建了 material 却漏了这行，水面一直用默认 Blinn 材质，
+        // PBR/透明度/法线全部失效（单测 testWaterNodeExistsWithGeometry 会抓到）。
+        plane.materials = [material]
+
         let node = SCNNode(geometry: plane)
         node.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
         node.name = "water"
