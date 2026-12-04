@@ -47,6 +47,17 @@ final class RenderDiagnostics: ObservableObject {
     /// 累计渲染帧数（只读）：供 3D 健康守卫首帧看门狗判活使用。
     @Published private(set) var renderedFrameCount: Int = 0
 
+    // MARK: R5 长线上下文（水域 / 装备档 / 画质档）
+
+    /// 当前水域 id（pond / reservoir / giant）。
+    @Published private(set) var zoneID: String = WaterZone.pond.rawValue
+    /// 当前穿戴竿 / 线 / 漂归档 id（与 `RodTier.itemID` 等对齐）。
+    @Published private(set) var rodTier: String = ""
+    @Published private(set) var lineTier: String = ""
+    @Published private(set) var bobberTier: String = ""
+    /// 当前画质档（low / medium / high）。
+    @Published private(set) var qualityTier: String = QualityTier.current.rawValue
+
     private var frameTimes: [Double] = []            // 最近 120 帧（ms）
     private let p95Window = 120
     private var windowStart: CFTimeInterval = 0
@@ -114,6 +125,23 @@ final class RenderDiagnostics: ObservableObject {
         self.placeholderBillboard = placeholderBillboard
     }
 
+    /// 回写当前水域。
+    func setZone(_ zone: WaterZone) {
+        zoneID = zone.rawValue
+    }
+
+    /// 回写当前三件套档位归档 id。
+    func setGear(rod: RodTier, line: LineTier, bobber: BobberTier) {
+        rodTier = rod.itemID
+        lineTier = line.itemID
+        bobberTier = bobber.itemID
+    }
+
+    /// 回写画质档。
+    func setQualityTier(_ tier: QualityTier) {
+        qualityTier = tier.rawValue
+    }
+
     private func percentile95(_ values: [Double]) -> Double {
         guard !values.isEmpty else { return 0 }
         let sorted = values.sorted()
@@ -136,6 +164,9 @@ final class RenderDiagnostics: ObservableObject {
         鱼节点数：\(fishNodeCount)
         估算 Draw Call：\(estimatedDrawCalls)
         LOD：\(lodLabel)\(placeholderBillboard ? "（占位 billboard）" : "")
+        水域：\(zoneID)
+        装备：\(rodTier) / \(lineTier) / \(bobberTier)
+        画质档：\(qualityTier)
         """
     }
 
@@ -166,6 +197,11 @@ final class RenderDiagnostics: ObservableObject {
             "lod": lodLabel,
             "placeholderBillboard": placeholderBillboard
         ]
+        let gear: [String: String] = [
+            "rod": rodTier,
+            "line": lineTier,
+            "bobber": bobberTier
+        ]
         // 真机复测清单：模拟器无法覆盖手感 / 观感，逐条标注待复核项（机型信息仅作遥测，不参与渲染决策）。
         let notes: [String] = [
             "FPS / p95 帧时间需在真机 60fps 工况下复测",
@@ -182,6 +218,9 @@ final class RenderDiagnostics: ObservableObject {
             "device": device,
             "renderer": rendererName,
             "waterQuality": WaterQualityChoice.current.rawValue,
+            "zone": zoneID,
+            "gear": gear,
+            "qualityTier": qualityTier,
             "perf": perf,
             "scene": scene,
             "notes": notes

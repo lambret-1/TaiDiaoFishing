@@ -109,6 +109,29 @@ struct SettingsView: View {
                     LabeledContent("提竿时机", value: "真口果断 · 假口稳住")
                 }
 
+                Section("内容") {
+                    NavigationLink {
+                        CodexView()
+                    } label: {
+                        Label("图鉴", systemImage: "book")
+                    }
+                    NavigationLink {
+                        AchievementsView()
+                    } label: {
+                        Label("成就", systemImage: "rosette")
+                    }
+                    NavigationLink {
+                        TasksView()
+                    } label: {
+                        Label("每日任务", systemImage: "checklist")
+                    }
+                    NavigationLink {
+                        ShopView()
+                    } label: {
+                        Label("装备商店", systemImage: "creditcard")
+                    }
+                }
+
                 Section("关于") {
                     LabeledContent("版本", value: AppVersion.display + (showDebugHUD ? " · Debug" : ""))
                         .onLongPressGesture(minimumDuration: VisualSpec.DebugHUD.longPressSec) {

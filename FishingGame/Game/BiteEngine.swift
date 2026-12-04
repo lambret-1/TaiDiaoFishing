@@ -158,9 +158,17 @@ final class BiteEngine {
     /// 调钓参数（V-06）：参与窗口时长、真口幅度与黑漂速度，不只是显示
     private(set) var tuning: TuningSetup
 
-    init(parameters: BiteParameters, tuning: TuningSetup = .default) {
+    /// R5-A：水域窗口倍率（1.0 为中性基线），只作用于真口窗口时长。
+    private var windowMultiplier: Double = 1.0
+    /// R5-A：水域 / 打窝等待系数（1.0 为中性基线）；>1 等待更短、口更密。
+    private var idleScale: Double = 1.0
+
+    init(parameters: BiteParameters, tuning: TuningSetup = .default,
+         windowMultiplier: Double = 1.0, idleScale: Double = 1.0) {
         self.params = parameters
         self.tuning = tuning
+        self.windowMultiplier = windowMultiplier
+        self.idleScale = idleScale
         resetToIdle(delay: params.idleSeconds)
         eyeCount = tuning.restEyes
     }
@@ -169,6 +177,13 @@ final class BiteEngine {
     func apply(tuning: TuningSetup) {
         self.tuning = tuning
         syncOutputs()
+    }
+
+    /// R5-A：注入水域窗口倍率与等待系数，下一杆生效（不改动进行中的真口窗口）。
+    /// 默认 1.0 / 1.0 与既有手感完全一致，既有数值回归用例不受影响。
+    func applyModifiers(windowMultiplier: Double, idleScale: Double) {
+        self.windowMultiplier = windowMultiplier
+        self.idleScale = idleScale
     }
 
     func reset() {
@@ -277,7 +292,11 @@ final class BiteEngine {
     private func resetToIdle(delay: ClosedRange<Double>) {
         state = .idle
         stateTime = 0
-        stateDuration = Double.random(in: delay)
+        // R5-A：等待时长在随机取样后除以 idleScale；系数 ≤0 按 1.0 处理，
+        // 下限夹紧 0.5，避免窝子被压到无限快口而失去台钓节奏。
+        let rawScale = idleScale > 0 ? idleScale : 1.0
+        let scale = Swift.max(rawScale, 0.5)
+        stateDuration = Double.random(in: delay) / scale
         fishVisible = false
         phase = .still
         isBigFish = false
@@ -314,7 +333,8 @@ final class BiteEngine {
             ? Double.random(in: params.bigWindow)
             : Double.random(in: params.smallWindow)
         // V-06：调目越高越钝 → 真口窗口按 windowScale 收窄/放宽（0.80–1.16）
-        let window = baseWindow * tuning.windowScale
+        // R5-A：再叠加水域窗口倍率（默认 1.0，不改变既有窗口数值）
+        let window = baseWindow * tuning.windowScale * windowMultiplier
 
         if isBigFish {
             // 化绍新口径：大鱼多送标或缓沉

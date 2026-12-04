@@ -16,6 +16,9 @@ enum Scene3DBuilder {
     static let shorelineNodeName = "shoreline"
     static let backdropNodeName = "backdrop"
     static let skyNodeName = "sky"
+    static let reedsLeftNodeName = "reedsLeft"
+    static let reedsRightNodeName = "reedsRight"
+    static let waterGrassNodeName = "waterGrass"
 
     private static let sunNodeName = "sun"
     private static let ambientNodeName = "ambient"
@@ -97,22 +100,27 @@ enum Scene3DBuilder {
         // MARK: 场景美术：岸线 / 芦苇 / 水草 / 远景
         let shoreline = ShorelineFactory3D.makeShoreline()
         shoreline.node.position = SCNVector3(0, 0, 1.2)
+        shoreline.node.name = Self.shorelineNodeName
         scene.rootNode.addChildNode(shoreline.node)
 
         let windController = VegetationWindController()
         let reedsLeft = VegetationFactory3D.makeReeds(seed: 101, wind: windController)
         reedsLeft.node.position = SCNVector3(-1.4, 0, 1.2)
+        reedsLeft.node.name = Self.reedsLeftNodeName
         scene.rootNode.addChildNode(reedsLeft.node)
         let reedsRight = VegetationFactory3D.makeReeds(seed: 202, wind: windController)
         reedsRight.node.position = SCNVector3(1.4, 0, 1.2)
+        reedsRight.node.name = Self.reedsRightNodeName
         scene.rootNode.addChildNode(reedsRight.node)
 
         let waterGrass = VegetationFactory3D.makeWaterGrass(seed: 303, wind: windController)
         waterGrass.node.position = SCNVector3(0, 0, 0.9)
+        waterGrass.node.name = Self.waterGrassNodeName
         scene.rootNode.addChildNode(waterGrass.node)
 
         let backdrop = BackdropFactory3D.makeBackdrop(preset: lighting)
         backdrop.node.position = SCNVector3(0, 0, -Float(VisualSpec.Scenery3D.backdropDistanceM))
+        backdrop.node.name = Self.backdropNodeName
         scene.rootNode.addChildNode(backdrop.node)
 
         // MARK: 天穹 + 环境反射（IBL）
@@ -138,9 +146,7 @@ enum Scene3DBuilder {
             material.setValue(NSNumber(value: cos(angle)), forKey: "uDirX\(index)")
             material.setValue(NSNumber(value: sin(angle)), forKey: "uDirZ\(index)")
         }
-        material.setValue(VisualColor.ui(spec.shallowColorHex).cgColor, forKey: "uShallowColor")
-        material.setValue(VisualColor.ui(spec.deepColorHex).cgColor, forKey: "uDeepColor")
-        material.setValue(NSNumber(value: Double(spec.alphaShallow)), forKey: "uAlphaShallow")
-        material.setValue(NSNumber(value: Double(spec.alphaDeep)), forKey: "uAlphaDeep")
+        // 浅/深水色与透明度已烘进 depth/alpha 渐变贴图（见 WaterFactory），
+        // 不再作为 uniform 传递：避免 CGColor→vec3 的 KVC 传递不确定性。
     }
 }

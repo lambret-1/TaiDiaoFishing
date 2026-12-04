@@ -15,6 +15,7 @@ struct FishingSceneView: UIViewRepresentable {
         view.preferredFramesPerSecond = 60
         let scene = FishingScene(viewModel: viewModel)
         scene.scaleMode = .resizeFill
+        scene.apply(zone: viewModel.zone)
         view.presentScene(scene)
         return view
     }
@@ -43,6 +44,10 @@ struct GameView: View {
 
     init(difficulty: Difficulty) {
         _viewModel = StateObject(wrappedValue: GameViewModel(difficulty: difficulty))
+    }
+
+    init(zone: WaterZone) {
+        _viewModel = StateObject(wrappedValue: GameViewModel(zone: zone))
     }
 
     /// 有效后端：3D 技术异常的会话级回落优先，持久偏好不被改写。
@@ -156,7 +161,7 @@ struct GameView: View {
                 .background(.ultraThinMaterial, in: Capsule())
                 .accessibilityLabel("调 \(viewModel.tuning.floatEyes) 目 钓 \(viewModel.tuning.fishEyes) 目")
 
-            Text(viewModel.difficulty.displayName)
+            Text(viewModel.zoneDisplayName)
                 .font(DS.Typography.rounded(13, weight: .semibold))
                 .foregroundStyle(DS.Palette.inkDim.swiftUI)
                 .padding(.horizontal, 12)
@@ -182,6 +187,21 @@ struct GameView: View {
             }
             .padding(.horizontal, DS.Spacing.lg)
             .padding(.top, DS.Spacing.sm)
+
+            // R5：水域 / 水深 / 装备三档文字 + 水库打窝按钮。
+            HStack(spacing: DS.Spacing.sm) {
+                hudChip(text: viewModel.zoneDisplayName, icon: "map")
+                hudChip(text: "水深 \(viewModel.depthText)", icon: "arrow.down.to.line")
+                hudChip(text: viewModel.rodName, icon: "figure.fishing")
+                hudChip(text: viewModel.lineName, icon: "line.3.horizontal")
+                hudChip(text: viewModel.bobberName, icon: "circle.fill")
+                Spacer(minLength: 0)
+                if viewModel.zone.requiresChum && !viewModel.hasChummed {
+                    chumButton
+                }
+            }
+            .padding(.horizontal, DS.Spacing.lg)
+            .accessibilityElement(children: .combine)
 
             fallbackBanner
 
@@ -270,7 +290,7 @@ struct GameView: View {
         case .hooked: return DS.Palette.accent.swiftUI
         case .scared: return DS.Palette.warn.swiftUI
         case .empty, .notice: return DS.Palette.inkDim.swiftUI
-        case .late: return DS.Palette.danger.swiftUI
+        case .late, .lineBreak: return DS.Palette.danger.swiftUI
         }
     }
 
@@ -281,7 +301,27 @@ struct GameView: View {
         case .empty: return "wind"
         case .late: return "timer"
         case .notice: return "info.circle"
+        case .lineBreak: return "exclamationmark.octagon.fill"
         }
+    }
+
+    /// 打窝按钮：仅水库显示；命中区 ≥44pt，打窝后隐藏。
+    private var chumButton: some View {
+        Button {
+            viewModel.chum()
+        } label: {
+            Label("打窝", systemImage: "leaf.fill")
+                .font(DS.Typography.rounded(13, weight: .semibold))
+                .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(DS.Palette.accent.swiftUI.opacity(0.22), in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("打窝")
+        .accessibilityHint("投入窝料，水库鱼口转密")
     }
 
     /// 可点目格按钮：打开漂相说明独立页（命中区 ≥44pt）

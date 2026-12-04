@@ -44,24 +44,31 @@ enum WaterFactory {
 
         let material = SCNMaterial()
         material.lightingModel = .physicallyBased
-        material.diffuse.contents = VisualColor.ui(VisualSpec.Water3D.shallowColorHex)
+        // 深度渐变直接烘进贴图：近岸浅水 → 远水深海（浅 #3E8FA8 → 深 #0B2434）。
+        // 为什么不用片元着色器改 diffuse：没有 macOS 无法验证 shader modifier 的 uniform 传递，
+        // 一旦编译失败整片水面变黑；贴图方案零运行时风险且观感等价。
+        material.diffuse.contents = depthGradientTexture(shallow: VisualColor.ui(VisualSpec.Water3D.shallowColorHex),
+                                                        deep: VisualColor.ui(VisualSpec.Water3D.deepColorHex))
+        material.diffuse.wrapS = .clamp
+        material.diffuse.wrapT = .clamp
+        // 透明度同样按行渐变：近岸看穿水体，远水积深偏不透明（等效深度修正）。
+        material.transparent.contents = alphaGradientTexture(shallow: CGFloat(VisualSpec.Water3D.alphaShallow),
+                                                            deep: CGFloat(VisualSpec.Water3D.alphaDeep))
+        material.transparent.wrapS = .clamp
+        material.transparent.wrapT = .clamp
         material.roughness.contents = 0.08
-        // 弱金属度：保留 IBL  Fresnel 反射，不做镜面硬反射。
+        // 弱金属度：保留 IBL 的 Fresnel 反射，不做镜面硬反射。
         material.metalness.contents = 0.02
         material.blendMode = .alpha
         material.writesToDepthBuffer = false
-        material.transparency = VisualSpec.Water3D.alphaDeep
         material.isDoubleSided = true
 
         if quality == .standard {
             material.normal.contents = normalTexture()
             material.normal.intensity = 0.85
-            // 兜底：即使自定义 sampler 不可用，法线也按 0.02 uv/s 滚动
+            // 兜底：即使自定义 uniform 不可用，法线也按固定频率平铺
             material.normal.contentsTransform = SCNMatrix4MakeScale(6, 6, 1)
-            material.shaderModifiers = [
-                .geometry: Self.geometryModifier,
-                .fragment: Self.fragmentModifier
-            ]
+            material.shaderModifiers = [.geometry: Self.geometryModifier]
         }
 
         let node = SCNNode(geometry: plane)
@@ -80,11 +87,41 @@ enum WaterFactory {
             caustic.materials = [causticMaterial]
             let causticNode = SCNNode(geometry: caustic)
             causticNode.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
-            causticNode.position = SCNVector3(0, -0.55, 0)
+            // 水面节点绕 X 轴 -90°：局部 +z 指向世界 +y，因此「水下」用局部 -z。
+            causticNode.position = SCNVector3(0, 0, -0.55)
             causticNode.name = "caustic"
             node.addChildNode(causticNode)
         }
+
+        // 双速水面：法线层 0.02 uv/s + 本波纹层 0.035 uv/s（additive 0.12），
+        // 两层不同速度叠加才有「水面在动」的层次，单层滚动会显得整片平移。
+        if quality == .standard {
+            let sheen = SCNPlane(width: sizeMeters * 0.98, height: sizeMeters * 0.98)
+            let sheenMaterial = SCNMaterial()
+            sheenMaterial.diffuse.contents = rippleTexture()
+            sheenMaterial.diffuse.wrapS = .repeat
+            sheenMaterial.diffuse.wrapT = .repeat
+            sheenMaterial.lightingModel = .constant
+            sheenMaterial.blendMode = .add
+            sheenMaterial.transparency = 0.12
+            sheenMaterial.writesToDepthBuffer = false
+            sheenMaterial.isDoubleSided = true
+            sheen.materials = [sheenMaterial]
+            let sheenNode = SCNNode(geometry: sheen)
+            // 局部 +z 即世界 +y：贴着水面抬高 2mm，避免与水面 z-fighting。
+            sheenNode.position = SCNVector3(0, 0, 0.002)
+            sheenNode.name = "rippleSheen"
+            node.addChildNode(sheenNode)
+        }
         return node
+    }
+
+    /// 水域染色：只换浅水端颜色并重生成深度渐变，保留「近浅远深」结构。
+    static func applyShallowTint(_ color: UIColor, to material: SCNMaterial) {
+        material.diffuse.contents = depthGradientTexture(shallow: color,
+                                                        deep: VisualColor.ui(VisualSpec.Water3D.deepColorHex))
+        material.diffuse.wrapS = .clamp
+        material.diffuse.wrapT = .clamp
     }
 
     // MARK: - 着色器
@@ -117,22 +154,83 @@ enum WaterFactory {
     _geometry.position.y += h;
     """
 
-    /// 片元：按视深做颜色 / 透明度渐变（等效深度修正）；不采样场景颜色。
-    /// 视深取模型视图空间 z 距离，钳制到 0…1 后线性插值浅水/深水与两段 alpha。
-    private static let fragmentModifier = """
-    uniform vec3 uShallowColor;
-    uniform vec3 uDeepColor;
-    uniform float uAlphaShallow;
-    uniform float uAlphaDeep;
-
-    #pragma body
-    vec4 mv = scn_node.modelViewTransform * vec4(_geometry.position, 1.0);
-    float depth = clamp(-mv.z / 12.0, 0.0, 1.0);
-    _surface.diffuse.rgb = mix(uShallowColor, uDeepColor, depth);
-    _surface.transparent.a = mix(uAlphaShallow, uAlphaDeep, depth);
-    """
-
     // MARK: - 程序化贴图（无 DCC 资产时的可替换槽位）
+
+    /// 深度渐变贴图（4×256）：纵向由浅水色过渡到深水色。
+    /// 贴图 v 轴与水面的纵深轴对齐，因此「近岸浅、远水深」不需要任何着色器。
+    static func depthGradientTexture(shallow: UIColor, deep: UIColor) -> UIImage {
+        if let cached = TextureCache.depthGradient,
+           TextureCache.depthShallow == shallow,
+           TextureCache.depthDeep == deep {
+            return cached
+        }
+        var sr: CGFloat = 0, sg: CGFloat = 0, sb: CGFloat = 0, sa: CGFloat = 0
+        shallow.getRed(&sr, green: &sg, blue: &sb, alpha: &sa)
+        var dr: CGFloat = 0, dg: CGFloat = 0, db: CGFloat = 0, da: CGFloat = 0
+        deep.getRed(&dr, green: &dg, blue: &db, alpha: &da)
+
+        let h = 256
+        let image = PixelMetrics(size: CGSize(width: 4, height: h)).image { c, w, height in
+            for y in 0..<height {
+                // y=0（贴图顶端）映射远端深海，y=height-1 映射近岸浅水。
+                let t = CGFloat(y) / CGFloat(max(height - 1, 1))
+                let color = UIColor(red: dr + (sr - dr) * t,
+                                    green: dg + (sg - dg) * t,
+                                    blue: db + (sb - db) * t,
+                                    alpha: 1)
+                c.setFillColor(color.cgColor)
+                c.fill(CGRect(x: 0, y: y, width: w, height: 1))
+            }
+        }
+        TextureCache.depthGradient = image
+        TextureCache.depthShallow = shallow
+        TextureCache.depthDeep = deep
+        return image
+    }
+
+    /// 透明度渐变贴图（4×256，灰度=不透明度）：远端更不透明，近岸看得穿。
+    static func alphaGradientTexture(shallow: CGFloat, deep: CGFloat) -> UIImage {
+        if let cached = TextureCache.alphaGradient,
+           TextureCache.alphaShallow == shallow,
+           TextureCache.alphaDeep == deep {
+            return cached
+        }
+        let h = 256
+        let image = PixelMetrics(size: CGSize(width: 4, height: h)).image { c, w, height in
+            for y in 0..<height {
+                let t = CGFloat(y) / CGFloat(max(height - 1, 1))
+                let value = deep + (shallow - deep) * t
+                c.setFillColor(UIColor(white: value, alpha: 1).cgColor)
+                c.fill(CGRect(x: 0, y: y, width: w, height: 1))
+            }
+        }
+        TextureCache.alphaGradient = image
+        TextureCache.alphaShallow = shallow
+        TextureCache.alphaDeep = deep
+        return image
+    }
+
+    /// 波纹高光层（256×256，可平铺）：两频干涉的正弦纹理，配合 additive 出第二速度的水光流动。
+    static func rippleTexture(size: Int = 256) -> UIImage {
+        if let cached = TextureCache.ripple { return cached }
+        let image = PixelMetrics(size: CGSize(width: size, height: size)).image { c, w, h in
+            c.setFillColor(UIColor.clear.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            for y in 0..<h {
+                for x in 0..<w {
+                    let u = CGFloat(x) / CGFloat(w) * .pi * 2
+                    let v = CGFloat(y) / CGFloat(h) * .pi * 2
+                    let n = (sin(u * 3 + v * 2) + sin(v * 5 - u * 4) + sin((u + v) * 6)) / 3
+                    let a = max(0, n) * 0.35
+                    guard a > 0.02 else { continue }
+                    c.setFillColor(UIColor(white: 1, alpha: a).cgColor)
+                    c.fill(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+        }
+        TextureCache.ripple = image
+        return image
+    }
 
     static func normalTexture(size: Int = VisualSpec.Water3D.normalSizePx) -> UIImage {
         if let cached = TextureCache.normal { return cached }
@@ -181,6 +279,13 @@ enum WaterFactory {
     private enum TextureCache {
         static var normal: UIImage?
         static var caustic: UIImage?
+        static var ripple: UIImage?
+        static var depthGradient: UIImage?
+        static var depthShallow: UIColor?
+        static var depthDeep: UIColor?
+        static var alphaGradient: UIImage?
+        static var alphaShallow: CGFloat?
+        static var alphaDeep: CGFloat?
     }
 }
 

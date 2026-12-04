@@ -64,6 +64,12 @@ final class FishingScene: SKScene {
     private var starTimer: Double = 0
     private var lastFrameDt: Double = 1.0 / 60.0
 
+    // MARK: R5 水域表现层挂载点（只改颜色 / alpha，不动节点结构与物理）
+
+    private var zoneEnvironment: ZoneEnvironment?
+    private var bottomOverlay: SKShapeNode!
+    private var fogOverlay: SKShapeNode!
+
     init(viewModel: GameViewModel) {
         self.viewModel = viewModel
         super.init(size: CGSize(width: 390, height: 720))
@@ -79,10 +85,28 @@ final class FishingScene: SKScene {
         VisualColor.ui(VisualSpec.Light.anchors[key] ?? fallback)
     }
 
+    /// R5：按水域表现参数刷新底质色 / 水面色 / 水下雾 alpha；节点结构与物理不变。
+    func apply(zone: WaterZone) {
+        let env = zone.environment
+        zoneEnvironment = env
+        applyEnvironment(env)
+    }
+
+    private func applyEnvironment(_ env: ZoneEnvironment) {
+        waterSprite?.color = env.waterTint
+        waterSprite?.colorBlendFactor = 0.35
+        bottomOverlay?.fillColor = env.bottomColor
+        fogOverlay?.fillColor = env.waterTint
+        // 水下雾上限沿用既有 FishRender 0.25 混色边界，越界夹紧。
+        let fogAlpha = min(env.fogAlpha, Double(VisualSpec.FishRender.depthFogMaxBlend))
+        fogOverlay?.alpha = CGFloat(fogAlpha)
+    }
+
     override func didMove(to view: SKView) {
         super.didMove(to: view)
         buildWorld()
         layout()
+        if let env = zoneEnvironment { applyEnvironment(env) }
         lastLayoutSize = size
     }
 
@@ -148,6 +172,19 @@ final class FishingScene: SKScene {
         waterSprite.color = .white
         waterSprite.zPosition = 1
 
+        // R5 水域配色挂载层：底质色沉底条 + 水下雾 overlay；只承载颜色 / alpha，不参与物理。
+        bottomOverlay = SKShapeNode()
+        bottomOverlay.fillColor = .clear
+        bottomOverlay.strokeColor = .clear
+        bottomOverlay.zPosition = 1.2
+        fogOverlay = SKShapeNode()
+        fogOverlay.fillColor = .clear
+        fogOverlay.strokeColor = .clear
+        fogOverlay.alpha = 0
+        fogOverlay.zPosition = 1.4
+        world.addChild(bottomOverlay)
+        world.addChild(fogOverlay)
+
         skyWedge = SKShapeNode()
         skyWedge.fillColor = anchorColor("skyZenith", fallback: 0xBFE0F2)
         skyWedge.strokeColor = .clear
@@ -199,6 +236,8 @@ final class FishingScene: SKScene {
         world.addChild(skyNode)
         world.addChild(skyHorizon)
         world.addChild(waterSprite)
+        world.addChild(bottomOverlay)
+        world.addChild(fogOverlay)
         world.addChild(skyWedge)
         world.addChild(reflectionBand)
         world.addChild(waterlineStroke)
@@ -332,6 +371,8 @@ final class FishingScene: SKScene {
         waterSprite.texture = waterTexture
         waterSprite.size = CGSize(width: w, height: waterTop)
         waterSprite.position = CGPoint(x: w / 2, y: waterTop / 2)
+        bottomOverlay.path = CGPath(rect: CGRect(x: 0, y: 0, width: w, height: waterY * 0.45), transform: nil)
+        fogOverlay.path = CGPath(rect: CGRect(x: 0, y: 0, width: w, height: waterTop), transform: nil)
         skyWedge.path = wedgePath(width: w, topY: waterTop, t: 0)
 
         reflectionBand.path = CGPath(

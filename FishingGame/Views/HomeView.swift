@@ -2,15 +2,16 @@ import SwiftUI
 
 struct HomeView: View {
 
-    /// L-05：钓场难度持久化（@AppStorage），不再每次回到默认「标准鱼情」
-    @AppStorage("taidiao.difficulty") private var difficultyRaw: String = Difficulty.standard.rawValue
     @State private var showGame = false
     @State private var showSettings = false
+    @State private var showLearning = false
     @ObservedObject private var stats = StatsStore.shared
+    @ObservedObject private var profileStore = ProfileStore.shared
+    @ObservedObject private var learningStore = LearningProgressStore.shared
 
-    private var selectedDifficulty: Difficulty {
-        get { Difficulty(rawValue: difficultyRaw) ?? .standard }
-        nonmutating set { difficultyRaw = newValue.rawValue }
+    /// 当前钓场：取档案选中水域，非法 / 缺失回落休闲塘。
+    private var selectedZone: WaterZone {
+        WaterZone(rawValue: profileStore.profile.selectedZone) ?? .pond
     }
 
     var body: some View {
@@ -22,9 +23,11 @@ struct HomeView: View {
                     if stats.didRecoverFromDamage {
                         recoveryBanner
                     }
+                    balanceRow
                     statsSection
-                    difficultyPicker
+                    entriesSection
                     startButton
+                    learningEntryCard
                     footer
                 }
                 .padding(.horizontal, DS.Spacing.lg)
@@ -33,10 +36,22 @@ struct HomeView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(isPresented: $showGame) {
-            GameView(difficulty: selectedDifficulty)
+            GameView(zone: selectedZone)
         }
         .fullScreenCover(isPresented: $showSettings) {
             SettingsView()
+        }
+        .fullScreenCover(isPresented: $showLearning) {
+            LearningLibraryView(
+                onStartFishing: {
+                    showLearning = false
+                    showGame = true
+                },
+                onOpenTuning: {
+                    showLearning = false
+                    showSettings = true
+                }
+            )
         }
     }
 
@@ -81,6 +96,24 @@ struct HomeView: View {
             .buttonStyle(PressableButtonStyle())
             .accessibilityLabel("设置")
         }
+    }
+
+    // MARK: 金币与当前钓场
+
+    private var balanceRow: some View {
+        HStack(spacing: DS.Spacing.md) {
+            Label("\(profileStore.profile.coins) 金币", systemImage: "coins")
+                .font(DS.Typography.rounded(16, weight: .semibold))
+                .foregroundStyle(DS.Palette.inkLight.swiftUI)
+            Spacer(minLength: 0)
+            Label(selectedZone.displayName, systemImage: "map")
+                .font(DS.Typography.rounded(14, weight: .medium))
+                .foregroundStyle(DS.Palette.inkDim.swiftUI)
+        }
+        .padding(DS.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Palette.surface.swiftUI, in: RoundedRectangle(cornerRadius: DS.Radius.md))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: 存档恢复提示（B-02：不再静默清零）
@@ -164,63 +197,55 @@ struct HomeView: View {
         }
     }
 
-    // MARK: 难度选择
+    // MARK: 长线入口（R5：图鉴 / 成就 / 任务 / 商店 / 钓场）
 
-    private var difficultyPicker: some View {
+    private var entriesSection: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-            Text("钓场")
+            Text("营地")
                 .font(DS.Typography.rounded(14, weight: .semibold))
                 .foregroundStyle(DS.Palette.inkDim.swiftUI)
-            HStack(spacing: DS.Spacing.sm) {
-                ForEach(Difficulty.allCases) { level in
-                    difficultyCard(level)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
+                      spacing: DS.Spacing.sm) {
+                NavigationLink { CodexView() } label: {
+                    entryCard(title: "图鉴", subtitle: "鱼种收集", icon: "book.closed")
+                }
+                NavigationLink { AchievementsView() } label: {
+                    entryCard(title: "成就", subtitle: "里程碑奖励", icon: "trophy")
+                }
+                NavigationLink { TasksView() } label: {
+                    entryCard(title: "每日任务", subtitle: "当日三条", icon: "checklist")
+                }
+                NavigationLink { ShopView() } label: {
+                    entryCard(title: "装备商店", subtitle: "竿线漂", icon: "bag")
+                }
+                NavigationLink { ZoneSelectView() } label: {
+                    entryCard(title: "钓场选择", subtitle: "三档水域", icon: "map")
                 }
             }
         }
     }
 
-    private func difficultyCard(_ level: Difficulty) -> some View {
-        let isSelected = level == selectedDifficulty
-        return Button {
-            withAnimation(.easeInOut(duration: 0.15)) {
-                selectedDifficulty = level
-            }
-        } label: {
-            VStack(spacing: 4) {
-                Text(level.displayName)
-                    .font(DS.Typography.rounded(14, weight: isSelected ? .bold : .medium))
+    private func entryCard(title: String, subtitle: String, icon: String) -> some View {
+        HStack(spacing: DS.Spacing.sm) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(DS.Palette.accent.swiftUI)
+                .frame(width: 32, height: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(DS.Typography.rounded(15, weight: .semibold))
                     .foregroundStyle(DS.Palette.inkLight.swiftUI)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(level.subtitle)
-                    .font(DS.Typography.rounded(10))
+                Text(subtitle)
+                    .font(DS.Typography.rounded(11))
                     .foregroundStyle(DS.Palette.inkDim.swiftUI)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .multilineTextAlignment(.center)
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(
-                isSelected
-                    ? DS.Palette.accent.swiftUI.opacity(0.22)
-                    : DS.Palette.surface.swiftUI,
-                in: RoundedRectangle(cornerRadius: DS.Radius.md)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: DS.Radius.md)
-                    .strokeBorder(
-                        isSelected
-                            ? DS.Palette.accent.swiftUI
-                            : DS.Palette.inkDim.swiftUI.opacity(0.25),
-                        lineWidth: 1
-                    )
-            )
+            Spacer(minLength: 0)
         }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel("\(level.displayName)，\(level.subtitle)")
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .padding(DS.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.Palette.surface.swiftUI, in: RoundedRectangle(cornerRadius: DS.Radius.md))
+        .contentShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: 开始
@@ -241,6 +266,64 @@ struct HomeView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityHint("以当前钓场开始一局")
+    }
+
+    // MARK: 学习资料（次级入口，静态目录，不遍历正文）
+
+    /// 最近阅读篇目：仅按 id 命中元数据标题；无记录时回落引导文案。
+    private var recentArticle: LearningArticle? {
+        guard let lastReadID = learningStore.lastReadID else { return nil }
+        return LearningCatalog.all.first { $0.id == lastReadID }
+    }
+
+    private var learningRecentText: String {
+        if let article = recentArticle {
+            return "最近：\(article.title)"
+        }
+        return "从《漂相总览：真口与假口》开始"
+    }
+
+    private var learningEntryCard: some View {
+        Button {
+            showLearning = true
+        } label: {
+            HStack(spacing: DS.Spacing.sm) {
+                Image(systemName: "graduationcap")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(DS.Palette.inkDim.swiftUI)
+                    .frame(width: 28, height: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: DS.Spacing.sm) {
+                        Text("学习资料")
+                            .font(DS.Typography.rounded(14, weight: .semibold))
+                            .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                        Text("\(LearningCatalog.totalCount) 篇 · \(LearningCatalog.categoryCounts.count) 类")
+                            .font(DS.Typography.rounded(11))
+                            .foregroundStyle(DS.Palette.inkDim.swiftUI)
+                    }
+                    Text(learningRecentText)
+                        .font(DS.Typography.rounded(12))
+                        .foregroundStyle(DS.Palette.inkDim.swiftUI)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(DS.Palette.inkDim.swiftUI)
+            }
+            .padding(DS.Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DS.Palette.surface.swiftUI.opacity(0.6), in: RoundedRectangle(cornerRadius: DS.Radius.md))
+            .overlay(
+                RoundedRectangle(cornerRadius: DS.Radius.md)
+                    .stroke(DS.Palette.inkDim.swiftUI.opacity(0.18), lineWidth: 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.md))
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel("学习资料")
+        .accessibilityHint("\(LearningCatalog.totalCount) 篇钓技图文")
     }
 
     private var footer: some View {

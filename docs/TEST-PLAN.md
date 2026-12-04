@@ -1,6 +1,6 @@
 # 测试计划（DOC-TEST）
 
-> 修订记录：第 3 版 / 依据议题六 R4 美术与打磨 / 变更摘要：§3.1 补 R4 用例——画质档切换、默认渲染选择（按机型分档）、设置持久化、后处理开关；存档回归（强退恢复 / 损坏降级不丢档 / 空存档零值），对应 `FishingGameTests/SaveRestoreTests.swift` 代码级单测。
+> 修订记录：第 4 版 / 依据 R5「内容与长线」（v1.9.0）/ 变更摘要：§3.2 补 R5 内容用例 C-01…C-06——水域权重、装备影响、图鉴解锁、成就触发、任务每日刷新、旧档迁移；判定方法对应 `FishingGameTests/ContentProgressTests.swift`、`GearBalanceTests.swift` 代码级单测。
 >
 > 目的：把「稳定 60 帧 / 输入 <50ms / 存档 100% 恢复」变成可执行、可判定的验收。
 > 上游：[DOC-PERF](../PERFORMANCE-BUDGET.md)、[DOC-UI](../UI-UX-SPEC.md)、[DOC-GD](../GAME-DESIGN.md)。
@@ -55,6 +55,17 @@
 | S-01 | 强退恢复 | 写入一批渔获后重新从持久化加载：总尾数、大鱼数、最近渔获列表完全一致（代码级单测 `SaveRestoreTests` 覆盖；真机强杀轮次未执行） |
 | S-02 | 损坏降级不丢档 | 主档替换为损坏字节：加载不崩溃；可解析字段按现有降级策略保留，不整档清零；备份可用时回退备份；全损时返回安全默认值并置 `didRecoverFromDamage` |
 | S-03 | 空存档首次加载 | 无存档字节时首次加载返回零值（总尾数 0、大鱼数 0、最近渔获空），不崩溃 |
+
+### 3.2 R5 内容 / 长线用例
+
+| 编号 | 用例 | 判过 |
+|---|---|---|
+| C-01 | 水域权重与系数 | 三水域注入固定 `unit` 选种，返回鱼种与 [DOC-FISH §12] 权重表逐段一致；水深 / 雾 / 延迟 / 窗口系数 / 口密系数与 [DOC-GD §7] 表一致（40 [[zone.pond.latencyMs]] / 60 [[zone.reservoir.latencyMs]] / 80 [[zone.giant.latencyMs]] ms；0.10 [[zone.pond.fogDensity]] / 0.18 [[zone.reservoir.fogDensity]] / 0.25 [[zone.giant.fogDensity]]）；全零权重段返回 `.crucian`，断言不依赖随机数 |
+| C-02 | 装备影响与扣款 | 换竿后抛距 = `rod.castM`（8.0 [[gear.rod.entry.castM]] / 11.0 [[gear.rod.mid.castM]] / 14.0 [[gear.rod.top.castM]] m）；有效窗口 = `line.windowScale × bobber.sensitivity`；断线阈值 = `min(rod.breakKg, line.tensionKg)`；阈值内断线概率 0.02，超出按 `0.02 + excess/threshold × 1.5` 线性放大且上限 0.90；商店成交后扣币 = 售价，余额不足不可购，`replacing(itemID:)` 对未知 id 返回 nil |
+| C-03 | 图鉴解锁 | 8 条按成体 / 幼体分别登记；重复登记只更新 `maxLengthM` 与 `count`、不重置 `firstCaughtAt`；草 / 青幼体稀有度降一档；未解锁条目不显示名称与数据 |
+| C-04 | 成就触发 | 14 个成就按 `ProgressSnapshot` 顺序评估：连竿 3 [[ach.streak.target]] 尾、单尾 5.0 [[ach.bigFish.kg]] kg、夜钓 20 [[ach.night.startHour]] 时–5 [[ach.night.endHour]] 时、连续 5 [[ach.noBreak.rounds]] 局无断线、图鉴 8/8、当日 3 条任务等阈值逐条断言；已解锁项不重复发奖 |
+| C-05 | 任务每日刷新 | 每日生成 3 [[task.daily.count]] 条；4 [[task.daily.resetHour]] 时换日；同 `dayKey + seed` 幂等；尾数型 5 [[task.catch.count]] 尾、指定鱼种型 1 [[task.species.count]] 尾、限时型 90 [[task.timed.seconds]] s 内 3 [[task.timed.count]] 尾；进度文案形如 3/5；奖励落在 80 [[econ.task.rewardMin]]–200 [[econ.task.rewardMax]] 金币且确定性取值 |
+| C-06 | 旧档迁移 | v1.8 旧档升级后 `taidiao.stats.v1` 渔获统计原样保留（不读 / 不写 / 不重置）；v2 档案按主档 → 备份档 → 默认档链路加载；主档坏字节回退备份，备份全损返回安全默认；缺字段补默认、不整档清零；金币 / 图鉴 / 成就 / 任务 / 拥有装备重进后一致 |
 
 ## 4. 技术验证用例（3D 迁移前置）
 
