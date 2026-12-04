@@ -9,16 +9,16 @@ enum VisualSpec {
     // MARK: - 镜头（会四决议：等效 50mm 平视）
 
     enum Camera {
-        /// 等效焦距 50mm（无广角变形、无长焦压缩）
-        static let focalLengthMM: CGFloat = 50
-        /// 垂直视场角 60°
+        /// 等效焦距 42mm（无广角变形、无长焦压缩）
+        static let focalLengthMM: CGFloat = 42
+        /// 垂直视场角 60°（基准区间 58–62° 中值）
         static let fovDegrees: CGFloat = 60
-        /// 机位俯角 12°（水面在画面下 1/3 处的自然透视来源）
-        static let pitchDegrees: CGFloat = 12
+        /// 机位俯角 16°（水面在画面下 1/3 处的自然透视来源）
+        static let pitchDegrees: CGFloat = 16
         /// 垂直压缩比 0.85（俯视透视对纵深元素的压缩）
         static let verticalSquash: CGFloat = 0.85
-        /// 机位离水面高度 1.2m（钓手坐姿视角），换算场景近大远小系数
-        static let eyeHeightMeters: CGFloat = 1.2
+        /// 机位离水面高度 1.35m（钓手坐姿视角），换算场景近大远小系数
+        static let eyeHeightMeters: CGFloat = 1.35
 
         /// 由 FOV 推出场景投影参数：透视缩放随屏幕深度的衰减速率
         static var perspectiveDecay: CGFloat {
@@ -175,8 +175,8 @@ enum VisualSpec {
     // 代码与参数表任一侧改动未同步，CI 快检直接失败（禁止两套口径）。
 
     enum Fish3D {
-        // 网格：椭圆截面沿体轴放样（24/12 段体轴 × 12 边截面）
-        static let axialSegmentsLOD0 = 24            // PARAM:fish3d.mesh.axial.lod0
+        // 网格：椭圆截面沿体轴放样（32/12 段体轴 × 12 边截面）
+        static let axialSegmentsLOD0 = 32            // PARAM:fish3d.mesh.axial.lod0
         static let axialSegmentsLOD1 = 12            // PARAM:fish3d.mesh.axial.lod1
         static let radialSegments = 12               // PARAM:fish3d.mesh.radial
         /// 单鱼 LOD0 三角面上限（含鳍）
@@ -455,6 +455,12 @@ extension VisualSpec {
         /// 焦散：additive ≤0.15，0.05 uv/s
         static let causticStrength: CGFloat = 0.15
         static let causticSpeed: CGFloat = 0.05
+        /// 深度渐变：近岸浅水色 → 远水深水色（片元按视深插值）
+        static let shallowColorHex: UInt32 = 0x3E8FA8
+        static let deepColorHex: UInt32 = 0x0B2434
+        /// 透明面视深渐变：贴水面 0.55 → 深处 0.92（越深越看不见）
+        static let alphaShallow: CGFloat = 0.55
+        static let alphaDeep: CGFloat = 0.92
     }
 
     enum Lighting3D {

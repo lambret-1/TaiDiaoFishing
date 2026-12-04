@@ -155,33 +155,33 @@
       "source": "DOC-SCALE §4.1"
     },
     "camera.focal": {
-      "value": 50,
+      "value": 42,
       "unit": "mm(等效)",
       "range": [
         35,
         50
       ],
-      "default": 50,
+      "default": 42,
       "source": "DOC-SCALE §4.2"
     },
     "camera.pitch": {
-      "value": 12,
+      "value": 16,
       "unit": "deg",
       "range": [
         12,
         20
       ],
-      "default": 12,
+      "default": 16,
       "source": "DOC-SCALE §4.2"
     },
     "camera.eyeHeight": {
-      "value": 1.2,
+      "value": 1.35,
       "unit": "m",
       "range": [
         1.2,
         1.6
       ],
-      "default": 1.2,
+      "default": 1.35,
       "source": "DOC-SCALE §4.2"
     },
     "bite.window.casual.small.min": {
@@ -1435,13 +1435,13 @@
       "source": "DOC-ROADMAP §1"
     },
     "fish3d.mesh.axial.lod0": {
-      "value": 24,
+      "value": 32,
       "unit": "段",
       "range": [
         16,
         32
       ],
-      "default": 24,
+      "default": 32,
       "source": "R3 议题七"
     },
     "fish3d.mesh.axial.lod1": {

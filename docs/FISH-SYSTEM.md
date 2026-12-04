@@ -151,7 +151,7 @@
 
 | LOD | 体轴分段 | 截面边数 | 几何规模 | 说明 |
 |---|---|---|---|---|
-| LOD0 | 24 [[fish3d.mesh.axial.lod0]] 段 | 12 [[fish3d.mesh.radial]] 边 | 顶点 325、三角面 576（+鳍 ≤ 3000 [[fish3d.mesh.trisBudget]]） | 近景放样网格，鳍为附加面片 |
+| LOD0 | 32 [[fish3d.mesh.axial.lod0]] 段 | 12 [[fish3d.mesh.radial]] 边 | 顶点 429、三角面 774（+鳍 ≤ 3000 [[fish3d.mesh.trisBudget]]） | 近景放样网格，鳍为附加面片 |
 | LOD1 | 12 [[fish3d.mesh.axial.lod1]] 段 | 12 [[fish3d.mesh.radial]] 边 | 约 288 三角面 | 中距简化放样 |
 | LOD2 | — | — | 双面 billboard（2 面） | **placeholder**：贴图 billboard，禁止宣称「3D 写实模型」 |
 

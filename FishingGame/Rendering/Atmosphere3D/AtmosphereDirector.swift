@@ -41,14 +41,14 @@ final class AtmosphereDirector {
         SCNTransaction.begin()
         SCNTransaction.animationDuration = VisualSpec.Lighting3D.transitionSec
 
-        // 主光色温 / 强度 + 环境光颜色 / 强度（环境光按主光 0.35 兜底，与 R2 既有口径一致）。
+        // 主光色温 / 强度 + 环境光颜色 / 强度（环境光按预设分级：日 0.45 / 昏 0.30 / 阴 0.70）。
         sunLight?.color = sunColor
         sunLight?.intensity = sunIntensity
         ambientLight?.color = preset.skyColor
-        ambientLight?.intensity = sunIntensity * 0.35
+        ambientLight?.intensity = sunIntensity * Self.ambientRatio(for: preset)
 
-        // 水面染色沿用既有预设色板。
-        waterMaterial?.diffuse.contents = preset.waterTint
+        // 水面颜色由视深渐变 shader 自有，氛围导演不再整幅覆写 diffuse，避免压掉渐变与 IBL 反射。
+        _ = waterMaterial
 
         // 雾：颜色随天光，衰减曲线按预设档位——阴雨最厚、黄昏次之、日光最薄；
         // 只做远景空气透视，不压住浮漂与近鱼。SceneKit 没有「浓度」字段，
@@ -74,6 +74,14 @@ final class AtmosphereDirector {
     /// 雾的起 / 止距离（米）：近景（漂、鱼）在起雾距离之内，远景在止雾距离处被雾吃满。
     private static let fogStartDistance: CGFloat = 6.0
     private static let fogEndDistance: CGFloat = 30.0
+
+    private static func ambientRatio(for preset: LightingRig.Preset) -> CGFloat {
+        switch preset {
+        case .day: return 0.45
+        case .dusk: return 0.30
+        case .overcast: return 0.70
+        }
+    }
 
     private static func fogExponent(for preset: LightingRig.Preset) -> CGFloat {
         switch preset {

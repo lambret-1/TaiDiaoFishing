@@ -1,13 +1,18 @@
 import SceneKit
 import UIKit
 
-/// R2 水面与光照（议题五）：SceneKit 侧的唯一参数出口。
+/// 水面与光照（议题五）：SceneKit 侧的唯一参数出口。
 /// 所有可调数值与 docs/PARAMS.json 同源；渲染层只读不写。
+///
+/// 折射口径（评审裁决）：不走 SCNTechnique COLOR/DEPTH 多通道（本地无 macOS，
+/// 多通道一旦在 iOS 16 编译失败即黑屏/零输出）。等效实现 = 物理透明面 +
+/// 视深颜色/透明度渐变 + 法线双速滚动扰动；反射走 scene.lightingEnvironment IBL，
+/// PBR 自动出 Fresnel。详见 docs/WATER-SYSTEM.md「等效实现」一节。
 enum WaterFactory {
 
     enum Quality: String {
         case basic      // 降级：单层色 + 顶点波，无折射/反射/焦散
-        case standard   // 标准档：Gerstner + 法线 + 折射 UV + 反射 + 焦散
+        case standard   // 标准档：Gerstner + 法线 + 视深渐变 + IBL + 焦散
     }
 
     struct Tier {
@@ -39,10 +44,13 @@ enum WaterFactory {
 
         let material = SCNMaterial()
         material.lightingModel = .physicallyBased
-        material.diffuse.contents = VisualColor.ui(VisualSpec.Light.anchors["waterShallow"] ?? 0x2C6E9E)
+        material.diffuse.contents = VisualColor.ui(VisualSpec.Water3D.shallowColorHex)
         material.roughness.contents = 0.08
-        material.metalness.contents = 0.0
-        material.transparency = 0.92
+        // 弱金属度：保留 IBL  Fresnel 反射，不做镜面硬反射。
+        material.metalness.contents = 0.02
+        material.blendMode = .alpha
+        material.writesToDepthBuffer = false
+        material.transparency = VisualSpec.Water3D.alphaDeep
         material.isDoubleSided = true
 
         if quality == .standard {
@@ -75,14 +83,6 @@ enum WaterFactory {
             causticNode.position = SCNVector3(0, -0.55, 0)
             causticNode.name = "caustic"
             node.addChildNode(causticNode)
-        }
-
-        // 反射：优先反射探针，不可用则整段跳过（由 renderer 记录降级）
-        if tier.reflection {
-            let probe = SCNNode()
-            probe.name = "reflectionProbe"
-            probe.position = SCNVector3(0, 0.6, 0)
-            node.addChildNode(probe)
         }
         return node
     }
@@ -117,20 +117,19 @@ enum WaterFactory {
     _geometry.position.y += h;
     """
 
-    /// 片元：Fresnel 反射强度 + 折射 UV 偏移上限（屏幕空间近似）
+    /// 片元：按视深做颜色 / 透明度渐变（等效深度修正）；不采样场景颜色。
+    /// 视深取模型视图空间 z 距离，钳制到 0…1 后线性插值浅水/深水与两段 alpha。
     private static let fragmentModifier = """
-    uniform float uReflectMin;
-    uniform float uReflectMax;
-    uniform float uRefractMax;
+    uniform vec3 uShallowColor;
+    uniform vec3 uDeepColor;
+    uniform float uAlphaShallow;
+    uniform float uAlphaDeep;
 
     #pragma body
-    vec3 n = normalize(_surface.normal);
-    vec3 v = normalize(_surface.view);
-    float ndv = clamp(dot(n, v), 0.0, 1.0);
-    float fres = pow(1.0 - ndv, 5.0);
-    float reflect = mix(uReflectMin, uReflectMax, fres);
-    vec3 sky = vec3(0.62, 0.76, 0.88);
-    _surface.diffuse.rgb = mix(_surface.diffuse.rgb, sky, clamp(reflect, 0.0, uRefractMax * 22.5));
+    vec4 mv = scn_node.modelViewTransform * vec4(_geometry.position, 1.0);
+    float depth = clamp(-mv.z / 12.0, 0.0, 1.0);
+    _surface.diffuse.rgb = mix(uShallowColor, uDeepColor, depth);
+    _surface.transparent.a = mix(uAlphaShallow, uAlphaDeep, depth);
     """
 
     // MARK: - 程序化贴图（无 DCC 资产时的可替换槽位）
