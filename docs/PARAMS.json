@@ -2235,13 +2235,13 @@
       "source": "DOC-WATER §2"
     },
     "water.mesh.segments.hi": {
-      "value": 96,
+      "value": 64,
       "unit": "段",
       "range": [
-        64,
+        32,
         128
       ],
-      "default": 96,
+      "default": 64,
       "source": "DOC-WATER §10.1"
     },
     "water.mesh.segments.lo": {

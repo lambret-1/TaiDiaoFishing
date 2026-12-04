@@ -437,7 +437,7 @@ extension VisualSpec {
         /// 水面尺寸 4m × 4m
         static let sizeM: CGFloat = 44
         /// 网格分段：标准档 96×96，降级 64×64
-        static let segmentsHigh = 96
+        static let segmentsHigh = 64
         static let segmentsLow = 64
         /// Gerstner：波长 0.8/1.6/3.2m，振幅 0.008/0.012/0.02m，方向差 ≥35°
         static let waveLengths: [CGFloat] = [0.8, 1.6, 3.2]

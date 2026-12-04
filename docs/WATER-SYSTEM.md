@@ -151,7 +151,7 @@ disturb   = 法线双速滚动产生的表面扰动                    // 偏移
 | 项 | 标准档（tier3 / 标准档） | 降级档（tier2） | 说明 |
 |---|---|---|---|
 | 水面边长 | 44 [[water.mesh.sizeM]] m（见方，Y-up，远边压到远景剪影之后） | 同左 | 覆盖钓手视角内可见水域，边界由岸线几何遮挡 |
-| 网格分段 | 96 [[water.mesh.segments.hi]] 段 | 64 [[water.mesh.segments.lo]] 段 | 每边分段数；分段只更新顶点缓冲，禁止每帧重建几何体（沿用 §7 第 1 条） |
+| 网格分段 | 64 [[water.mesh.segments.hi]] 段 | 64 [[water.mesh.segments.lo]] 段 | 每边分段数；分段只更新顶点缓冲，禁止每帧重建几何体（沿用 §7 第 1 条） |
 
 网格拓扑为均匀三角化平面；顶点位移只发生在 y 轴，禁止水平位移（沿用 §2 约束，避免撕裂 UV 与折射）。
 
@@ -232,7 +232,7 @@ Dᵢ = 单位方向向量（水平）
 
 | 能力 | 低（low） | 中（medium，默认） | 高（high） |
 |---|---|---|---|
-| 水面网格分段 | 64 [[water.mesh.segments.lo]] 段 | 96 [[water.mesh.segments.hi]] 段 | 96 [[water.mesh.segments.hi]] 段 |
+| 水面网格分段 | 64 [[water.mesh.segments.lo]] 段 | 64 [[water.mesh.segments.hi]] 段 | 64 [[water.mesh.segments.hi]] 段 |
 | 水面档位 | basic：单层色 + 顶点波，无法线滚动 / 反射 / 焦散 | standard：深度渐变 + 透明度渐变 + 双速法线 + IBL + 焦散 | standard，同中档 |
 | 反射（IBL 探针） | 关 | 开 | 开 |
 | 焦散层 | 关 | 开，强度 0.15 [[water.caustic.strength]] additive | 开 |

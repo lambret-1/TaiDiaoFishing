@@ -255,7 +255,7 @@
 | `water.gerstner.wl3` | 3.2 [[water.gerstner.wl3]] | m | 2.4–4.0 | 3.2 | DOC-WATER §10.2 |
 | `water.gradient.layers` | 1 [[water.gradient.layers]] | 层 | 1–1 | 1 | DOC-WATER §9.1 |
 | `water.grid.resolution` | 128 [[water.grid.resolution]] | 顶点/边 | 96–192 | 128 | DOC-WATER §2 |
-| `water.mesh.segments.hi` | 96 [[water.mesh.segments.hi]] | 段 | 64–128 | 96 | DOC-WATER §10.1 |
+| `water.mesh.segments.hi` | 64 [[water.mesh.segments.hi]] | 段 | 32–128 | 64 | DOC-WATER §10.1 |
 | `water.mesh.segments.lo` | 64 [[water.mesh.segments.lo]] | 段 | 32–96 | 64 | DOC-WATER §10.1 |
 | `water.mesh.sizeM` | 44 [[water.mesh.sizeM]] | m | 4–60 | 44 | DOC-WATER §10.1 |
 | `water.normal.scroll1` | 0.02 [[water.normal.scroll1]] | uv/s | 0.01–0.04 | 0.02 | DOC-WATER §10.3 |

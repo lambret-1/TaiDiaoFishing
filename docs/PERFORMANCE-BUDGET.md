@@ -42,7 +42,7 @@
 |---|---|---|---|---|---|
 | tier1 | A12（XR/XS/SE2） | basic（无法线滚动 / 反射 / 焦散 / Bloom） | 64 [[water.mesh.segments.lo]] 段 | ≥55fps | 未实测（本轮无真机） |
 | tier2 | A13–A15（iPhone 11–13） | standard（深度渐变 + 双速法线 + IBL 反射 + 焦散） | 64 [[water.mesh.segments.lo]] 段 | ≥58 [[perf.tier2.targetFps]] fps | 未实测（本轮无真机） |
-| tier3 | A16+（iPhone 14 及以上） | high（IBL 反射 + 全后处理） | 96 [[water.mesh.segments.hi]] 段 | ≥60fps | 未实测（本轮无真机） |
+| tier3 | A16+（iPhone 14 及以上） | high（IBL 反射 + 全后处理） | 64 [[water.mesh.segments.hi]] 段 | ≥60fps | 未实测（本轮无真机） |
 
 判定方法：Xcode GPU Frame Capture + `CADisplayLink` 采样 60s，按 P95 帧时间折算帧率；tier2 判过线为 58 [[perf.tier2.targetFps]] fps，波动 ≤ 5% [[test.fpsShare]]。本轮无真机，表内帧率均为设计目标，不得记为已通过；模拟器帧时间与 CI 构建产物不计入真机验收。
 
@@ -72,8 +72,8 @@
 | 画质档 | 水面档位 | 后处理开关 | 反射 | 焦散 |
 |---|---|---|---|---|
 | 低 | basic（64 [[water.mesh.segments.lo]] 段，无法线滚动 / 反射 / 焦散） | Tonemap / Bloom / DOF 全关 | 关 | 关 |
-| 中 | standard（96 [[water.mesh.segments.hi]] 段，深度渐变 + 双速法线 + IBL 反射 + 焦散） | Tonemap + Bloom；DOF 关 | IBL 环境反射（降级链见 [DOC-WATER §10.5](../WATER-SYSTEM.md)） | 开，强度 0.15 [[water.caustic.strength]] additive |
-| 高 | standard（96 [[water.mesh.segments.hi]] 段，能力同中档） | Tonemap + Bloom + 轻 DOF | IBL 环境反射 | 开 |
+| 中 | standard（64 [[water.mesh.segments.hi]] 段，深度渐变 + 双速法线 + IBL 反射 + 焦散） | Tonemap + Bloom；DOF 关 | IBL 环境反射（降级链见 [DOC-WATER §10.5](../WATER-SYSTEM.md)） | 开，强度 0.15 [[water.caustic.strength]] additive |
+| 高 | standard（64 [[water.mesh.segments.hi]] 段，能力同中档） | Tonemap + Bloom + 轻 DOF | IBL 环境反射 | 开 |
 
 **三档机型帧率实测表**（本轮无真机，下列各格均未执行实测；模拟器帧时间与 CI 构建产物不计入真机验收，禁止把设计目标填进本表）：
 
@@ -114,7 +114,7 @@
 
 | 开关 | 标准档 → 一级降级 → 二级降级 | 触发条件 | 关闭/降级后归属 |
 |---|---|---|---|
-| 水面网格 | 96 [[water.mesh.segments.hi]] 段 → 64 [[water.mesh.segments.lo]] 段 → 保持 64 段 | 连续 3s < 55fps | 省顶点更新与顶点阶段开销 |
+| 水面网格 | 64 [[water.mesh.segments.hi]] 段 → 64 [[water.mesh.segments.lo]] 段 → 保持 64 段 | 连续 3s < 55fps | 省顶点更新与顶点阶段开销 |
 | 反射 | IBL 环境图 → 512 [[water.reflect.rtPx]] px 平面 RT（预留口径）→ 关闭反射 | 低画质档关闭；探针不可用逐级降级 | 省反射 pass 2.5ms |
 | 焦散 | 开（0.15 [[water.caustic.strength]] additive，0.05 [[water.caustic.speed]] uv/s）→ 关 | 连续 3s < 55fps | 省贴图采样与加色混合 |
 | 后处理 | 开（Tonemap + Bloom）→ 关后处理直通 | 初始化失败 / 连续 5s < 50fps | 省 1.5ms，禁止黑屏兜底 |
