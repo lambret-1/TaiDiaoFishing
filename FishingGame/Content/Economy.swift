@@ -39,13 +39,14 @@ enum EconomyEngine {
     /// 任务基础奖励：按难度档位在 `[taskRewardMin, taskRewardMax]` 内确定性递增。
     /// 档位顺序与 `DailyTaskKind.allCases` 一致：累计 → 指定鱼种 → 限时。
     static func taskReward(kind: DailyTaskKind, index: Int) -> Int {
-        let min = ContentSpec.Economy.taskRewardMin
-        let max = ContentSpec.Economy.taskRewardMax
+        // 注意：不要用 min / max 作局部变量名，否则会遮蔽 Swift 的同名函数。
+        let lowBound = ContentSpec.Economy.taskRewardMin
+        let highBound = ContentSpec.Economy.taskRewardMax
         let count = DailyTaskKind.allCases.count
-        let tier = max(0, min(index, count - 1))
-        let fraction = Double(tier) / Double(max(1, count - 1))
-        let value = min + Int(round(Double(max - min) * fraction))
-        return min(max, max(min, value))
+        let tier = Swift.max(0, Swift.min(index, count - 1))
+        let fraction = Double(tier) / Double(Swift.max(1, count - 1))
+        let value = lowBound + Int((Double(highBound - lowBound) * fraction).rounded())
+        return Swift.min(highBound, Swift.max(lowBound, value))
     }
 
     // MARK: - 负担能力

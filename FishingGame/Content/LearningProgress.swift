@@ -13,7 +13,7 @@ import Combine
 // 坏字节解码失败以 `nil` 返回，不抛到上层崩溃。
 
 /// 学习进度快照：Codable 值类型，与内存态字段一一对应。
-private struct LearningSnapshot: Codable, Equatable {
+struct LearningSnapshot: Codable, Equatable {
     var favorites: Set<String>
     var readIDs: Set<String>
     var lastReadID: String?

@@ -161,20 +161,20 @@ struct LearningDetailView: View {
 
     @ViewBuilder
     private var relatedSection: some View {
-        guard let related = article.related else {
-            EmptyView()
-        }
-        switch related {
-        case .tuningSettings:
-            relatedButton(title: related.displayName,
-                          systemImage: "slider.horizontal.3",
-                          action: onOpenTuning)
-        case .startFishing:
-            relatedButton(title: related.displayName,
-                          systemImage: "figure.fishing",
-                          action: onStartFishing)
-        case .qualitySettings:
-            EmptyView()
+        // ViewBuilder 里不能用 guard-else 返回 EmptyView；用 if let 包住 switch 才是合法分支。
+        if let related = article.related, related != .qualitySettings {
+            switch related {
+            case .tuningSettings:
+                relatedButton(title: related.displayName,
+                              systemImage: "slider.horizontal.3",
+                              action: onOpenTuning)
+            case .startFishing:
+                relatedButton(title: related.displayName,
+                              systemImage: "figure.fishing",
+                              action: onStartFishing)
+            case .qualitySettings:
+                EmptyView()
+            }
         }
     }
 

@@ -501,14 +501,15 @@ enum LearningCatalog {
 
     /// 标题 / 结论 / 关键词 / 正文包含即命中；忽略大小写与空白。空串返回全部。
     static func search(_ query: String) -> [LearningArticle] {
-        let normalized = normalized(query)
-        guard !normalized.isEmpty else { return all }
+        // 局部变量不能与同名函数同形，否则后续调用会被判定为「调用非函数类型」。
+        let needle = Self.normalized(query)
+        guard !needle.isEmpty else { return all }
         return all.filter { article in
-            let haystack = normalized(article.title)
-                + normalized(article.conclusion)
-                + article.keywords.map(normalized).joined()
-                + normalized(article.body)
-            return haystack.contains(normalized)
+            let haystack = Self.normalized(article.title)
+                + Self.normalized(article.conclusion)
+                + article.keywords.map { Self.normalized($0) }.joined()
+                + Self.normalized(article.body)
+            return haystack.contains(needle)
         }
     }
 

@@ -264,15 +264,17 @@ enum DailyTaskFactory {
     /// 按难度档位取奖励区间，区间内由种子确定性抖动；三档区间首尾相接，
     /// 保证奖励随难度递增且整体落在 `[taskRewardMin, taskRewardMax]`。
     private static func rewardBand(index: Int, rng: inout DeterministicRNG) -> Int {
-        let min = ContentSpec.Economy.taskRewardMin
-        let max = ContentSpec.Economy.taskRewardMax
-        let span = max - min
-        let tier = max(0, min(index, DailyTaskKind.allCases.count - 1))
-        let low = min + span * tier / DailyTaskKind.allCases.count
-        let high = min + span * (tier + 1) / DailyTaskKind.allCases.count
-        let width = UInt64(max(0, high - low))
+        // 注意：不要用 min / max 作局部变量名，否则会遮蔽 Swift 的同名函数。
+        let lowBound = ContentSpec.Economy.taskRewardMin
+        let highBound = ContentSpec.Economy.taskRewardMax
+        let span = highBound - lowBound
+        let tier = Swift.max(0, Swift.min(index, DailyTaskKind.allCases.count - 1))
+        let low = lowBound + span * tier / DailyTaskKind.allCases.count
+        let high = lowBound + span * (tier + 1) / DailyTaskKind.allCases.count
+        let width = UInt64(Swift.max(0, high - low))
         let jitter = width == 0 ? 0 : rng.next() % (width + 1)
-        return min(max, max(min, low + Int(jitter)))
+        let raw = low + Int(jitter)
+        return Swift.min(highBound, Swift.max(lowBound, raw))
     }
 }
 
