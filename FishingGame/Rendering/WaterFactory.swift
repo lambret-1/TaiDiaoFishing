@@ -60,8 +60,10 @@ enum WaterFactory {
         // 弱金属度：保留 IBL 的 Fresnel 反射，不做镜面硬反射。
         material.metalness.contents = 0.02
         material.blendMode = .alpha
-        material.writesToDepthBuffer = false
-        material.isDoubleSided = true
+        // 写深度并单面渲染：44m 透明面若「不写深度 + 双面」，离屏快照里会在水体内部
+        // 叠出第二遍面的暗色多边形（low 档同样复现）。水面只需要朝上的一面。
+        material.writesToDepthBuffer = true
+        material.isDoubleSided = false
 
         // 标准档的「法线贴图 + 平移 contentsTransform」在离屏快照里会让整片水面塌成一个
         // 悬空多边形块（low 档不设法线则始终正常，逐轮对照已复现 4 次）。
