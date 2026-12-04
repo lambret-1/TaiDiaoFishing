@@ -38,6 +38,12 @@ enum Scene3DComposition {
               let camera = cameraNode.camera else { return nil }
 
 
+        let projection = simd_float4x4(camera.projectionTransform(withViewportSize: viewport))
+        let view = simd_inverse(cameraNode.simdWorldTransform)
+        let clip = projection * view * SIMD4<Float>(world.x, world.y, world.z, 1)
+        // w = -z_view：≤0 表示点在相机背后或与相机共面，投影无意义。
+        guard clip.w > 1e-4, clip.w.isFinite else { return nil }
+
         let ndcX = clip.x / clip.w
         let ndcY = clip.y / clip.w
         guard ndcX.isFinite, ndcY.isFinite else { return nil }
