@@ -71,6 +71,13 @@ final class FishBodyNode: SKNode {
         applyTexture()
     }
 
+    /// 嘴部世界坐标（咬口因果链验收用）：侧视贴图头朝局部 +x，按当前旋转取 0.45 体长。
+    var mouthPointInScene: CGPoint {
+        let half = bodyLengthPt * 0.45
+        return CGPoint(x: position.x + cos(zRotation) * half,
+                       y: position.y + sin(zRotation) * half)
+    }
+
     /// 遛鱼/出水时挣扎幅度（0 = 平静巡航）
     func setStruggle(_ amplitude: Double) {
         struggleAmplitude = Swift.max(0, Swift.min(0.35, amplitude))

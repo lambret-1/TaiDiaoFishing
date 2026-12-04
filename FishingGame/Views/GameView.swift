@@ -23,10 +23,13 @@ struct FishingSceneView: UIViewRepresentable {
     func updateUIView(_ uiView: SKView, context: Context) {}
 }
 
-// MARK: - 对局页（独立全屏：收竿按钮 + 边缘左滑返回）
+// MARK: - 对局页（UI 重做 v2.2：一条胶囊 + 一个钓组入口）
 
-/// 议题一：S-02 无文字报点 / S-06 遮挡挂起 / S-01 连续露目 / M-02 无障碍。
-/// 议题二：V-04 默认点水面提竿（按钮仅作兜底开关）/ V-05 提示统一顶部横幅 / V-02 中鱼展示写实鱼。
+/// 结构：
+/// - 场景全屏铺底，中央清洁区不放假 UI；
+/// - 顶部一条 64pt 胶囊（露目 / 调钓 / 尾数 / 连竿）；
+/// - 左下「钓组」入口 → 半屏抽屉；
+/// - 默认点水面提竿，底部不再有全宽按钮；设置可开右下圆钮。
 struct GameView: View {
 
     @StateObject private var viewModel: GameViewModel
@@ -37,6 +40,7 @@ struct GameView: View {
     @AppStorage("debugHUD") private var showDebugHUD = false
     @StateObject private var healthGuard = Render3DHealthGuard.shared
     @State private var showQuitConfirm = false
+    @State private var showGear = false
     @State private var showOnboarding = OnboardingGate.shouldShow
     @State private var showGuide = false
     /// 3D 不可用回落 2D 的一次性提示条：2.5s 自动淡出，不弹 alert、不拦截对局。
@@ -57,33 +61,51 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            DS.Palette.background.swiftUI.ignoresSafeArea()
+            scene
+                .ignoresSafeArea()
+
             VStack(spacing: 0) {
-                navigationBar
-                ZStack(alignment: .top) {
-                    if effectiveMode == .scene3d {
-                        FishingScene3DView(viewModel: viewModel)
-                    } else {
-                        FishingSceneView(viewModel: viewModel)
+                GameTopBar(place: viewModel.zoneDisplayName,
+                           depth: viewModel.depthText,
+                           onBack: requestQuit,
+                           onPause: requestQuit)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+
+                GameStatusCapsule(eyes: viewModel.visibleEyes,
+                                  floatEyes: viewModel.tuning.floatEyes,
+                                  fishEyes: viewModel.tuning.fishEyes,
+                                  caught: viewModel.caughtCount,
+                                  streak: viewModel.streak,
+                                  onEyesTap: openGuide)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+
+                fallbackBanner
+                bannerView
+
+                Spacer(minLength: 0)
+
+                bottomBar
+
+                if showDebugHUD {
+                    HStack {
+                        DebugHUDView()
+                        Spacer(minLength: 0)
                     }
-                    overlayLayer
-                    if showDebugHUD {
-                        VStack {
-                            Spacer()
-                            HStack {
-                                DebugHUDView()
-                                Spacer(minLength: 0)
-                            }
-                            .padding(.horizontal, DS.Spacing.md)
-                            .padding(.bottom, DS.Spacing.lg)
-                        }
-                        .allowsHitTesting(true)
-                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 4)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if keepLiftButton { liftBar }
+            }
+
+            if showQuitConfirm {
+                EndSessionDialog(onContinue: continueFishing,
+                                 onEnd: { dismiss() })
+                    .transition(.opacity)
+                    .zIndex(10)
             }
         }
+        .animation(.easeInOut(duration: 0.18), value: viewModel.banner)
         .onAppear {
             viewModel.start()
             if showOnboarding { viewModel.suspend() }
@@ -96,10 +118,13 @@ struct GameView: View {
         .onChange(of: showOnboarding) { showing in
             if showing { viewModel.suspend() } else { viewModel.resume() }
         }
+        .onChange(of: showGear) { showing in
+            if showing { viewModel.suspend() } else if !showOnboarding && !showGuide && !showQuitConfirm { viewModel.resume() }
+        }
         .onChange(of: scenePhase) { phase in
             switch phase {
             case .active:
-                if !showOnboarding && !showGuide { viewModel.resume() }
+                if !showOnboarding && !showGuide && !showQuitConfirm && !showGear { viewModel.resume() }
             case .inactive, .background:
                 viewModel.suspend()
             @unknown default: break
@@ -126,93 +151,112 @@ struct GameView: View {
         .fullScreenCover(isPresented: $showGuide, onDismiss: { viewModel.resume() }) {
             FloatGuideView()
         }
-        .confirmationDialog("收竿回营？", isPresented: $showQuitConfirm, titleVisibility: .visible) {
-            Button("收竿", role: .destructive) { dismiss() }
-            Button("继续钓", role: .cancel) {}
+        .sheet(isPresented: $showGear) {
+            GearSheetView(subtitle: gearSubtitle,
+                          rows: gearRows,
+                          canChum: viewModel.zone.requiresChum && !viewModel.hasChummed,
+                          onChum: {
+                              viewModel.chum()
+                              showGear = false
+                          })
         }
     }
 
-    // MARK: 顶栏
+    // MARK: 场景
 
-    private var navigationBar: some View {
-        HStack(spacing: DS.Spacing.md) {
-            Button {
-                showQuitConfirm = true
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "chevron.left")
-                    Text("收竿")
-                }
-                .font(DS.Typography.rounded(16, weight: .semibold))
-                .foregroundStyle(DS.Palette.inkLight.swiftUI)
-                .frame(minHeight: 44)
-            }
-            .buttonStyle(PressableButtonStyle())
-            .accessibilityLabel("收竿")
-            .accessibilityHint("结束本局并返回首页")
-
-            Spacer()
-
-            Text(viewModel.tuning.label)
-                .font(DS.Typography.rounded(12, weight: .semibold))
-                .foregroundStyle(DS.Palette.inkDim.swiftUI)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(.ultraThinMaterial, in: Capsule())
-                .accessibilityLabel("调 \(viewModel.tuning.floatEyes) 目 钓 \(viewModel.tuning.fishEyes) 目")
-
-            Text(viewModel.zoneDisplayName)
-                .font(DS.Typography.rounded(13, weight: .semibold))
-                .foregroundStyle(DS.Palette.inkDim.swiftUI)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(.ultraThinMaterial, in: Capsule())
+    @ViewBuilder
+    private var scene: some View {
+        if effectiveMode == .scene3d {
+            FishingScene3DView(viewModel: viewModel)
+        } else {
+            FishingSceneView(viewModel: viewModel)
         }
-        .padding(.horizontal, DS.Spacing.lg)
-        .padding(.vertical, DS.Spacing.sm)
     }
 
-    // MARK: 场景叠加层（V-05：所有文字都在水线以上）
+    // MARK: 底部
 
-    private var overlayLayer: some View {
+    private var bottomBar: some View {
         VStack(spacing: 6) {
-            HStack(alignment: .top) {
-                guideButton
-                Spacer(minLength: DS.Spacing.sm)
-                VStack(alignment: .trailing, spacing: 6) {
-                    hudChip(text: "尾数 \(viewModel.caughtCount)", icon: "fish")
-                    hudChip(text: "连竿 \(viewModel.streak)", icon: "bolt")
+            HStack(alignment: .center) {
+                GearEntryButton(summary: "\(viewModel.rodName) · \(viewModel.lineName)") {
+                    showGear = true
                 }
-                .accessibilityElement(children: .combine)
-            }
-            .padding(.horizontal, DS.Spacing.lg)
-            .padding(.top, DS.Spacing.sm)
 
-            // R5：水域 / 水深 / 装备三档文字 + 水库打窝按钮。
-            HStack(spacing: DS.Spacing.sm) {
-                hudChip(text: viewModel.zoneDisplayName, icon: "map")
-                hudChip(text: "水深 \(viewModel.depthText)", icon: "arrow.down.to.line")
-                hudChip(text: viewModel.rodName, icon: "figure.fishing")
-                hudChip(text: viewModel.lineName, icon: "line.3.horizontal")
-                hudChip(text: viewModel.bobberName, icon: "circle.fill")
-                Spacer(minLength: 0)
                 if viewModel.zone.requiresChum && !viewModel.hasChummed {
-                    chumButton
+                    Button {
+                        viewModel.chum()
+                    } label: {
+                        Label("打窝", systemImage: "leaf.fill")
+                            .font(DS.Typography.rounded(11, weight: .semibold))
+                            .foregroundStyle(GameTheme.warm)
+                            .padding(.horizontal, 11)
+                            .frame(height: 32)
+                            .background(GameTheme.warm.opacity(0.14), in: Capsule())
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityLabel("打窝")
+                }
+
+                Spacer(minLength: 0)
+
+                if keepLiftButton {
+                    FloatingLiftButton {
+                        viewModel.pressFeedback()
+                        viewModel.lift()
+                    }
                 }
             }
-            .padding(.horizontal, DS.Spacing.lg)
-            .accessibilityElement(children: .combine)
+            .padding(.horizontal, 16)
 
-            fallbackBanner
-
-            bannerView
-
-            Spacer(minLength: 0)
+            Text("点水面提竿 · 早提惊鱼，晚提吐饵")
+                .font(DS.Typography.rounded(11))
+                .foregroundStyle(GameTheme.faint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityHidden(true)
+                .padding(.bottom, 2)
         }
-        .animation(.easeInOut(duration: 0.18), value: viewModel.banner)
+        .padding(.bottom, 6)
     }
 
-    /// 顶部横幅：高度 44pt（约 5% 屏高，≤8% 口径）、不拦截点击、≤1.6s 自动淡出
+    // MARK: 结束确认
+
+    private func requestQuit() {
+        viewModel.suspend()
+        withAnimation(.easeOut(duration: 0.18)) { showQuitConfirm = true }
+    }
+
+    private func continueFishing() {
+        withAnimation(.easeOut(duration: 0.15)) { showQuitConfirm = false }
+        viewModel.resume()
+    }
+
+    private func openGuide() {
+        viewModel.suspend()
+        showGuide = true
+    }
+
+    // MARK: 钓组数据
+
+    private var gearSubtitle: String {
+        "\(viewModel.zoneDisplayName) · 水深 \(viewModel.depthText) · 调 \(viewModel.tuning.floatEyes) 钓 \(viewModel.tuning.fishEyes)"
+    }
+
+    private var gearRows: [GearSheetView.Row] {
+        [
+            .init(name: "竿", value: viewModel.rodName),
+            .init(name: "主线", value: viewModel.lineName),
+            .init(name: "浮漂", value: viewModel.bobberName),
+            .init(name: "钓场", value: viewModel.zoneDisplayName),
+            .init(name: "水深", value: viewModel.depthText),
+            .init(name: "调钓", value: "调 \(viewModel.tuning.floatEyes) · 钓 \(viewModel.tuning.fishEyes)")
+        ]
+    }
+
+    // MARK: 提示横幅
+
+    /// 顶部横幅：高度 44pt、不拦截点击、≤1.6s 自动淡出
     @ViewBuilder
     private var bannerView: some View {
         if let card = viewModel.banner {
@@ -229,22 +273,20 @@ struct GameView: View {
                 }
                 Text(card.text)
                     .font(DS.Typography.rounded(14, weight: .semibold))
-                    .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                    .foregroundStyle(GameTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, DS.Spacing.md)
+            .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
-            .background(
-                DS.Palette.surface.swiftUI.opacity(0.70),
-                in: RoundedRectangle(cornerRadius: DS.Radius.md)
-            )
+            .background(GameTheme.glass(corner: DS.Radius.md))
             .overlay(
-                RoundedRectangle(cornerRadius: DS.Radius.md)
+                RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
                     .strokeBorder(color(for: card.kind).opacity(0.55), lineWidth: 1)
             )
-            .padding(.horizontal, DS.Spacing.lg)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
             .allowsHitTesting(false)
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
@@ -259,18 +301,16 @@ struct GameView: View {
                     .foregroundStyle(DS.Palette.warn.swiftUI)
                 Text("3D 渲染不可用，已切回 2D")
                     .font(DS.Typography.rounded(14, weight: .semibold))
-                    .foregroundStyle(DS.Palette.inkLight.swiftUI)
+                    .foregroundStyle(GameTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, DS.Spacing.md)
+            .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
-            .background(
-                DS.Palette.surface.swiftUI.opacity(0.70),
-                in: RoundedRectangle(cornerRadius: DS.Radius.md)
-            )
-            .padding(.horizontal, DS.Spacing.lg)
+            .background(GameTheme.glass(corner: DS.Radius.md))
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
             .allowsHitTesting(false)
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
@@ -305,88 +345,13 @@ struct GameView: View {
         }
     }
 
-    /// 打窝按钮：仅水库显示；命中区 ≥44pt，打窝后隐藏。
-    private var chumButton: some View {
-        Button {
-            viewModel.chum()
-        } label: {
-            Label("打窝", systemImage: "leaf.fill")
-                .font(DS.Typography.rounded(13, weight: .semibold))
-                .foregroundStyle(DS.Palette.inkLight.swiftUI)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(DS.Palette.accent.swiftUI.opacity(0.22), in: Capsule())
-                .frame(minHeight: 44)
-                .contentShape(Capsule())
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel("打窝")
-        .accessibilityHint("投入窝料，水库鱼口转密")
-    }
-
-    /// 可点目格按钮：打开漂相说明独立页（命中区 ≥44pt）
-    private var guideButton: some View {
-        Button {
-            viewModel.suspend()
-            showGuide = true
-        } label: {
-            hudChip(text: String(format: "露 %.1f 目", viewModel.visibleEyes), icon: "eye")
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel("当前露出 \(String(format: "%.1f", viewModel.visibleEyes)) 目")
-        .accessibilityHint("打开漂相说明")
-    }
-
-    private func hudChip(text: String, icon: String) -> some View {
-        Label(text, systemImage: icon)
-            .font(DS.Typography.rounded(13, weight: .semibold))
-            .foregroundStyle(DS.Palette.inkLight.swiftUI)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(.ultraThinMaterial, in: Capsule())
-    }
-
-    // MARK: 兜底提竿按钮（默认关闭，设置内可开）
-
-    private var liftBar: some View {
-        VStack(spacing: 4) {
-            Button {
-                viewModel.pressFeedback()
-                viewModel.lift()
-            } label: {
-                Text("提  竿")
-                    .font(DS.Typography.rounded(20, weight: .bold))
-                    .foregroundStyle(DS.Palette.inkLight.swiftUI)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 54)
-                    .background(DS.Palette.accent.swiftUI, in: RoundedRectangle(cornerRadius: DS.Radius.md))
-            }
-            .buttonStyle(PressableButtonStyle())
-            .accessibilityLabel("提竿")
-            .accessibilityHint("看到真口漂相时提竿，早了惊鱼，晚了吐饵")
-
-            Text("点水面同样提竿 · 早提惊鱼，晚提吐饵")
-                .font(DS.Typography.rounded(11))
-                .foregroundStyle(DS.Palette.inkDim.swiftUI.opacity(0.75))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, DS.Spacing.lg)
-        .padding(.top, DS.Spacing.sm)
-        .padding(.bottom, DS.Spacing.md)
-        .background(.ultraThinMaterial)
-    }
-
     // MARK: 边缘左滑返回
 
     private var edgeSwipeToQuit: some Gesture {
         DragGesture(minimumDistance: 24)
             .onEnded { value in
                 if value.startLocation.x < 48, value.translation.width > 110 {
-                    showQuitConfirm = true
+                    requestQuit()
                 }
             }
     }

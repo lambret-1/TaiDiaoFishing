@@ -1,7 +1,7 @@
 {
   "schema": "taidiao-params",
-  "version": "1.5.0",
-  "updatedBy": "议题七 R5 内容与长线",
+  "version": "1.5.1",
+  "updatedBy": "UI 重做 v2.2 + 咬口因果链 v1.0",
   "note": "全项目唯一参数源。文档正文引用格式：`数值 [[参数id]]`；tools/check_docs.py 会逐条比对数值与本文档值，不一致即失败。代码侧同源文件：FishingGame/Resources/proportion.json（几何）、FishingGame/Game/VisualSpec.swift（表现常量）、FishingGame/Models/TuningSetup.swift（调钓系数）。",
   "params": {
     "ach.bigFish.kg": {
@@ -2693,6 +2693,36 @@
       ],
       "default": 1,
       "source": "R5 议题七 内容与长线"
+    },
+    "bite.contactBodyRatio": {
+      "value": 0.08,
+      "unit": "×体长",
+      "range": [
+        0.05,
+        0.12
+      ],
+      "default": 0.08,
+      "source": "DOC-UI §4.4"
+    },
+    "bite.contactTweenSeconds": {
+      "value": 0.55,
+      "unit": "s",
+      "range": [
+        0.4,
+        0.8
+      ],
+      "default": 0.55,
+      "source": "DOC-UI §4.4"
+    },
+    "bite.preContactFloatMaxEyes": {
+      "value": 0.25,
+      "unit": "目",
+      "range": [
+        0.1,
+        0.4
+      ],
+      "default": 0.25,
+      "source": "DOC-UI §4.4"
     }
   }
 }

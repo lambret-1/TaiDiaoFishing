@@ -61,6 +61,18 @@ final class FishingScene: SKScene {
     private var eyeUnit: CGFloat = 11
     private var rigPPU: CGFloat = 0
     private var waterY: CGFloat = 0
+
+    // 咬口因果链（UI v2.3）：目标鱼可见性 / 入饵补间 / 接触帧
+    private var targetFishActive = false
+    private var fishSpawnPoint: CGPoint = .zero
+    private var fishContactProgress: CGFloat = 0
+    private var fishPresenceAlpha: CGFloat = 0
+    private var contactReached = false
+
+    /// 咬口因果链阈值（DOC-UI §4.4）
+    private static let contactTweenSeconds: Double = 0.55   // PARAM:bite.contactTweenSeconds
+    private static let contactBodyRatio: CGFloat = 0.08     // PARAM:bite.contactBodyRatio
+    private static let preContactMaxEyes: Double = 0.25     // PARAM:bite.preContactFloatMaxEyes
     private var surfaceNodesBuilt = false
     private var waterTexture: SKTexture?
     private var baitPoint: CGPoint = .zero
@@ -431,7 +443,12 @@ final class FishingScene: SKScene {
     private func render(_ t: TimeInterval) {
         let w = size.width
         guard waterY > 0, w > 0 else { return }
-        let offset = CGFloat(viewModel.displayOffset)
+        // 接触门闩：鱼嘴未到饵前，漂相最多 0.25 目；只限幅显示，不改判定真值。
+        var displayOffset = viewModel.displayOffset
+        if viewModel.fishVisible, !contactReached, abs(displayOffset) > Self.preContactMaxEyes {
+            displayOffset = displayOffset > 0 ? Self.preContactMaxEyes : -Self.preContactMaxEyes
+        }
+        let offset = CGFloat(displayOffset)
         let drift = CGFloat(viewModel.displayDrift)
         let tilt = CGFloat(viewModel.displayTilt)
         let baseX = w / 2 + drift
@@ -487,17 +504,56 @@ final class FishingScene: SKScene {
             fishBody.beatTail(dt: lastFrameDt, hz: Self.tailHz(for: viewModel.catchSpecies, fast: true))
             fishBody.applyFog(depth: waterY - fishBody.position.y, opaque: true)
             fishBody.alpha = 1
+            fishPresenceAlpha = 0
+            targetFishActive = false
+            contactReached = false
+        } else if viewModel.fishVisible {
+            // 咬口因果链：引擎 fishEntered 后目标鱼必须出现，并先于任何漂相抵达钩饵。
+            if !targetFishActive {
+                targetFishActive = true
+                fishBehavior.configure(bounds: fishBounds, homeX: baseX)
+                fishBehavior.pointsPerMeter = Double(scale.ppu)
+                fishBehavior.lengthMetersHint = fishBody.lengthMeters
+                fishBehavior.enter(near: baitPoint)
+                // 从左侧入场、头朝右（贴图已翻面），避免 180° 旋转导致鱼体倒置。
+                fishSpawnPoint = CGPoint(x: rigNode.hookMouthAnchor.x - fishBody.bodyLengthPt * 1.25,
+                                         y: rigNode.hookMouthAnchor.y - 8)
+                fishContactProgress = 0
+                fishPresenceAlpha = 0
+            }
+
+            let hook = rigNode.hookMouthAnchor
+            let desired = CGPoint(x: hook.x - fishBody.bodyLengthPt * 0.42,
+                                  y: hook.y + 1)
+            fishContactProgress = Swift.min(1, fishContactProgress + CGFloat(lastFrameDt) / CGFloat(Self.contactTweenSeconds))
+            let k = 1 - CGFloat(pow(1 - Double(fishContactProgress), 3))
+            let pos = CGPoint(x: fishSpawnPoint.x + (desired.x - fishSpawnPoint.x) * k,
+                              y: fishSpawnPoint.y + (desired.y - fishSpawnPoint.y) * k)
+            fishBody.position = pos
+            // 头朝右（贴图已翻面），带 1.7Hz 微摆
+            fishBody.zRotation = CGFloat(sin(t * 1.7)) * 0.02
+            fishPresenceAlpha = Swift.min(0.88, fishPresenceAlpha + CGFloat(lastFrameDt) * 3.2)
+            fishBody.alpha = fishPresenceAlpha
+            fishBody.setStruggle(0.05)
+            fishBody.beatTail(dt: lastFrameDt, hz: 2.2)
+            fishBody.applyFog(depth: Swift.max(0, waterY - pos.y))
+
+            let mouth = fishBody.mouthPointInScene
+            let distance = hypot(mouth.x - hook.x, mouth.y - hook.y)
+            contactReached = distance <= Swift.max(3, fishBody.bodyLengthPt * Self.contactBodyRatio)
         } else {
-            // 未中鱼：目标鱼完全不可见（只需行为层继续驱动，供真口吸附与受惊逃窜）
+            // 未进窝 / 已离场：沿用行为层，可见度淡出。
+            targetFishActive = false
+            contactReached = false
+            fishPresenceAlpha = Swift.max(0, fishPresenceAlpha - CGFloat(lastFrameDt) * 4)
+            fishBody.alpha = fishPresenceAlpha
             fishBehavior.configure(bounds: fishBounds, homeX: baseX)
             fishBehavior.pointsPerMeter = Double(scale.ppu)
             fishBehavior.lengthMetersHint = fishBody.lengthMeters
-            fishBehavior.biteTarget = viewModel.phase.isTrueBite ? rigNode.hookMouthAnchor : nil
+            fishBehavior.biteTarget = nil
             fishBehavior.step(dt: lastFrameDt, bait: baitPoint, floatX: baseX)
             fishBody.position = fishBehavior.position
-            // U-03：转向走弧线并带 ≤12° 侧倾
             fishBody.zRotation = CGFloat(fishBehavior.heading) + CGFloat(fishBehavior.bodyTilt)
-            fishBody.alpha = 0
             fishBody.beatTail(dt: lastFrameDt, hz: fishBehavior.tailHz)
         }
 
