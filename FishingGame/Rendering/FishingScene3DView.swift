@@ -3,8 +3,8 @@ import SceneKit
 import SwiftUI
 import UIKit
 
-/// 渲染后端选择（DOC-ARCH §7 回退开关）。
-/// 默认 `spritekit`：已验收的 2D 表现层；`scene3d` 为 CR-3D-001 3D 路径（R1 灰盒 → R2 水面）。
+/// 渲染后端选择（去设备化：用户在首启风格页 / 设置页显式选择，不按机型判定）。
+/// `spritekit`：2D 经典表现层；`scene3d`：3D 沉浸路径。
 enum RendererMode: String, CaseIterable, Identifiable {
     case spritekit
     case scene3d
@@ -13,19 +13,19 @@ enum RendererMode: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .spritekit: return "2D（已验收）"
-        case .scene3d: return "3D"
+        case .spritekit: return "2D 经典"
+        case .scene3d: return "3D 沉浸"
         }
     }
 
     static let storageKey = "taidiao.renderer"
 
     static var current: RendererMode {
-        RendererMode(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .spritekit
+        RendererMode(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .scene3d
     }
 }
 
-/// 水面画质（R2 降级开关）
+/// 旧版水面画质偏好（仅保留供历史键迁移与诊断导出读取；新画质档由 `QualityTier` 承接）。
 enum WaterQualityChoice: String, CaseIterable, Identifiable {
     case auto
     case standard
@@ -47,33 +47,12 @@ enum WaterQualityChoice: String, CaseIterable, Identifiable {
         WaterQualityChoice(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .auto
     }
 
-    /// 解析成本轮实际使用的档位
+    /// 解析成本轮实际使用的档位（去设备化：auto 固定标准档，不再按机型分档）。
     var resolved: WaterFactory.Quality {
         switch self {
         case .standard: return .standard
         case .basic: return .basic
-        case .auto: return DeviceTier.isMidOrNewer ? .standard : .basic
-        }
-    }
-}
-
-/// 机型分档（A13 及以下 → basic，A14 及以上 → standard）
-enum DeviceTier {
-    static var isMidOrNewer: Bool {
-        let machine = hardwareModel
-        if machine.hasPrefix("iPhone1") || machine.hasPrefix("iPhone2") || machine.hasPrefix("iPad") {
-            return true
-        }
-        return machine.contains("Simulator")
-    }
-
-    static var hardwareModel: String {
-        var systemInfo = utsname()
-        uname(&systemInfo)
-        let mirror = Mirror(reflecting: systemInfo.machine)
-        return mirror.children.reduce(into: "") { result, element in
-            guard let value = element.value as? Int8, value != 0 else { return }
-            result.append(Character(UnicodeScalar(UInt8(value))))
+        case .auto: return .standard
         }
     }
 }

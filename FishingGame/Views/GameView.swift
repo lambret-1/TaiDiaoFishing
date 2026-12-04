@@ -32,7 +32,7 @@ struct GameView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("liftButton") private var keepLiftButton = false
-    @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.spritekit
+    @AppStorage(RendererMode.storageKey) private var rendererMode = RendererMode.scene3d
     @AppStorage("debugHUD") private var showDebugHUD = false
     @StateObject private var healthGuard = Render3DHealthGuard.shared
     @State private var showQuitConfirm = false
@@ -45,13 +45,18 @@ struct GameView: View {
         _viewModel = StateObject(wrappedValue: GameViewModel(difficulty: difficulty))
     }
 
+    /// 有效后端：3D 技术异常的会话级回落优先，持久偏好不被改写。
+    private var effectiveMode: RendererMode {
+        RenderPreference.sessionPrefersSpriteKit ? .spritekit : rendererMode
+    }
+
     var body: some View {
         ZStack {
             DS.Palette.background.swiftUI.ignoresSafeArea()
             VStack(spacing: 0) {
                 navigationBar
                 ZStack(alignment: .top) {
-                    if rendererMode == .scene3d {
+                    if effectiveMode == .scene3d {
                         FishingScene3DView(viewModel: viewModel)
                     } else {
                         FishingSceneView(viewModel: viewModel)

@@ -56,10 +56,21 @@ final class RenderDiagnostics: ObservableObject {
 
     private init() {}
 
+    /// 诊断遥测用硬件标识（只读采集；不参与渲染决策、默认选择或推荐文案）。
+    private static var diagnosticHardwareModel: String {
+        var systemInfo = utsname()
+        uname(&systemInfo)
+        let mirror = Mirror(reflecting: systemInfo.machine)
+        return mirror.children.reduce(into: "") { result, element in
+            guard let value = element.value as? Int8, value != 0 else { return }
+            result.append(Character(UnicodeScalar(UInt8(value))))
+        }
+    }
+
     // MARK: - 采样
 
     func frame(now: CFTimeInterval) {
-        // 累计渲染帧计数：健康守卫据此判断 3D 场景是否在 2.0s 内真正起帧。
+        // 累计渲染帧计数：健康守卫据此判断 3D 场景是否在看门狗宽限内真正起帧。
         renderedFrameCount += 1
         if lastFrame > 0 {
             let ms = (now - lastFrame) * 1000
@@ -138,7 +149,7 @@ final class RenderDiagnostics: ObservableObject {
 
         let device: [String: String] = [
             // 硬件标识（如 iPhone15,3），区别于 UIDevice.current.model 的通用机型名。
-            "model": DeviceTier.hardwareModel,
+            "model": Self.diagnosticHardwareModel,
             "name": UIDevice.current.name,
             "system": UIDevice.current.systemName,
             "systemVersion": UIDevice.current.systemVersion
@@ -155,13 +166,13 @@ final class RenderDiagnostics: ObservableObject {
             "lod": lodLabel,
             "placeholderBillboard": placeholderBillboard
         ]
-        // 真机复测清单：模拟器无法覆盖手感 / 观感 / 低端机型降级，逐条标注待复核项。
+        // 真机复测清单：模拟器无法覆盖手感 / 观感，逐条标注待复核项（机型信息仅作遥测，不参与渲染决策）。
         let notes: [String] = [
             "FPS / p95 帧时间需在真机 60fps 工况下复测",
             "LOD 切换距离（近 3m / 远 6m）需真机目测核对",
             "水花颗粒数量与扩散观感需真机逐帧复核",
             "水下鱼影剪影 alpha 与水体明度对比需真机截图比对",
-            "3D 路径在低端机型需复核水面降级与回退 2D 表现"
+            "3D 路径在真机需复核水面档位与会话回落 2D 表现"
         ]
         let payload: [String: Any] = [
             "schema": "taidiao-render-diagnostics",

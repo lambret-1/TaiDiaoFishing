@@ -21,8 +21,8 @@ final class RendererModeTests: XCTestCase {
     func testWaterQualityResolvesToConcreteTier() {
         XCTAssertEqual(WaterQualityChoice.standard.resolved, .standard)
         XCTAssertEqual(WaterQualityChoice.basic.resolved, .basic)
-        // auto 必须解析成确定档位，不允许留在 auto
-        XCTAssertNotNil(WaterQualityChoice.auto.resolved as WaterFactory.Quality?)
+        // 去设备化后 auto 固定解析到标准档，不再按机型分档。
+        XCTAssertEqual(WaterQualityChoice.auto.resolved, .standard)
     }
 
     func testStandardTierMeshAndFeatures() {
