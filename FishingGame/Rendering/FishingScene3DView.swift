@@ -131,6 +131,14 @@ struct FishingScene3DView: UIViewRepresentable {
         private var waterGrassNode: SCNNode?
         private var zoneFogExponent: CGFloat?
 
+        // 3D 可玩性：竿稍 / 风线 / 进窝鱼影。
+        private var lineNode: SCNNode?
+        private var approachFishRoot: SCNNode?
+        private var approachActive = false
+        private var approachProgress: CGFloat = 0
+        private var approachContactReached = false
+        private var approachConfiguredSpecies: VisualSpec.FishSpecies?
+
         init(viewModel: GameViewModel) {
             self.viewModel = viewModel
         }
@@ -210,6 +218,8 @@ struct FishingScene3DView: UIViewRepresentable {
 
             // 浮漂节点引用（builder 已装配默认姿态；每帧按露目量驱动高度与倾角）。
             floatNode = scene.rootNode.childNode(withName: "float", recursively: true)
+            lineNode = scene.rootNode.childNode(withName: FishingRig3D.lineNodeName, recursively: true)
+            approachFishRoot = scene.rootNode.childNode(withName: FishingRig3D.approachFishNodeName, recursively: true)
 
             // 光照节点引用（氛围导演绑定）。
             sunLight = scene.rootNode.childNode(withName: "sun", recursively: true)?.light
@@ -339,19 +349,88 @@ struct FishingScene3DView: UIViewRepresentable {
             }
 
             // 浮漂：露目连续量 → 高度（目格 0.14m / 7 目）
+            // 进窝鱼影先推进，接触门闩再决定浮漂显示位移。
+            updateApproachFish(dt: dt, time: t)
+
             if let floatNode {
                 let eyes = CGFloat(viewModel.visibleEyes)
                 let eyeMeters = CGFloat(0.14 / 7)
-                let y = -0.10 + eyes * eyeMeters + CGFloat(viewModel.displayOffset) * eyeMeters
+                var displayOffset = viewModel.displayOffset
+                if viewModel.fishVisible, !approachContactReached, abs(displayOffset) > 0.25 {
+                    displayOffset = displayOffset > 0 ? 0.25 : -0.25
+                }
+                let y = -0.10 + eyes * eyeMeters + CGFloat(displayOffset) * eyeMeters
                 SCNTransaction.begin()
                 SCNTransaction.animationDuration = 0
                 floatNode.position = SCNVector3(0, Float(y), 0)
                 floatNode.eulerAngles = SCNVector3(Float(viewModel.displayTilt), 0, 0)
                 SCNTransaction.commit()
             }
+            updateFishingLine()
 
             // 鱼：按出场导演阶段写姿态；未中鱼时节点数为 0
             updateFish(dt: dt, time: t)
+        }
+
+        // MARK: - 3D 竿线 / 进窝鱼影
+
+        /// 进窝鱼影：fishVisible 当帧出现，0.55s 内游到钩饵左下方；中鱼后立即让位给中鱼演出。
+        private func updateApproachFish(dt: Double, time: Double) {
+            guard let root = approachFishRoot else { return }
+
+            let species = viewModel.zone.species(forUnit: 0.5)
+            if approachConfiguredSpecies != species {
+                approachConfiguredSpecies = species
+                if let material = root.childNodes.first?.geometry?.firstMaterial {
+                    material.diffuse.contents = UIImage(named: "fish_\(species.assetKey)_adult")
+                }
+            }
+
+            if viewModel.isShowingCatchFish {
+                root.isHidden = true
+                root.opacity = 0
+                approachActive = false
+                approachContactReached = false
+                return
+            }
+
+            let active = viewModel.fishVisible
+            if active {
+                if !approachActive {
+                    approachActive = true
+                    approachProgress = 0
+                    approachContactReached = false
+                    root.isHidden = false
+                    root.opacity = 0
+                    root.position = SCNVector3(-0.75, -0.30, -0.20)
+                }
+
+                approachProgress = min(1, approachProgress + CGFloat(dt) / 0.55)
+                let k = 1 - CGFloat(pow(1 - Double(approachProgress), 3))
+                let start = SCNVector3(-0.75, -0.30, -0.20)
+                let target = SCNVector3(-0.16, -0.30, -0.55)
+                let sway = Float(sin(time * 2.2)) * 0.006
+                root.position = SCNVector3(
+                    start.x + (target.x - start.x) * Float(k),
+                    start.y + (target.y - start.y) * Float(k) + sway,
+                    start.z + (target.z - start.z) * Float(k))
+                root.opacity = min(0.86, root.opacity + CGFloat(dt) * 3.2)
+                if approachProgress >= 0.98 { approachContactReached = true }
+            } else {
+                approachActive = false
+                approachContactReached = false
+                root.opacity = max(0, root.opacity - CGFloat(dt) * 4.0)
+                if root.opacity <= 0.01 { root.isHidden = true }
+            }
+        }
+
+        /// 风线每帧从竿稍重连到浮漂顶端；浮漂下沉 / 黑漂时线跟着走。
+        private func updateFishingLine() {
+            guard let line = lineNode, let floatNode else { return }
+            let top = SCNVector3(floatNode.position.x,
+                                 floatNode.position.y + 0.32,
+                                 floatNode.position.z)
+            FishingRig3D.orient(line, from: FishingRig3D.rodTip, to: top)
         }
 
         // MARK: - 鱼出场演出

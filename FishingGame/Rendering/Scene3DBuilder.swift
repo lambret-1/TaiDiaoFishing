@@ -89,6 +89,7 @@ enum Scene3DBuilder {
         floatNode.geometry = body
         floatNode.position = SCNVector3(0, -0.02, 0)
         floatNode.name = "float"
+        floatNode.renderingOrder = 30
         scene.rootNode.addChildNode(floatNode)
 
         let tip = SCNCylinder(radius: 0.011, height: 0.16)
@@ -98,7 +99,13 @@ enum Scene3DBuilder {
         tip.materials = [tipMaterial]
         let tipNode = SCNNode(geometry: tip)
         tipNode.position = SCNVector3(0, 0.245, 0)
+        tipNode.renderingOrder = 31
         floatNode.addChildNode(tipNode)
+
+        // MARK: 第一人称竿线 + 进窝鱼影（3D 可玩性补齐）
+        scene.rootNode.addChildNode(FishingRig3D.makeRig())
+        scene.rootNode.addChildNode(
+            FishingRig3D.makeApproachFish(species: .crucian))
 
         // MARK: 场景美术：岸线 / 芦苇 / 水草 / 远景
         // 机位 1.35m / 俯角 16° / FOV 60°：画面下边缘落在镜头前约 1.3m 处，

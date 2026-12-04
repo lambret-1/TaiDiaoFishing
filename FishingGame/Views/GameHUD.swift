@@ -23,7 +23,7 @@ enum GameTheme {
             .fill(.ultraThinMaterial)
             .overlay(
                 RoundedRectangle(cornerRadius: corner, style: .continuous)
-                    .fill(Color.black.opacity(0.16))
+                    .fill(Color(red: 0.03, green: 0.07, blue: 0.09).opacity(0.52))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: corner, style: .continuous)
