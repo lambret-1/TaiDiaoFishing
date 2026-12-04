@@ -23,6 +23,10 @@
 | 回退开关 | rendererMode，可在 3D 与旧 SpriteKit 表示层之间切换 |
 | 降级 | 能力不足时自动切到低配实现并写日志，不允许静默 |
 | 报点 | 屏幕直接告诉玩家真口/假口，本项目明令禁止 |
+| IBL | Image-Based Lighting，基于环境贴图的光照反射；本项目用程序化天空图赋 scene.lightingEnvironment，PBR 据此自动出 Fresnel 反射 |
+| 深度渐变 | 水面近岸浅、远水深的颜色与透明度渐变，烘进 diffuse / transparent 贴图，等效承担视深观感，不走片元改色 |
+| 会话级回落 | 3D 技术异常时仅本次会话切到 2D，内存态不落盘；下次启动按持久选择重新评估，不写禁用偏好 |
+| 离屏快照 | 不经过实时视图，由同一装配入口离屏渲染出的 1080×1920 帧图，用于矩阵验收与前后对照；CI 收进 render-snapshots artifact |
 
 ## 2. 参数索引（唯一口径）
 
@@ -47,10 +51,11 @@
 | `bite.window.standard.big.min` | 0.5 [[bite.window.standard.big.min]] | s | 0.45–0.6 | 0.5 | DOC-GD §4.2 |
 | `bite.window.standard.small.max` | 0.45 [[bite.window.standard.small.max]] | s | 0.4–0.5 | 0.45 | DOC-GD §4.2 |
 | `bite.window.standard.small.min` | 0.25 [[bite.window.standard.small.min]] | s | 0.22–0.3 | 0.25 | DOC-GD §4.2 |
-| `camera.eyeHeight` | 1.35 [[camera.eyeHeight]] | m | 1.2–1.6 | 1.35 | DOC-SCALE §4.2 |
+| `camera.eyeHeight` | 1.35 [[camera.eyeHeight]] | m | 1.2–1.6 | 1.2 | DOC-SCALE §4.2 |
 | `camera.floatDropRatio` | 0.62 [[camera.floatDropRatio]] | 屏高比 | 0.6–0.7 | 0.62 | DOC-SCALE §4.1 |
-| `camera.focal` | 42 [[camera.focal]] | mm(等效) | 35–50 | 42 | DOC-SCALE §4.2 |
-| `camera.pitch` | 16 [[camera.pitch]] | deg | 12–20 | 16 | DOC-SCALE §4.2 |
+| `camera.focal` | 42 [[camera.focal]] | mm(等效) | 35–50 | 50 | DOC-SCALE §4.2 |
+| `camera.fov` | 60 [[camera.fov]] | deg | 58–62 | 60 | DOC-RENDER §2.1 |
+| `camera.pitch` | 16 [[camera.pitch]] | deg | 12–20 | 12 | DOC-SCALE §4.2 |
 | `camera.waterRatio` | 0.62 [[camera.waterRatio]] | 屏高比 | 0.55–0.65 | 0.62 | DOC-SCALE §4.1 |
 | `ci.waitBeforeCheck` | 60 [[ci.waitBeforeCheck]] | s | 60–120 | 60 | DOC-RELEASE §4 |
 | `debug.hud.longPressSec` | 1.0 [[debug.hud.longPressSec]] | s | 0.8–1.5 | 1.0 | DOC-ROADMAP §1 |
@@ -95,7 +100,7 @@
 | `fish.wave.ampHead` | 0.033 [[fish.wave.ampHead]] | ×图高 | 0.02–0.05 | 0.033 | DOC-FISH §10.2 |
 | `fish.wave.ampTail` | 0.18 [[fish.wave.ampTail]] | ×图高 | 0.16–0.2 | 0.18 | DOC-FISH §10.2 |
 | `fish.wave.lengthL` | 0.8 [[fish.wave.lengthL]] | ×体长 | 0.6–1.0 | 0.8 | DOC-FISH §10.2 |
-| `fish3d.mesh.axial.lod0` | 32 [[fish3d.mesh.axial.lod0]] | 段 | 16–32 | 32 | R3 议题七 |
+| `fish3d.mesh.axial.lod0` | 32 [[fish3d.mesh.axial.lod0]] | 段 | 16–32 | 24 | R3 议题七 |
 | `fish3d.mesh.axial.lod1` | 12 [[fish3d.mesh.axial.lod1]] | 段 | 8–16 | 12 | R3 议题七 |
 | `fish3d.mesh.lod.farM` | 6.0 [[fish3d.mesh.lod.farM]] | m | 4.0–8.0 | 6.0 | R3 议题七 |
 | `fish3d.mesh.lod.nearM` | 3.0 [[fish3d.mesh.lod.nearM]] | m | 2.0–4.0 | 3.0 | R3 议题七 |
@@ -179,6 +184,7 @@
 | `render.light.transitionSec` | 1.2 [[render.light.transitionSec]] | s | 1.0–2.0 | 1.2 | DOC-RENDER §3.1 |
 | `render.tonemap.accent` | 0.15 [[render.tonemap.accent]] | 无量纲 | 0.1–0.2 | 0.15 | DOC-RENDER §3.3 |
 | `render.tonemap.exposure` | 1.0 [[render.tonemap.exposure]] | EV | 0.8–1.2 | 1.0 | DOC-RENDER §3 |
+| `render.watchdogSec` | 5.0 [[render.watchdogSec]] | s | 3.0–10.0 | 5.0 | DOC-ARCH §7.1 |
 | `save.recoveryRate` | 100 [[save.recoveryRate]] | % | 100–100 | 100 | DOC-TEST §3 |
 | `scale.fish.black.adult` | 0.8 [[scale.fish.black.adult]] | m | 0.6–1.0 | 0.8 | DOC-SCALE §3.2 |
 | `scale.fish.black.juvenile` | 0.38 [[scale.fish.black.juvenile]] | m | 0.3–0.45 | 0.38 | DOC-FISH §1 |
