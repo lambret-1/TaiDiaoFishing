@@ -14,7 +14,6 @@ enum SkyFactory3D {
 
         let sphere = SCNSphere(radius: 60)
         sphere.segmentCount = 32
-        sphere.heightSegmentCount = 16
         let skyMaterial = SCNMaterial()
         skyMaterial.lightingModel = .constant
         skyMaterial.isDoubleSided = false

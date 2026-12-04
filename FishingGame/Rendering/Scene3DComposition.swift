@@ -30,11 +30,27 @@ enum Scene3DComposition {
         scene.rootNode.childNode(withName: name, recursively: true)
     }
 
-    /// 世界坐标 → 归一化屏幕坐标（x, y ∈ [0,1]，原点左下；w 为齐次除数）。
-    private static func project(scene: SCNScene, world: SCNVector3) -> CGPoint {
-        let projected = scene.rootNode.projectPoint(world)
-        guard abs(projected.w) > 1e-6 else { return .zero }
-        return CGPoint(x: CGFloat(projected.x / projected.w),
-                       y: CGFloat(projected.y / projected.w))
+    /// 世界坐标 → 归一化屏幕坐标（x, y ∈ [0,1]，原点左下）。
+    /// 纯手算：相机世界矩阵求逆 → 视空间 → 透视投影，不依赖渲染器，也不依赖任何
+    /// 「需要开着渲染循环」才能用的 API（单测与离屏场景都能直接算）。
+    private static func project(scene: SCNScene,
+                                world: SCNVector3,
+                                viewport: CGSize = CGSize(width: 1080, height: 1920)) -> CGPoint {
+        guard let cameraNode = node(named: Scene3DBuilder.cameraNodeName, in: scene),
+              let camera = cameraNode.camera else { return .zero }
+
+        let inv = SCNMatrix4Invert(cameraNode.worldTransform)
+        let x = inv.m11 * world.x + inv.m12 * world.y + inv.m13 * world.z + inv.m14
+        let y = inv.m21 * world.x + inv.m22 * world.y + inv.m23 * world.z + inv.m24
+        let z = inv.m31 * world.x + inv.m32 * world.y + inv.m33 * world.z + inv.m34
+        // 相机看向自身 -z：z 必须为负才在画面内
+        guard z < -1e-4 else { return .zero }
+
+        let fovY = CGFloat(camera.fieldOfView) * .pi / 180
+        let focal = 1 / tan(fovY / 2)
+        let aspect = viewport.width / viewport.height
+        let ndcX = CGFloat(x) * focal / aspect / CGFloat(-z)
+        let ndcY = CGFloat(y) * focal / CGFloat(-z)
+        return CGPoint(x: (ndcX + 1) / 2, y: (ndcY + 1) / 2)
     }
 }

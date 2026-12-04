@@ -189,7 +189,7 @@ final class Fish3DRig {
         let length = morphology.lengthMeters
         let halfDepth = morphology.depthMeters / 2.0
         let halfWidth = morphology.widthMeters / 2.0
-        let eyeRadius = CGFloat(max(length * 0.03, 0.004))
+        let eyeRadius = CGFloat(Swift.max(length * 0.03, 0.004))
         let eyeX = Float(length / 2.0 * 0.86)
         let eyeY = Float(halfDepth * 0.35)
         let eyeZ = Float(halfWidth * 0.8)
@@ -211,7 +211,8 @@ final class Fish3DRig {
             let glint = SCNSphere(radius: eyeRadius * 0.35)
             glint.materials = [glintMaterial]
             let glintNode = SCNNode(geometry: glint)
-            glintNode.position = SCNVector3(eyeX + eyeRadius * 0.3, eyeY + eyeRadius * 0.3, sign * eyeZ)
+            let glintOffset = Float(eyeRadius * 0.3)
+            glintNode.position = SCNVector3(eyeX + glintOffset, eyeY + glintOffset, sign * eyeZ)
             eyeNode.addChildNode(glintNode)
         }
     }

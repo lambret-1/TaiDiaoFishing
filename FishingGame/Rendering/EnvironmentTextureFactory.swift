@@ -28,7 +28,7 @@ enum EnvironmentTextureFactory {
                                   options: [])
 
             // 太阳光晕：径向柔边圆，强度 ≤0.22，不压近景高光判断。
-            let sunCenter = CGPoint(x: envWidth * 0.72, y: envHeight * 0.30)
+            let sunCenter = CGPoint(x: CGFloat(envWidth) * 0.72, y: CGFloat(envHeight) * 0.30)
             let sunRadius = CGFloat(envWidth) * 0.18
             let halo = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
                                   colors: [UIColor(white: 1, alpha: 0.22).cgColor,
