@@ -7,8 +7,8 @@ import UIKit
 enum BackdropFactory3D {
 
     /// 结构规格（契约给定）：带宽 30m、最高树冠 4m，置于远景距离处。
-    private static let backdropWidthM = 30.0
-    private static let backdropHeightM = 4.0
+    private static let backdropWidthM = 44.0
+    private static let backdropHeightM = 5.5
     private static let canopyCount = 10
 
     static func makeBackdrop(preset: LightingRig.Preset) -> SceneryBuild {

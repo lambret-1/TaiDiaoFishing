@@ -15,6 +15,8 @@ enum VisualSpec {
         static let fovDegrees: CGFloat = 60
         /// 机位俯角 16°（水面在画面下 1/3 处的自然透视来源）
         static let pitchDegrees: CGFloat = 16
+        /// 水面占屏比基准（水线以下都算水面）：构图单测按此值 ±0.12 校验。
+        static let waterRatio: CGFloat = 0.62   // PARAM:camera.waterRatio
         /// 垂直压缩比 0.85（俯视透视对纵深元素的压缩）
         static let verticalSquash: CGFloat = 0.85
         /// 机位离水面高度 1.35m（钓手坐姿视角），换算场景近大远小系数
@@ -458,9 +460,10 @@ extension VisualSpec {
         /// 深度渐变：近岸浅水色 → 远水深水色（片元按视深插值）
         static let shallowColorHex: UInt32 = 0x3E8FA8
         static let deepColorHex: UInt32 = 0x0B2434
-        /// 透明面视深渐变：贴水面 0.55 → 深处 0.92（越深越看不见）
-        static let alphaShallow: CGFloat = 0.55
-        static let alphaDeep: CGFloat = 0.92
+        /// 透明面视深渐变：贴水面 0.74 → 深处 0.97（越深越看不见）
+        /// 近端低于 0.7 会把天空整片透出来，水面读成「粉彩白板」（离屏快照已复现）。
+        static let alphaShallow: CGFloat = 0.74
+        static let alphaDeep: CGFloat = 0.97
     }
 
     enum Lighting3D {

@@ -77,18 +77,18 @@ enum Scene3DBuilder {
 
         // MARK: 浮漂：真实 0.35m，漂身 + 漂尾，默认位置 0
         let floatNode = SCNNode()
-        let body = SCNCylinder(radius: 0.006, height: 0.35)
+        let body = SCNCylinder(radius: 0.016, height: 0.35)
         let bodyMaterial = SCNMaterial()
         bodyMaterial.diffuse.contents = UIColor(red: 0.886, green: 0.29, blue: 0.357, alpha: 1)
         bodyMaterial.lightingModel = .physicallyBased
         bodyMaterial.roughness.contents = 0.28
         body.materials = [bodyMaterial]
         floatNode.geometry = body
-        floatNode.position = SCNVector3(0, 0.02, 0)
+        floatNode.position = SCNVector3(0, -0.02, 0)
         floatNode.name = "float"
         scene.rootNode.addChildNode(floatNode)
 
-        let tip = SCNCylinder(radius: 0.0045, height: 0.14)
+        let tip = SCNCylinder(radius: 0.011, height: 0.16)
         let tipMaterial = SCNMaterial()
         tipMaterial.diffuse.contents = UIColor(red: 1.0, green: 0.18, blue: 0.26, alpha: 1)
         tipMaterial.emission.contents = UIColor(red: 0.30, green: 0.04, blue: 0.07, alpha: 1)
@@ -101,18 +101,20 @@ enum Scene3DBuilder {
         // 机位 1.35m / 俯角 16° / FOV 60°：画面下边缘落在镜头前约 1.3m 处，
         // 因此近岸必须放到 z≈0.25（距镜头 1.35m）才刚好压住构图底部，站在 1.2 会整体出画。
         let shoreline = ShorelineFactory3D.makeShoreline()
-        shoreline.node.position = SCNVector3(0, 0, 0.25)
+        shoreline.node.position = SCNVector3(0, 0.06, 0.25)
         shoreline.node.name = Self.shorelineNodeName
         scene.rootNode.addChildNode(shoreline.node)
 
         let windController = VegetationWindController()
         let reedsLeft = VegetationFactory3D.makeReeds(seed: 101, wind: windController)
         // 芦苇放到 4m 外、横向 ±1.25m：这是该机位下画面左右边缘刚好能收进来的位置。
-        reedsLeft.node.position = SCNVector3(-1.25, 0, -2.2)
+        reedsLeft.node.position = SCNVector3(-1.15, 0, -3.0)
+        reedsLeft.node.scale = SCNVector3(1.3, 1.3, 1.3)
         reedsLeft.node.name = Self.reedsLeftNodeName
         scene.rootNode.addChildNode(reedsLeft.node)
         let reedsRight = VegetationFactory3D.makeReeds(seed: 202, wind: windController)
-        reedsRight.node.position = SCNVector3(1.25, 0, -2.2)
+        reedsRight.node.position = SCNVector3(1.15, 0, -3.0)
+        reedsRight.node.scale = SCNVector3(1.3, 1.3, 1.3)
         reedsRight.node.name = Self.reedsRightNodeName
         scene.rootNode.addChildNode(reedsRight.node)
 

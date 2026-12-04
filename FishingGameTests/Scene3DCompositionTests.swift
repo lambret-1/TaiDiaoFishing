@@ -14,8 +14,7 @@ final class Scene3DCompositionTests: XCTestCase {
         XCTAssertTrue(anchor.isFinite)
         // 水面从底边铺到水线；基准 0.58–0.62，投影口径留一档容差。
         print("COMPOSITION waterRatio=\(ratio) floatAnchorY=\(anchor)")
-        XCTAssertGreaterThan(ratio, 0.5)
-        XCTAssertLessThan(ratio, 0.8)
+        XCTAssertEqual(Double(ratio), Double(VisualSpec.Camera.waterRatio), accuracy: 0.12)
         XCTAssertGreaterThan(anchor, 0)
         XCTAssertLessThan(anchor, 1)
     }

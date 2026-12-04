@@ -68,16 +68,16 @@ enum SkyFactory3D {
 
     private static func zenithColor(preset: LightingRig.Preset) -> UIColor {
         switch preset {
-        case .day: return VisualColor.ui(0xBFE0F2)
-        case .dusk: return VisualColor.ui(0x6E5A7A)
-        case .overcast: return VisualColor.ui(0x8B969C)
+        case .day: return VisualColor.ui(0x6FA9CC)
+        case .dusk: return VisualColor.ui(0x3C3350)
+        case .overcast: return VisualColor.ui(0x66707A)
         }
     }
 
     private static func horizonColor(preset: LightingRig.Preset) -> UIColor {
         switch preset {
-        case .day: return VisualColor.ui(0xD8ECF4)
-        case .dusk: return VisualColor.ui(0xE9B98A)
+        case .day: return VisualColor.ui(0xC6E0EC)
+        case .dusk: return VisualColor.ui(0xE39A62)
         case .overcast: return VisualColor.ui(0xA8B4BC)
         }
     }

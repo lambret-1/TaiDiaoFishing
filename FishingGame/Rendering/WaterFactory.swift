@@ -80,23 +80,10 @@ enum WaterFactory {
         node.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
         node.name = "water"
 
-        // 焦散层：水底一张 additive 动画贴图（≤0.15），不允许硬边矩形
-        if tier.caustics {
-            let caustic = SCNPlane(width: sizeMeters * 0.92, height: sizeMeters * 0.92)
-            let causticMaterial = SCNMaterial()
-            causticMaterial.diffuse.contents = causticTexture()
-            causticMaterial.lightingModel = .constant
-            causticMaterial.blendMode = .add
-            causticMaterial.transparency = CGFloat(VisualSpec.Water3D.causticStrength)
-            causticMaterial.writesToDepthBuffer = false
-            caustic.materials = [causticMaterial]
-            let causticNode = SCNNode(geometry: caustic)
-            causticNode.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
-            // 水面节点绕 X 轴 -90°：局部 +z 指向世界 +y，因此「水下」用局部 -z。
-            causticNode.position = SCNVector3(0, 0, -0.55)
-            causticNode.name = "caustic"
-            node.addChildNode(causticNode)
-        }
+        // 水体底色：给一点深青自发光，抵掉暖色主光把 PBR 水面染成土黄（快照已复现）。
+        // 焦散不在这里做：40m 水下平面在掠射视角会露出八角形硬边，已移出到 ROADMAP。
+        material.emission.contents = VisualColor.ui(0x08202C)
+        material.emission.intensity = 0.35
 
         // 双速水面：法线层 0.02 uv/s + 本波纹层 0.035 uv/s（additive 0.12），
         // 两层不同速度叠加才有「水面在动」的层次，单层滚动会显得整片平移。
