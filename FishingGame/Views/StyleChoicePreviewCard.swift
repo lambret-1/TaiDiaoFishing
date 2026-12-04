@@ -12,15 +12,44 @@ enum StylePreviewSnapshot {
     /// 3D 沉浸卡：真实渲染一帧 day / 中画质静态预览。
     static func make3D() -> UIImage? {
         let scene = Scene3DBuilder.makeScene(lighting: .day, quality: .medium)
-        return Scene3DSnapshots.render(
+        guard let image = Scene3DSnapshots.render(
             scene: scene,
             size: CGSize(width: 320, height: 400),
             scale: UIScreen.main.scale
-        )
+        ), !isBlank(image) else { return nil }
+        return image
     }
 
     /// 2D 经典卡：离屏 SKView 渲染一次 `FishingScene` 静态帧（暂停、只取一帧层级快照后即释放）。
     static func make2D() -> UIImage? {
+        guard let image = render2DFrame(), !isBlank(image) else { return nil }
+        return image
+    }
+
+    /// 快照是否「一片空」：离屏 SKView / SCNRenderer 取不到内容时会给出纯色图，
+    /// 这种图比符号占位更难看，直接判空让卡片回退占位。
+    private static func isBlank(_ image: UIImage) -> Bool {
+        guard let cg = image.cgImage else { return true }
+        let w = cg.width, h = cg.height
+        guard w > 4, h > 4 else { return true }
+        var pixels = [UInt8](repeating: 0, count: 4 * 9)
+        guard let ctx = CGContext(data: &pixels, width: 3, height: 3, bitsPerComponent: 8,
+                                  bytesPerRow: 12, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return true }
+        ctx.interpolationQuality = .none
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: 3, height: 3))
+        let first = Array(pixels[0..<4])
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let px = Array(pixels[i..<(i + 4)])
+            if abs(Int(px[0]) - Int(first[0])) > 6 || abs(Int(px[1]) - Int(first[1])) > 6
+                || abs(Int(px[2]) - Int(first[2])) > 6 {
+                return false
+            }
+        }
+        return true
+    }
+
+    private static func render2DFrame() -> UIImage? {
         let viewModel = GameViewModel(difficulty: .standard)
         let scene = FishingScene(viewModel: viewModel)
         scene.scaleMode = .resizeFill

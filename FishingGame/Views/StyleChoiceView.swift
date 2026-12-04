@@ -80,9 +80,21 @@ struct StyleChoiceView: View {
     // MARK: - 快照与落盘
 
     private func loadPreviews() {
+        guard previewImages.isEmpty else { return }
         // 静态帧快照，页面无循环动画；取图失败由卡片符号兜底。
-        previewImages[.scene3d] = StylePreviewSnapshot.make3D()
-        previewImages[.spritekit] = StylePreviewSnapshot.make2D()
+        // 3D 出图要在后台跑（首帧 PBR 编译 + 离屏渲染可能几百毫秒），
+        // 否则首启页会在 onAppear 卡一下；2D 的 SKView 必须主线程，放到下一轮 runloop。
+        DispatchQueue.global(qos: .userInitiated).async {
+            let image3D = StylePreviewSnapshot.make3D()
+            DispatchQueue.main.async {
+                if let image3D { previewImages[.scene3d] = image3D }
+            }
+        }
+        DispatchQueue.main.async {
+            if let image2D = StylePreviewSnapshot.make2D() {
+                previewImages[.spritekit] = image2D
+            }
+        }
     }
 
     /// 保存当前选择：写渲染后端；画质档缺失时补默认中；置位首启闸门后退出。
